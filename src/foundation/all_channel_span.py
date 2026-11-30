@@ -65,7 +65,7 @@ class NativeSpanReader(TypedSpanReader):
         self.count, self.radius = count, radius
         self.spatial = nn.ModuleList(nn.Linear(width, width, bias=False) for _ in vocab)
 
-    def encode_target(self, codes, xyz, xy, valid, hidden, mod, cross=True):
+    def encode_target(self, codes, xyz, xy, valid, hidden, mod, cross=True, *, trace=None):
         source = 1 - mod
         def project(stream, values, positions, mask=None):
             z = self.project[stream](values)
@@ -84,12 +84,16 @@ class NativeSpanReader(TypedSpanReader):
             pad = ~valid[mod].flatten(0, 1)
             safe_pad = pad & ~pad.all(-1, keepdim=True)
             query = self.context(z.flatten(0, 1), src_key_padding_mask=safe_pad).reshape_as(z)
+            if trace is not None:
+                trace[stream, "temporal"] = query
             local = gather_sites(z, local_idx)
             available = gather_sites(valid[mod] & ~hidden, local_idx) & local_edge[..., None]
             scores = (local * query[:, :, None]).sum(-1) / math.sqrt(z.shape[-1])
             scores = scores.masked_fill(~available, -torch.inf)
             weights = F.pad(scores.transpose(-1, -2), (0, 1)).softmax(-1)[..., :-1].transpose(-1, -2)
             query = query + self.spatial[stream]((weights[..., None] * local).sum(2))
+            if trace is not None:
+                trace[stream, "spatial"] = query
             message = torch.zeros_like(query)
             if cross:
                 for a, keys in enumerate(source_keys):
@@ -101,7 +105,13 @@ class NativeSpanReader(TypedSpanReader):
                     bias = (lag if mod else lag.T).repeat(1, other_idx.shape[-1])
                     logits = path.query(query) @ key.transpose(-2, -1) / math.sqrt(z.shape[-1])
                     logits = (logits + bias).masked_fill(~allowed.flatten(2, 3)[:, :, None], -torch.inf)
-                    w = F.pad(logits, (0, 1)).softmax(-1)[..., :-1]
-                    message = message + path.gate * (w @ val)
+                    probability = F.pad(logits, (0, 1)).softmax(-1)
+                    contribution = path.gate * (probability[..., :-1] @ val)
+                    message = message + contribution
+                    if trace is not None:
+                        prior = bias.expand_as(logits).masked_fill(~allowed.flatten(2, 3)[:, :, None], -torch.inf)
+                        trace[stream, a] = dict(weights=probability, kernel=F.pad(prior, (0, 1)).softmax(-1),
+                            allowed=prior.isfinite(), indices=other_idx, gate=path.gate,
+                            value_norm=val.norm(dim=-1), message_norm=contribution.norm(dim=-1))
             outputs.append(self.norm(query + message))
         return outputs

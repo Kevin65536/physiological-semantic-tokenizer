@@ -84,7 +84,8 @@ def heat(ax, mat, fmt=".2f", vmin=0.3, vmax=0.75, cmap="PuBuGn", tags=None):
 
 
 class Report:
-    def __init__(self, path):
+    def __init__(self, path, heading="跨任务生理模式筛选　　2026 年 11 月 27 日"):
+        self.heading = heading
         self.path = path
         self.doc = fitz.open()
         self.titles = []
@@ -108,7 +109,7 @@ class Report:
 
         write(
             (28, 13, 975, 38),
-            f"跨任务生理模式筛选　　2026 年 11 月 27 日　　　　　　{len(self.titles):02}",
+            f"{self.heading}　　　　　　{len(self.titles):02}",
             11,
             "#186d67",
         )
