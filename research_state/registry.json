@@ -9525,6 +9525,12 @@
       "label": "冻结心算双色形态原型与 MIND 同位宽训练比较",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/shape_transfer_v1/summary.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_mind_color_pairing",
+      "label": "等容量双色形态码的真实配对与错配训练",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/shape_color_pairing_v1/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22703,7 +22709,7 @@
       "execution": "running",
       "scientific_verdict": "unreviewed",
       "analysis_intent": "exploratory",
-      "summary": "MIND 六名留出参与者上，冻结心算码本的时间顺序改善双色 Hb 形态重建，本地联合形态码本误差更低。双模态方向分类未超过 Hb 单模态；每小节给出首个方向后，序号可恢复其余方向。两个数据源的早期 EEG 均未改善强光学历史预测。DLR 在 42 字节内逐段选码改善了 9 人的光学重建。",
+      "summary": "MIND 的 4 位形态码在六名留出人上保留同窗 HbO 与 HbR 的相对变化。等容量错配训练明显增加真实波形误差，评价端也错配后优势反转。方向分类及强历史残差均未显示早期 EEG 的跨人实用增益，独立 DLR 预测亦呈阴性。DLR 逐段选码改善了固定 42 字节内的离线重建。",
       "evidence_ids": [
         "e.open_v5_protocol",
         "e.open_v5_mind_source",
@@ -22720,15 +22726,16 @@
         "e.open_v5_mind_schedule",
         "e.open_v5_mind_lag_state",
         "e.open_v5_mind_history_residual",
-        "e.open_v5_mind_shape_transfer"
+        "e.open_v5_mind_shape_transfer",
+        "e.open_v5_mind_color_pairing"
       ],
       "supersedes": [],
       "depends_on": [
         "main.open_research_v4"
       ],
       "headline": false,
-      "updated_at": "2026-12-02T02:31:00+08:00",
-      "next_step": "在相同的 16 个双色原型与真实传输位数下检验训练时的双色配对，汇总形态、强历史残差、日程与时延干预。"
+      "updated_at": "2026-12-02T02:37:00+08:00",
+      "next_step": "在同一批已验证的形态原型上检验用早期观测预报后续离散家族，区分连续波形误差与离散状态预报。"
     }
   ]
 }

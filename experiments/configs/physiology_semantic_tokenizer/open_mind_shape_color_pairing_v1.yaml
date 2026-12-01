@@ -1,0 +1,8 @@
+experiment_id: TK-OPEN-MIND-SHAPE-COLOR-PAIRING-v1
+parent_summary_sha256: 3a00ca73f9af6ea6d33288b6001045215d646c76c209cb1f83ff7752d33662be
+scope: Same complete six-bin shapes, registered MIND split, measured site slots and three seeds as the parent. Exploratory held-person reuse after observing the joint versus separate shape result.
+controlled_change: Replace each HbR training trajectory by one from another event in the same participant, acquisition, acquisition half, direction and site slot. Keep its complete six bins, each color's distribution, observation weights, event count, 16 joint prototypes, initialization seed and 100-iteration budget. Each producing model emits one four-bit identifier. Compare with the saved genuine joint codebook.
+shifts: [1, 3, 5, 7]
+external: Score genuine color pairs and one fixed mispaired evaluation set (shift 5 within each held stratum). Each cyclic shift is ordered by native event ordinal. The physical observation endpoint is the intact evaluation set.
+metrics: Shape MSE as in the parent; mean squared error of the within-window HbO/HbR correlation computed on the six measured and six decoded bins. Contrast the equally sized genuine and mispaired fits on both evaluation panels. Compute the difference of gains to measure specificity to intact pairing. Average over training shifts and seeds within person; bootstrap only the six held people.
+interpretation: Relative two-color optical timing within a measured clip shares a three-wavelength observation transform. This contrast identifies information used by the shape representation and cannot identify its neural or systemic source.

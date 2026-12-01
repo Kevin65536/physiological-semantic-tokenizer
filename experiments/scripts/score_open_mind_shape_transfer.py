@@ -1,4 +1,5 @@
 """Transport the frozen arithmetic shape families to native one-second MIND optical bins."""
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
 import json
@@ -197,5 +198,107 @@ def run():
         parent.atomic(OUT/"summary.json",payload)
 
 
+def color_substitution(meta, shift):
+    rows = np.full(len(meta), -1)
+    strata = ["subject", "run", "session", "value", "slot"]
+    for group in meta.groupby(strata).indices.values():
+        order = group[np.argsort(meta.trial_ordinal.to_numpy()[group], kind="stable")]
+        if not shift % len(order):
+            raise ValueError("a color substitution cannot retain the original event")
+        rows[order] = np.roll(order, shift)
+    if len(np.unique(rows)) != len(meta) or np.any(rows == np.arange(len(meta))) or np.any(rows < 0):
+        raise ValueError("color substitution must use every trajectory exactly once")
+    return rows
+
+
+def evaluate_colors(book, values, meta):
+    n = len(values)
+    ids = nearest(values.reshape(n,-1), book.reshape(16,-1))
+    coded = pack4(ids)
+    prediction = book[unpack4(coded,n)]
+    distortion = np.square(values-prediction).mean((1,2), dtype=np.float64)
+    actual_correlation = (values[:,:,0] * values[:,:,1]).mean(1)
+    encoded_correlation = (prediction[:,:,0] * prediction[:,:,1]).mean(1)
+    return pd.DataFrame(dict(nmse=site_mean(meta,distortion),
+        color_correlation_mse=site_mean(meta,(encoded_correlation-actual_correlation)**2))), coded
+
+
+def run_color_control():
+    spec = CONFIG.with_name("open_mind_shape_color_pairing_v1.yaml")
+    cfg = yaml.safe_load(spec.read_text())
+    if file_sha256(OUT/"summary.json") != cfg["parent_summary_sha256"]:
+        raise ValueError("unexpected source shape experiment")
+    out = MIND/"shape_color_pairing_v1"
+    with owner_lock(out):
+        if (out/"summary.json").exists():
+            raise FileExistsError("completed color control already exists")
+        p = MIND/"direction_vendor_v5_1"
+        events = pd.read_csv(p/"mechanism_events_local.csv")
+        prep = p/"prepared_inputs_local.npz"
+        if file_sha256(prep) != json.loads((p/"prepared_receipt.json").read_text())["files"][prep.name]:
+            raise ValueError("optical input does not match parent receipt")
+        with np.load(prep,allow_pickle=False) as data:
+            y = data["target"][events.source_trial_row].transpose(0,2,1,3)
+        values, valid = unit_shapes(y.reshape(-1,6,2))
+        meta = events.iloc[np.repeat(np.arange(len(events)),8)].assign(slot=np.tile(np.arange(8),len(events)))
+        meta = meta.loc[valid].reset_index(drop=True)
+        archived = pd.read_csv(OUT/"shape_slots_local.csv")
+        pd.testing.assert_frame_equal(meta[archived.columns], archived)
+        tr, val = (np.flatnonzero(meta.split.eq(s)) for s in ("train","validation"))
+        w = parent.participant_weights(meta,tr)
+        maps = {n:color_substitution(meta,n) for n in cfg["shifts"]}
+        panels = {"intact":values[val], "mispaired":np.stack((values[val,:,0], values[maps[5][val],:,1]),axis=2)}
+        seeds = json.loads((OUT/"summary.json").read_text())["seeds"]
+        def fit_seed(seed):
+            with np.load(OUT/f"books_{seed}_local.npz",allow_pickle=False) as source:
+                original = source["fitted_mind_joint"]
+            scores, books, packets = [], {}, {}
+            for shift, order in maps.items():
+                mixed = np.stack((values[tr,:,0],values[order[tr],:,1]),axis=2)
+                centroid, _ = fit_book(mixed.reshape(len(tr),-1),w,16,seed,100)
+                shuffled = normalize_book(centroid.reshape(16,6,2))
+                books[f"shift_{shift}"] = shuffled
+                for mode,book in (("paired_fit", original),("mispaired_fit",shuffled)):
+                    for panel,test in panels.items():
+                        row, coded = evaluate_colors(book,test,meta.iloc[val])
+                        scores.append(row.reset_index().assign(seed=seed,shift=shift,mode=mode,panel=panel))
+                        packets[f"{panel}_{mode}_{shift}"] = coded
+            save_npz_atomic(out/f"books_{seed}_local.npz",**books)
+            save_npz_atomic(out/f"packets_{seed}_local.npz",**packets)
+            return pd.concat(scores,ignore_index=True)
+        with ThreadPoolExecutor(3) as pool:
+            table = pd.concat(pool.map(fit_seed,seeds),ignore_index=True)
+        table.to_csv(out/"people_local.csv",index=False)
+        metrics = ["nmse","color_correlation_mse"]
+        people = table.groupby(["panel","subject","mode"])[metrics].mean()
+        means = people.groupby(["panel","mode"]).mean().reset_index().to_dict("records")
+        comparisons = []
+        rng = np.random.default_rng(61205)
+        for metric in metrics:
+            wide = people[metric].unstack("mode")
+            gain = (wide["mispaired_fit"]-wide["paired_fit"]).unstack("panel")
+            for name,delta in (("intact",gain.intact),("mispaired",gain.mispaired),
+                               ("intact_minus_mispaired",gain.intact-gain.mispaired)):
+                comparisons.append(dict(metric=metric,panel=name,**parent.paired_interval(delta,4000,rng)))
+        original = json.loads((OUT/"summary.json").read_text())["means"]["fitted_mind_joint"]["nmse"]
+        observed = next(r["nmse"] for r in means if r["panel"]=="intact" and r["mode"]=="paired_fit")
+        np.testing.assert_allclose(observed,original,rtol=1e-10)
+        distances = {}
+        for n,order in maps.items():
+            gap = np.abs(meta.fnirs_onset_s.to_numpy()-meta.fnirs_onset_s.to_numpy()[order])
+            distances[str(n)] = dict(min_s=float(gap.min()), median_s=float(np.median(gap)))
+        payload = dict(status="completed",experiment_id=cfg["experiment_id"],contract_sha256=file_sha256(spec),
+                       parent_sha256=cfg["parent_summary_sha256"],people=meta.groupby("split").subject.nunique().to_dict(),
+                       slots=meta.groupby("split").size().to_dict(), seeds=seeds, temporal_gaps=distances,
+                       fitted_sham_codebooks=len(seeds)*len(maps), prototype_scalars=16*6*2,
+                       bits_per_qualified_site=4, means=means, paired=comparisons)
+        parent.atomic(out/"summary.json",payload)
+
+
 if __name__=="__main__":
-    run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--color-control", action="store_true")
+    if parser.parse_args().color_control:
+        run_color_control()
+    else:
+        run()
