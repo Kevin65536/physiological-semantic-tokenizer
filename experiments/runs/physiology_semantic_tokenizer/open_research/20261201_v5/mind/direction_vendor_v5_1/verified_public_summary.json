@@ -1,0 +1,1468 @@
+{
+  "status": "completed",
+  "canonical_summary_sha256": "f6936d01672ff733036f0c05d8a77eada448fe378cae3447f085d51e18b40242",
+  "experiment": "TK-OPEN-MIND-DIRECTION-v5.1",
+  "utility_predictions_replayed": 6960,
+  "optimization": {
+    "mechanism": {
+      "selected_epochs": 20,
+      "cap_censored": false,
+      "inner_fits": 60,
+      "final_fits": 20,
+      "parameter_counts": {
+        "donor_fit": 5268,
+        "equal_time_weights": 5268,
+        "history_capacity": 5304,
+        "opposite_eeg_side": 5268,
+        "paired": 5268
+      },
+      "mean_inner_risk": {
+        "5": 0.9966368039449056,
+        "10": 0.9486975580453872,
+        "20": 0.9319388349850972,
+        "40": 0.9623493562142055,
+        "80": 1.0319728006919224
+      }
+    },
+    "utility": {
+      "selected_epochs": 5,
+      "cap_censored": false,
+      "inner_fits": 30,
+      "final_fits": 10,
+      "parameter_counts": {
+        "eeg_trainable": 3316,
+        "four_way_fusion": 4024,
+        "fusion_trainable": 4024,
+        "hb_trainable": 664,
+        "low_label_fusion": 4024
+      },
+      "mean_inner_risk": {
+        "5": 0.8621188163757324,
+        "10": 0.923653902610143,
+        "20": 1.0687363783518473,
+        "40": 1.295001643896103,
+        "80": 1.6651797811190288
+      }
+    }
+  },
+  "utility_person_scores_checked": 522,
+  "mechanism_person_scores_checked": 612,
+  "qualification": {
+    "train": {
+      "planned": 1040,
+      "strict_support": 960,
+      "mechanism_scored": 960,
+      "utility_scored": 960,
+      "people": 13
+    },
+    "validation": {
+      "planned": 240,
+      "strict_support": 240,
+      "mechanism_scored": 240,
+      "utility_scored": 240,
+      "people": 6
+    }
+  },
+  "utility": [
+    {
+      "task": "four_way",
+      "method": "eeg_spectral",
+      "ba": 0.25833333333333336,
+      "nll": 1.5811498937196033
+    },
+    {
+      "task": "four_way",
+      "method": "four_way_fusion",
+      "ba": 0.27499999999999997,
+      "nll": 1.392556885878245
+    },
+    {
+      "task": "four_way",
+      "method": "hb_only",
+      "ba": 0.27499999999999997,
+      "nll": 1.436272232469393
+    },
+    {
+      "task": "four_way",
+      "method": "raw_fusion",
+      "ba": 0.2791666666666667,
+      "nll": 1.6692067901324468
+    },
+    {
+      "task": "four_way",
+      "method": "schedule",
+      "ba": 0.5,
+      "nll": 0.6931491805599453
+    },
+    {
+      "task": "known_pair",
+      "method": "cue_eeg",
+      "ba": 0.5208333333333334,
+      "nll": 0.790599865812677
+    },
+    {
+      "task": "known_pair",
+      "method": "eeg_masked",
+      "ba": 0.5416666666666666,
+      "nll": 0.695769394437472
+    },
+    {
+      "task": "known_pair",
+      "method": "eeg_spectral",
+      "ba": 0.4541666666666666,
+      "nll": 0.7910048102748783
+    },
+    {
+      "task": "known_pair",
+      "method": "eeg_trainable",
+      "ba": 0.5,
+      "nll": 0.6932231038808823
+    },
+    {
+      "task": "known_pair",
+      "method": "filter_bank_csp",
+      "ba": 0.5291666666666667,
+      "nll": 0.8435707111500452
+    },
+    {
+      "task": "known_pair",
+      "method": "fusion_trainable",
+      "ba": 0.5458333333333333,
+      "nll": 0.6952350984017054
+    },
+    {
+      "task": "known_pair",
+      "method": "hb_masked",
+      "ba": 0.5,
+      "nll": 0.6933181236187617
+    },
+    {
+      "task": "known_pair",
+      "method": "hb_only",
+      "ba": 0.5416666666666666,
+      "nll": 0.7206158809678991
+    },
+    {
+      "task": "known_pair",
+      "method": "hb_trainable",
+      "ba": 0.5583333333333333,
+      "nll": 0.6905738612016042
+    },
+    {
+      "task": "known_pair",
+      "method": "label_blind_eeg_donor",
+      "ba": 0.5458333333333333,
+      "nll": 0.6952064633369446
+    },
+    {
+      "task": "known_pair",
+      "method": "low_label_fusion",
+      "ba": 0.5229166666666666,
+      "nll": 0.8013700693845749
+    },
+    {
+      "task": "known_pair",
+      "method": "occipital_frontal_eeg",
+      "ba": 0.5416666666666666,
+      "nll": 0.718026286668128
+    },
+    {
+      "task": "known_pair",
+      "method": "pre_cue_eeg",
+      "ba": 0.46249999999999997,
+      "nll": 0.8763109225943101
+    },
+    {
+      "task": "known_pair",
+      "method": "protocol_phase",
+      "ba": 0.5,
+      "nll": 0.6931976648861049
+    },
+    {
+      "task": "known_pair",
+      "method": "raw_fusion",
+      "ba": 0.5333333333333333,
+      "nll": 0.8152583549581198
+    },
+    {
+      "task": "known_pair",
+      "method": "schedule",
+      "ba": 0.5,
+      "nll": 0.6931471805599453
+    }
+  ],
+  "mechanism": [
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "donor_fit",
+      "nmse": 0.6915728945438252
+    },
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "donor_replay",
+      "nmse": 0.6923187878018772
+    },
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "equal_time_weights",
+      "nmse": 0.6915928564619399
+    },
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "history_capacity",
+      "nmse": 0.6934090647643391
+    },
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "history_ridge",
+      "nmse": 0.6202467183347686
+    },
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "opposite_eeg_side",
+      "nmse": 0.6913111532110582
+    },
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "paired",
+      "nmse": 0.691804965412623
+    },
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "pre_cue_eeg_replay",
+      "nmse": 0.6916212921310917
+    },
+    {
+      "side": "C3",
+      "color": "HbO",
+      "method": "reverse_early_bins",
+      "nmse": 0.6918246558909189
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "donor_fit",
+      "nmse": 0.56671844343731
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "donor_replay",
+      "nmse": 0.567132532163715
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "equal_time_weights",
+      "nmse": 0.5667720884686757
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "history_capacity",
+      "nmse": 0.5830647046048293
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "history_ridge",
+      "nmse": 0.5175038083643955
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "opposite_eeg_side",
+      "nmse": 0.5658048912845522
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "paired",
+      "nmse": 0.5672721395113312
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "pre_cue_eeg_replay",
+      "nmse": 0.56692463764145
+    },
+    {
+      "side": "C3",
+      "color": "HbR",
+      "method": "reverse_early_bins",
+      "nmse": 0.5673036940673698
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "donor_fit",
+      "nmse": 0.6291456689905676
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "donor_replay",
+      "nmse": 0.6297256599827961
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "equal_time_weights",
+      "nmse": 0.6291824724653078
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "history_capacity",
+      "nmse": 0.6382368846845842
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "history_ridge",
+      "nmse": 0.568875263349582
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "opposite_eeg_side",
+      "nmse": 0.6285580222478051
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "paired",
+      "nmse": 0.6295385524619771
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "pre_cue_eeg_replay",
+      "nmse": 0.6292729648862708
+    },
+    {
+      "side": "C3",
+      "color": "both",
+      "method": "reverse_early_bins",
+      "nmse": 0.6295641749791444
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "donor_fit",
+      "nmse": 1.5235134113830398
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "donor_replay",
+      "nmse": 1.5236681434387875
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "equal_time_weights",
+      "nmse": 1.5234752527503097
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "history_capacity",
+      "nmse": 1.5154417408160104
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "history_ridge",
+      "nmse": 1.4083750076555148
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "opposite_eeg_side",
+      "nmse": 1.5223378645597745
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "paired",
+      "nmse": 1.5237228996086982
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "pre_cue_eeg_replay",
+      "nmse": 1.523550775918495
+    },
+    {
+      "side": "C4",
+      "color": "HbO",
+      "method": "reverse_early_bins",
+      "nmse": 1.5237347421333407
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "donor_fit",
+      "nmse": 1.3208341033485007
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "donor_replay",
+      "nmse": 1.3197333643848068
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "equal_time_weights",
+      "nmse": 1.3194593833216761
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "history_capacity",
+      "nmse": 1.3585086974348775
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "history_ridge",
+      "nmse": 1.2733592903212585
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "opposite_eeg_side",
+      "nmse": 1.3198387348801959
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "paired",
+      "nmse": 1.3197095754626231
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "pre_cue_eeg_replay",
+      "nmse": 1.3196567926203782
+    },
+    {
+      "side": "C4",
+      "color": "HbR",
+      "method": "reverse_early_bins",
+      "nmse": 1.319709054230603
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "donor_fit",
+      "nmse": 1.42217375736577
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "donor_replay",
+      "nmse": 1.4217007539117974
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "equal_time_weights",
+      "nmse": 1.421467318035993
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "history_capacity",
+      "nmse": 1.4369752191254441
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "history_ridge",
+      "nmse": 1.3408671489883865
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "opposite_eeg_side",
+      "nmse": 1.4210882997199852
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "paired",
+      "nmse": 1.4217162375356607
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "pre_cue_eeg_replay",
+      "nmse": 1.4216037842694365
+    },
+    {
+      "side": "C4",
+      "color": "both",
+      "method": "reverse_early_bins",
+      "nmse": 1.421721898181972
+    }
+  ],
+  "utility_contrasts": [
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "cue_eeg",
+      "people": 6,
+      "gain": 0.025000000000000022,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.027083333333333293,
+        0.075
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "eeg_masked",
+      "people": 6,
+      "gain": 0.00416666666666667,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.02708333333333331,
+        0.03333333333333335
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "eeg_spectral",
+      "people": 6,
+      "gain": 0.09166666666666667,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.016666666666666635,
+        0.21458333333333335
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "eeg_trainable",
+      "people": 6,
+      "gain": 0.04583333333333334,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.006249999999999996,
+        0.10213541666666684
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "filter_bank_csp",
+      "people": 6,
+      "gain": 0.016666666666666673,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.06875,
+        0.0895833333333333
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "hb_masked",
+      "people": 6,
+      "gain": 0.04583333333333334,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.006249999999999996,
+        0.10416666666666664
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "hb_only",
+      "people": 6,
+      "gain": 0.004166666666666652,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.031250000000000035,
+        0.04375000000000001
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "hb_trainable",
+      "people": 6,
+      "gain": -0.012499999999999992,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.029166666666666657,
+        0.00416666666666667
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "label_blind_eeg_donor",
+      "people": 6,
+      "gain": 0.0,
+      "favorable": 0,
+      "participant_bootstrap_95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "low_label_fusion",
+      "people": 6,
+      "gain": 0.022916666666666686,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.06041666666666665,
+        0.09583333333333337
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "occipital_frontal_eeg",
+      "people": 6,
+      "gain": 0.00416666666666667,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.08333333333333331,
+        0.09583333333333331
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "pre_cue_eeg",
+      "people": 6,
+      "gain": 0.08333333333333333,
+      "favorable": 5,
+      "participant_bootstrap_95": [
+        0.024999999999999984,
+        0.16249999999999998
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "protocol_phase",
+      "people": 6,
+      "gain": 0.045833333333333316,
+      "favorable": 5,
+      "participant_bootstrap_95": [
+        -0.01250000000000003,
+        0.11041666666666665
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "raw_fusion",
+      "people": 6,
+      "gain": 0.012500000000000011,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.052083333333333315,
+        0.07916666666666668
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "ba",
+      "candidate": "fusion_trainable",
+      "reference": "schedule",
+      "people": 6,
+      "gain": 0.04583333333333334,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.008333333333333323,
+        0.10416666666666667
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "cue_eeg",
+      "people": 6,
+      "gain": 0.09536476741097172,
+      "favorable": 6,
+      "participant_bootstrap_95": [
+        0.05139040796968464,
+        0.13486341548029138
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "eeg_masked",
+      "people": 6,
+      "gain": 0.0005342960357666016,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.0015769675374031067,
+        0.0028487592935562134
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "eeg_spectral",
+      "people": 6,
+      "gain": 0.09576971187317297,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        0.01574861000824072,
+        0.17581482336548734
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "eeg_trainable",
+      "people": 6,
+      "gain": -0.0020119945208231607,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.016953388849894207,
+        0.016345853606859844
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "filter_bank_csp",
+      "people": 6,
+      "gain": 0.1483356127483397,
+      "favorable": 5,
+      "participant_bootstrap_95": [
+        0.0519682800678799,
+        0.26088743962930777
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "hb_masked",
+      "people": 6,
+      "gain": -0.0019169747829437256,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.016417845835288363,
+        0.016346712907155354
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "hb_only",
+      "people": 6,
+      "gain": 0.02538078256619362,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.01820431469179599,
+        0.0718647481275117
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "hb_trainable",
+      "people": 6,
+      "gain": -0.004661237200101216,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.014779701828956604,
+        0.004332875212033589
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "label_blind_eeg_donor",
+      "people": 6,
+      "gain": -2.8635064760843914e-05,
+      "favorable": 1,
+      "participant_bootstrap_95": [
+        -0.00016167759895324707,
+        0.0001907398303349813
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "low_label_fusion",
+      "people": 6,
+      "gain": 0.10613497098286946,
+      "favorable": 5,
+      "participant_bootstrap_95": [
+        0.0331288476785024,
+        0.18725622594356556
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "occipital_frontal_eeg",
+      "people": 6,
+      "gain": 0.022791188266422513,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.02441236923944749,
+        0.07183471567336763
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "pre_cue_eeg",
+      "people": 6,
+      "gain": 0.1810758241926048,
+      "favorable": 6,
+      "participant_bootstrap_95": [
+        0.136443423506687,
+        0.22918189142465528
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "protocol_phase",
+      "people": 6,
+      "gain": -0.0020374335156005583,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.016760785248332355,
+        0.01730512420855836
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "raw_fusion",
+      "people": 6,
+      "gain": 0.1200232565564144,
+      "favorable": 6,
+      "participant_bootstrap_95": [
+        0.09389475090383832,
+        0.14515068393064043
+      ]
+    },
+    {
+      "task": "known_pair",
+      "quantity": "nll",
+      "candidate": "fusion_trainable",
+      "reference": "schedule",
+      "people": 6,
+      "gain": -0.0020879178417601376,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.017149768190868515,
+        0.01709859876107393
+      ]
+    },
+    {
+      "task": "four_way",
+      "quantity": "ba",
+      "candidate": "four_way_fusion",
+      "reference": "eeg_spectral",
+      "people": 6,
+      "gain": 0.016666666666666666,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.07083333333333332,
+        0.10833333333333335
+      ]
+    },
+    {
+      "task": "four_way",
+      "quantity": "ba",
+      "candidate": "four_way_fusion",
+      "reference": "hb_only",
+      "people": 6,
+      "gain": 9.25185853854297e-18,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.045833333333333316,
+        0.04791666666666666
+      ]
+    },
+    {
+      "task": "four_way",
+      "quantity": "ba",
+      "candidate": "four_way_fusion",
+      "reference": "raw_fusion",
+      "people": 6,
+      "gain": -0.00416666666666667,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.06875000000000002,
+        0.07083333333333332
+      ]
+    },
+    {
+      "task": "four_way",
+      "quantity": "ba",
+      "candidate": "four_way_fusion",
+      "reference": "schedule",
+      "people": 6,
+      "gain": -0.22499999999999998,
+      "favorable": 0,
+      "participant_bootstrap_95": [
+        -0.2708333333333333,
+        -0.17500000000000002
+      ]
+    },
+    {
+      "task": "four_way",
+      "quantity": "nll",
+      "candidate": "four_way_fusion",
+      "reference": "eeg_spectral",
+      "people": 6,
+      "gain": 0.18859300784135855,
+      "favorable": 5,
+      "participant_bootstrap_95": [
+        0.05349871537864966,
+        0.3550560532881918
+      ]
+    },
+    {
+      "task": "four_way",
+      "quantity": "nll",
+      "candidate": "four_way_fusion",
+      "reference": "hb_only",
+      "people": 6,
+      "gain": 0.04371534659114821,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.011045174553683331,
+        0.1108542135612995
+      ]
+    },
+    {
+      "task": "four_way",
+      "quantity": "nll",
+      "candidate": "four_way_fusion",
+      "reference": "raw_fusion",
+      "people": 6,
+      "gain": 0.2766499042542019,
+      "favorable": 6,
+      "participant_bootstrap_95": [
+        0.16289816557360096,
+        0.4101394263600235
+      ]
+    },
+    {
+      "task": "four_way",
+      "quantity": "nll",
+      "candidate": "four_way_fusion",
+      "reference": "schedule",
+      "people": 6,
+      "gain": -0.6994077053182997,
+      "favorable": 0,
+      "participant_bootstrap_95": [
+        -0.713495342583823,
+        -0.6826376509183325
+      ]
+    }
+  ],
+  "mechanism_contrasts": [
+    {
+      "side": "C3",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "donor_fit",
+      "people": 6,
+      "gain": -0.0003928834714094498,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.0022306883388214516,
+        0.001013793635454609
+      ]
+    },
+    {
+      "side": "C3",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "donor_replay",
+      "people": 6,
+      "gain": 0.0001871075208190002,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -3.229042318977915e-05,
+        0.0005525625843218473
+      ]
+    },
+    {
+      "side": "C3",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "equal_time_weights",
+      "people": 6,
+      "gain": -0.00035607999666927476,
+      "favorable": 1,
+      "participant_bootstrap_95": [
+        -0.0007669234123783286,
+        -2.1406446580792455e-05
+      ]
+    },
+    {
+      "side": "C3",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "history_capacity",
+      "people": 6,
+      "gain": 0.008698332222607167,
+      "favorable": 3,
+      "participant_bootstrap_95": [
+        -0.010134245956784652,
+        0.03153744984943305
+      ]
+    },
+    {
+      "side": "C3",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "history_ridge",
+      "people": 6,
+      "gain": -0.06066328911239497,
+      "favorable": 0,
+      "participant_bootstrap_95": [
+        -0.08767862010249679,
+        -0.03388625529091471
+      ]
+    },
+    {
+      "side": "C3",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "opposite_eeg_side",
+      "people": 6,
+      "gain": -0.000980530214171919,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.0032897998952443794,
+        0.0009839291493076812
+      ]
+    },
+    {
+      "side": "C3",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "pre_cue_eeg_replay",
+      "people": 6,
+      "gain": -0.0002655875757062535,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.0007236362021728707,
+        0.00011207447606572348
+      ]
+    },
+    {
+      "side": "C3",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "reverse_early_bins",
+      "people": 6,
+      "gain": 2.5622517167302645e-05,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        4.60893269397314e-06,
+        4.460681438548756e-05
+      ]
+    },
+    {
+      "side": "C4",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "donor_fit",
+      "people": 6,
+      "gain": 0.00045751983010950775,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.00014442020897979338,
+        0.0011869032249758541
+      ]
+    },
+    {
+      "side": "C4",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "donor_replay",
+      "people": 6,
+      "gain": -1.5483623863351188e-05,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -9.397583436383272e-05,
+        8.527625863207396e-05
+      ]
+    },
+    {
+      "side": "C4",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "equal_time_weights",
+      "people": 6,
+      "gain": -0.00024891949966780735,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.0010463579379202577,
+        0.0003920112834176019
+      ]
+    },
+    {
+      "side": "C4",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "history_capacity",
+      "people": 6,
+      "gain": 0.015258981589783255,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        -0.0018389609104372262,
+        0.032929461005644166
+      ]
+    },
+    {
+      "side": "C4",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "history_ridge",
+      "people": 6,
+      "gain": -0.08084908854727409,
+      "favorable": 0,
+      "participant_bootstrap_95": [
+        -0.13610511229201416,
+        -0.03481836916064889
+      ]
+    },
+    {
+      "side": "C4",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "opposite_eeg_side",
+      "people": 6,
+      "gain": -0.0006279378156754112,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.001387806088140255,
+        9.198504407023633e-05
+      ]
+    },
+    {
+      "side": "C4",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "pre_cue_eeg_replay",
+      "people": 6,
+      "gain": -0.00011245326622399039,
+      "favorable": 1,
+      "participant_bootstrap_95": [
+        -0.00023654568696072445,
+        -1.986582388239603e-06
+      ]
+    },
+    {
+      "side": "C4",
+      "quantity": "nmse",
+      "candidate": "paired",
+      "reference": "reverse_early_bins",
+      "people": 6,
+      "gain": 5.660646311078654e-06,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -2.6397558964914852e-05,
+        3.8676833944206734e-05
+      ]
+    },
+    {
+      "side": "C3_minus_C4",
+      "quantity": "history_ridge_nmse_gain",
+      "candidate": "C3",
+      "reference": "C4",
+      "people": 6,
+      "gain": 0.02018579943487911,
+      "favorable": 5,
+      "participant_bootstrap_95": [
+        -0.027385671885806356,
+        0.07088294522772985
+      ]
+    },
+    {
+      "side": "C3_minus_C4",
+      "quantity": "donor_fit_nmse_gain",
+      "candidate": "C3",
+      "reference": "C4",
+      "people": 6,
+      "gain": -0.0008504033015189575,
+      "favorable": 2,
+      "participant_bootstrap_95": [
+        -0.0026691523905418846,
+        0.0004647999808273795
+      ]
+    },
+    {
+      "side": "C3_minus_C4",
+      "quantity": "donor_replay_nmse_gain",
+      "candidate": "C3",
+      "reference": "C4",
+      "people": 6,
+      "gain": 0.0002025911446823514,
+      "favorable": 4,
+      "participant_bootstrap_95": [
+        8.719217925862166e-06,
+        0.00047100662360459916
+      ]
+    }
+  ],
+  "coordinate": "Native vendor absorbance, samplewise relative Hb indices and original Curry device markers.",
+  "license": "Academic, noncommercial use; MIND v4, CC BY-NC 4.0, doi:10.57760/sciencedb.34326.",
+  "auxiliary": {
+    "status": "completed",
+    "people": {
+      "train": 13,
+      "validation": 6
+    },
+    "trials": 1200,
+    "fit_trials": 960,
+    "held_trials": 240,
+    "mechanism_nmse": {
+      "donor_fit": 0.6666821613069213,
+      "donor_replay": 0.6673927648090289,
+      "history_capacity": 0.6570071556360284,
+      "history_ridge": 0.6414271514225199,
+      "paired": 0.667138625177247,
+      "pre_cue_eeg_replay": 0.6673432106655793,
+      "reverse_early_bins": 0.6671248074040359
+    },
+    "mechanism_person_paired_gains": {
+      "history_ridge": {
+        "people": 6,
+        "gain": -0.025711473754727227,
+        "favorable": 2,
+        "participant_bootstrap_95": [
+          -0.047289915351933644,
+          -0.005734517412602139
+        ]
+      },
+      "history_capacity": {
+        "people": 6,
+        "gain": -0.010131469541218565,
+        "favorable": 2,
+        "participant_bootstrap_95": [
+          -0.022133212316884324,
+          0.0023784115108962667
+        ]
+      },
+      "donor_fit": {
+        "people": 6,
+        "gain": -0.0004564638703258665,
+        "favorable": 1,
+        "participant_bootstrap_95": [
+          -0.0016631083351990692,
+          0.001333038384843203
+        ]
+      },
+      "donor_replay": {
+        "people": 6,
+        "gain": 0.00025413963178177085,
+        "favorable": 4,
+        "participant_bootstrap_95": [
+          -7.865043974921345e-06,
+          0.0005327469919465646
+        ]
+      }
+    },
+    "utility": {
+      "auxiliary_only": {
+        "ba": 0.5499999999999999,
+        "nll": 1.0342377483503225
+      },
+      "eeg_spectral": {
+        "ba": 0.45416666666666666,
+        "nll": 0.7910048102748783
+      },
+      "eeg_spectral_plus_auxiliary": {
+        "ba": 0.5041666666666667,
+        "nll": 0.9217812764760045
+      },
+      "hb_only": {
+        "ba": 0.5416666666666666,
+        "nll": 0.7206158809678991
+      },
+      "hb_only_plus_auxiliary": {
+        "ba": 0.5625,
+        "nll": 1.1377833348940403
+      },
+      "raw_fusion": {
+        "ba": 0.5333333333333333,
+        "nll": 0.8152583549581198
+      },
+      "raw_fusion_plus_auxiliary": {
+        "ba": 0.5083333333333333,
+        "nll": 0.9320003193311007
+      }
+    },
+    "utility_person_paired_gains": {
+      "ba": {
+        "auxiliary_only": {
+          "people": 6,
+          "gain": -0.04166666666666668,
+          "favorable": 1,
+          "participant_bootstrap_95": [
+            -0.07916666666666668,
+            -0.008333333333333331
+          ]
+        },
+        "eeg_spectral": {
+          "people": 6,
+          "gain": 0.05416666666666667,
+          "favorable": 4,
+          "participant_bootstrap_95": [
+            -0.05000000000000002,
+            0.15416666666666667
+          ]
+        },
+        "eeg_spectral_plus_auxiliary": {
+          "people": 6,
+          "gain": 0.004166666666666661,
+          "favorable": 2,
+          "participant_bootstrap_95": [
+            -0.03749999999999998,
+            0.04166666666666665
+          ]
+        },
+        "hb_only": {
+          "people": 6,
+          "gain": -0.03333333333333336,
+          "favorable": 2,
+          "participant_bootstrap_95": [
+            -0.10416666666666667,
+            0.03333333333333333
+          ]
+        },
+        "hb_only_plus_auxiliary": {
+          "people": 6,
+          "gain": -0.05416666666666667,
+          "favorable": 0,
+          "participant_bootstrap_95": [
+            -0.10416666666666664,
+            -0.02072916666666629
+          ]
+        },
+        "raw_fusion": {
+          "people": 6,
+          "gain": -0.025000000000000005,
+          "favorable": 2,
+          "participant_bootstrap_95": [
+            -0.08749999999999998,
+            0.020833333333333332
+          ]
+        }
+      },
+      "nll": {
+        "auxiliary_only": {
+          "people": 6,
+          "gain": 0.10223742901922166,
+          "favorable": 2,
+          "participant_bootstrap_95": [
+            -0.16469679276358146,
+            0.460013610574106
+          ]
+        },
+        "eeg_spectral": {
+          "people": 6,
+          "gain": -0.14099550905622238,
+          "favorable": 1,
+          "participant_bootstrap_95": [
+            -0.29104656327622674,
+            -0.021925645637095387
+          ]
+        },
+        "eeg_spectral_plus_auxiliary": {
+          "people": 6,
+          "gain": -0.010219042855096302,
+          "favorable": 4,
+          "participant_bootstrap_95": [
+            -0.09084328177883248,
+            0.07043865550429672
+          ]
+        },
+        "hb_only": {
+          "people": 6,
+          "gain": -0.21138443836320173,
+          "favorable": 0,
+          "participant_bootstrap_95": [
+            -0.2868151475186412,
+            -0.143630163635025
+          ]
+        },
+        "hb_only_plus_auxiliary": {
+          "people": 6,
+          "gain": 0.20578301556293943,
+          "favorable": 2,
+          "participant_bootstrap_95": [
+            -0.09349557565661425,
+            0.5728898353217469
+          ]
+        },
+        "raw_fusion": {
+          "people": 6,
+          "gain": -0.11674196437298096,
+          "favorable": 0,
+          "participant_bootstrap_95": [
+            -0.21665050740646638,
+            -0.04502384575194903
+          ]
+        }
+      }
+    }
+  }
+}

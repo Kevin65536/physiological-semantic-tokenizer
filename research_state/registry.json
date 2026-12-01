@@ -9495,6 +9495,24 @@
       "label": "MIND 完整厂商源数据接收核验",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/input_vendor_v5_1/summary.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_mind_results",
+      "label": "MIND 留人方向判别与早期脑电预测复核",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/direction_vendor_v5_1/verified_public_summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_mind_schedule",
+      "label": "自然小节内交替日程、首试次校准和同序号相位置换",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/schedule_replay_v1/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_mind_lag_state",
+      "label": "同一已训练模型的时延状态干预",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/lag_intervention_v1/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22673,7 +22691,7 @@
       "execution": "running",
       "scientific_verdict": "unreviewed",
       "analysis_intent": "exploratory",
-      "summary": "DLR 的真实早期 EEG 未改善长光路预测。同光源短光路对长光路重建有贡献。发送端在固定 42 字节内逐段选择码本改善 9 人的离线重建，但双码本对照未显示同光源位置的优势。MIND 已从厂商原始文件核验两种模态、辅助通道和事件时钟。",
+      "summary": "MIND 的双模态方向分类未超过 Hb 单模态，每个小节给出首个方向后，按序号可完全恢复后续方向。两个数据源的早期 EEG 均未改善强光学历史预测；MIND 时延权重干预对预测影响甚小。DLR 固定 42 字节内逐段选码改善 9 人的离线重建，同光源位置的优势未获支持。",
       "evidence_ids": [
         "e.open_v5_protocol",
         "e.open_v5_mind_source",
@@ -22685,15 +22703,18 @@
         "e.open_v5_dlr_detectability",
         "e.open_v5_mind_native_optical_census",
         "e.open_v5_dlr_packet_selection",
-        "e.open_v5_mind_native_inputs"
+        "e.open_v5_mind_native_inputs",
+        "e.open_v5_mind_results",
+        "e.open_v5_mind_schedule",
+        "e.open_v5_mind_lag_state"
       ],
       "supersedes": [],
       "depends_on": [
         "main.open_research_v4"
       ],
       "headline": false,
-      "updated_at": "2026-12-02T02:13:40+08:00",
-      "next_step": "在预设的跨人分折中选择训练轮数，完成六名留出参与者的方向判别、同条件供体光学预测及实际辅助测量对照。"
+      "updated_at": "2026-12-02T02:21:30+08:00",
+      "next_step": "以已验证的强光学历史预测为基础，单独检验早期 EEG 对其残差的可重复信息，并交付跨人训练、日程和时序干预报告。"
     }
   ]
 }

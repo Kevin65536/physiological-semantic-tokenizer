@@ -19,7 +19,7 @@ def person_average(rows, measures):
 
 
 def check_utility(path):
-    local = pd.read_csv(path / "utility_predictions_local.csv")
+    local = pd.read_csv(path / "utility_predictions_local.csv", float_precision="round_trip")
     reported = pd.read_csv(path / "utility_people.csv", dtype={"pair": str})
     estimates = []
     for (task, method, seed), frame in local.groupby(["task", "method", "seed"]):
@@ -28,7 +28,9 @@ def check_utility(path):
         prob = frame[[f"p_{i}" for i in range(4 if four else 2)]].to_numpy()
         if not np.isfinite(prob).all() or np.any(prob <= 0):
             raise ValueError("invalid published class probabilities in the local ledger")
-        np.testing.assert_allclose(prob.sum(1), 1, atol=1e-10)
+        # Each probability is rounded in the parent logit's dtype before CSV serialization.
+        eps = np.finfo(np.float32 if seed >= 0 else np.float64).eps
+        np.testing.assert_allclose(prob.sum(1), 1, rtol=0, atol=prob.shape[1]*eps)
         labels = frame.value.to_numpy() - 4
         if not four:
             labels %= 2
@@ -36,7 +38,6 @@ def check_utility(path):
         np.testing.assert_array_equal(frame["correct"], frame["ba"])
         nll = -np.log(prob[np.arange(len(frame)), labels])
         # Neural logits and their logged probabilities were computed in float32.
-        eps = np.finfo(np.float32 if seed >= 0 else np.float64).eps
         np.testing.assert_allclose(frame["nll"], nll, rtol=5*eps, atol=5*eps)
         frame["nll"] = nll
         for pair, included in (("all", frame), ("1", frame[frame.session.eq(1)]), ("2", frame[frame.session.eq(2)])):
