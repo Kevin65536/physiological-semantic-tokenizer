@@ -9663,6 +9663,18 @@
       "label": "七名独立参与者的跨设备光学、脑电与典型心率",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v7/zenodo_record_transport_v1/summary_public.json",
       "role": "result_summary"
+    },
+    {
+      "id": "e.open_v7_later_dates",
+      "label": "首日胸带校准在另22个日期的评估",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v7/zenodo_first_day_anchor_v1/summary_public.json",
+      "role": "result_summary"
+    },
+    {
+      "id": "e.open_v7_mi_enrollment",
+      "label": "六个注册标签与两个后续运动想象记录",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v7/mi_enrollment_order_v1/summary.json",
+      "role": "result_summary"
     }
   ],
   "records": [
@@ -23023,6 +23035,43 @@
       "headline": false,
       "updated_at": "2026-12-02T04:18:00+08:00",
       "next_step": "用未读后续日期核验一次胸带校准的价值，并评估六个个体标签能否改善离线运动想象次序解码。"
+    },
+    {
+      "state_id": "main.open_research_v7@2026-12-02.reviewed",
+      "entity": "main.open_research_v7",
+      "label": "浓度流缺省与异设备参考下的模型迁移",
+      "track": "main",
+      "order": 296,
+      "entity_kind": "aggregate",
+      "execution": "completed",
+      "scientific_verdict": "mixed",
+      "analysis_intent": "exploratory",
+      "summary": "相邻 HbR 历史在两个采集中影响四位词，但两方向单色补全在外部采集未胜零预测。当天前额光学提供可迁移的系统心率信息，跨日六人组校正优于首日个人校正；异人 EEG 替换无代价。六个校准标签未能在两份后续运动想象记录中稳定改善融合解码。",
+      "evidence_ids": [
+        "e.open_v7_protocol",
+        "e.open_v7_hb_completion",
+        "e.open_v7_hb_history",
+        "e.open_v7_zenodo_transport",
+        "e.open_v7_later_dates",
+        "e.open_v7_mi_enrollment"
+      ],
+      "supersedes": [
+        "main.open_research_v7@2026-12-02.running"
+      ],
+      "depends_on": [
+        "main.open_research_v5",
+        "main.open_research_v6"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T04:36:00+08:00",
+      "next_step": "在具体行为输出与设备事件能逐试次核对的独立采集中，评价多时间尺度传感信息，并保留任务日程与过去行为基线。",
+      "outcome_counts": {
+        "cmx_color_completion_people": 20,
+        "external_heart_reference_people": 7,
+        "unused_later_date_records_scored_optically": 22,
+        "late_dates_with_flat_eeg": 3,
+        "mi_people_with_complete_calibration_and_cross_record_scoring": 10
+      }
     }
   ]
 }

@@ -1,0 +1,33 @@
+experiment_id: TK-OPEN-MI-ENROLLMENT-ORDER-v1
+research_version: TK-OPEN-RESEARCH-v7
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v7/mi_enrollment_order_v1
+source:
+  contract: open_mi_lateralization_v1.yaml
+  summary_sha256: 699d78cf3e4dbe1f044b8c11a4f952bc8b6cae9c5b41e035d65d05e6413a6c8a
+  verification_sha256: b299bf5391ce2e88c05d9401132ddd38e92e8f1e8eb2925b46854b5b36550f15
+  support_sha256: 119f18d30ad5bb70d84d1c44136d2abdd33d486fb44edbda5ecf29ccb07094ba
+  records_sha256: b1ff4360760eed04c1aa7154a69d4865a15217b35f9994f6fd9f2598cdf83685
+scope: Use only the ordinary original training roster and previously qualified named sensors and original blocks. Session_00 supplies three earliest complete blocks (six labels) per newly enrolled person. Sessions_02 and _04 supply disjoint evaluation recordings, each requiring three complete blocks. Retain all previously planned and unavailable blocks and enrollment costs. No external acquisition, ordinary validation or protected access.
+endpoint: Predict the two-trial ordering (first trial left or right) in the cued offline task. Both trials' sensor features are visible, and the one-left one-right rule is known. Neither label of the scored block is visible. Keep original chronological order. Average binary log loss over blocks, later records, and participants in that order. Report balanced accuracy only when both first-direction classes exist. The first-label oracle determines the second label from the schedule and is separate.
+measurement:
+  refer_s: [-5, -2]
+  eeg_active_s: [[2, 4], [4, 6]]
+  eeg_bands_hz: [[8, 13], [13, 30]]
+  cue_s: [-2, 0]
+  hb_late_s: [[6, 8], [8, 10], [10, 12]]
+  hb: Use load_cached_fnirs_record with v5/none 10 Hz paired HbO/HbR, complete-record offline 0.01–0.2 Hz filter and recorded validity. Do not reread raw optical data or filter again.
+  eeg: Use verified native 200 Hz scalp potentials and actual HEOG/VEOG. Compute relative band log powers with the fixed pre-cue reference. Motor, frontal and posterior use fixed anatomical left-minus-right, and Hb uses the same fixed anatomical orientation in both colors. Ocular reference, signed mean, RMS and maximum detrended change are nonoperational controls.
+  geometry: Same exact verified native electrodes and paired optical paths as the parent raw-lateralization contract. The sensor signal difference between the original first and second trials never uses their labels. Marker identities only define grouping, clocks and scoring.
+selection:
+  outer: Leave one eligible participant out from population fitting, preprocessing statistics and model selection in every run. No record of that person enters the source model.
+  inner: Group three fitting-person folds and simulate the same three-pair session-00 calibration, then score 02 and 04. Only this inner score chooses the ridge and calibration blend. Break ties toward less adaptation and stronger ridge.
+  ridge: [0.1, 1, 10]
+  blend: [0, 0.25, 0.5, 0.75, 1]
+  personal_ridge: 1
+  labels_per_participant: 6
+  calibration_pairs: 3
+architecture: A scale-only person-weighted transform keeps pair reversal antisymmetric. The population classifier is a binary ridge logistic without intercept from the eligible source people. A subject's direction template is a ridge estimate of the signed pair direction from their own three enrollment blocks, under the frozen source scales. Blend the two coefficient vectors. Train dedicated EEG, Hb, fused and artifact readers with the same training and selection opportunity.
+controls: Compare the enrolled fusion against internally chosen strongest enrolled unimodal, frozen population scores, personal-only six-label templates, and the same selected model with only the six calibration labels reversed. Exhaustively replace the actual template with each eligible outer fitting person's session-00 template using the same source scales and selected blend. Score each donor separately before target aggregation. Evaluate true HEOG/VEOG, cue EEG, their joint model, frontal/posterior sensor controls, and a source-fitted per-record/per-block schedule probability. Use a uniform order prior as a simple benchmark. Reversing the two observed rows must complement the candidate probability.
+primary: Participants' paired log-loss improvement of the enrolled fusion over the strongest enrolled unimodal predictor selected on inner people. Distinguish evidence for the second sensor from evidence for specific enrollment (over source-only, flipped-label and other-person templates). Report the first-cue oracle separately and condition any practical claim on the registered artifact and schedule references and direction of effects in both later records.
+uncertainty: 4000 paired participant bootstrap resamples, seed 7132. Trial, block and recording are nested observations. Report both record effects and a fixed, seeded and difficult case chosen independently of candidate-to-reference gain.
+interpretation: Offline direction-order decoding in the original arrow-cued task. Complete-record preprocessing precedes the feature window. No independent visit date, unseen real-time cue, actual-movement or cortical-source mechanism is established. The original public training panel has previously been used for different assessments.

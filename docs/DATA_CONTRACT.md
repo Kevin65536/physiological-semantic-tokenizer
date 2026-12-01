@@ -181,6 +181,8 @@ The [raw-source pilot contract](../experiments/configs/physiology_semantic_token
 
 The [v7 recording-level transport contract](../experiments/configs/physiology_semantic_tokenizer/open_zenodo_record_transport_v1.yaml) admits only the first two distinct dated acquisitions from each of the remaining seven anonymous participants. `SelectedTransportFiles` checks the exact archive selection and the earlier source-only CMx checkpoint before accessing either member. The predictor uses only the registered MAT scalp and hemoglobin rows. The reference is the median of finite positive rates in the separately worn Polar device's whole original CSV. Different elapsed durations are preserved because the endpoint pairs named recordings with separate instrument intervals. EVENT members, phase correspondence and cross-device clock alignment are outside this registered interface.
 
+The [v7 first-day calibration contract](../experiments/configs/physiology_semantic_tokenizer/open_zenodo_first_day_anchor_v1.yaml) freezes the same participants' first-day offsets and the retained CMx checkpoint before opening the newly registered later-date MAT and Polar pairs. The second date is outside the later-date endpoint. Device intervals are preserved and EVENT members remain outside scope.
+
 ## Visual EEG channel identity finding — 2026-10-29
 
 The native `Raw_EEG_channel_reference.xls` owns the Visual EDF `A*` channel to

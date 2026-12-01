@@ -66,6 +66,8 @@ The [single-color shape report](runs/physiology_semantic_tokenizer/open_research
 
 The [independent chest-strap transport report](runs/physiology_semantic_tokenizer/open_research/20261202_v7/report_zenodo_transport_v1/report.pdf) compares seven people across two dates, physical and learned optical estimates, and substitutions of each sensor.
 
+The [later-date chest-strap evaluation](runs/physiology_semantic_tokenizer/open_research/20261202_v7/report_zenodo_anchor_v1/report.pdf) compares resident and group offsets. The [Shin six-label enrollment report](runs/physiology_semantic_tokenizer/open_research/20261202_v7/report_mi_enrollment_v1/shin_六标签入组方向顺序解码.pdf) evaluates subsequent recordings and replays the individual calibration labels.
+
 ## Git reading package and local archive
 
 Git keeps the linked conclusions, endpoint/comparison tables, compact run and

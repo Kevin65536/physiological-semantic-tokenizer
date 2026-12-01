@@ -17,6 +17,8 @@ The [single-color coding experiment](scripts/fit_open_hb_color_completion.py) tr
 
 The [cross-device rate study](scripts/fit_open_zenodo_record_transport.py) fits the registered CMx training population and evaluates a [separate recording-level Polar reference](configs/physiology_semantic_tokenizer/open_zenodo_record_transport_v1.yaml). The [replay](scripts/verify_open_zenodo_record_transport.py) verifies errors and donor statistics from retained numeric predictions.
 
+The [first-day calibration replay](scripts/score_open_zenodo_first_day_anchor.py) evaluates later dates from the same seven participants. The [six-label enrollment study](scripts/fit_open_mi_enrollment_order.py) decodes offline trial order across original motor imagery recordings.
+
 ## Task navigation
 
 | Task | Start here |
