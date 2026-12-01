@@ -209,10 +209,10 @@ REGISTERED_DATASETS: Dict[str, DatasetRegistration] = {
         loader_status='implemented',
         documentation=(DocumentationReference('Publisher acquisition and original task code',
                                                'docs/DATASETS_DESCRIPTION.md', 'markdown'),),
-        notes=('Technical audit uses one preselected anonymous acquisition.',),
+        notes=('The timing pilot and registered prestimulus panel read separate named scopes.',),
         resource_kind='external_public_native_release',
         primary_loader='load_visuomotor_pilot', loader_contract='osf_cfdsz_visuomotor_pilot_v1',
-        loader_interfaces=('pilot_native',),
+        loader_interfaces=('pilot_native', 'stimulus_trial_panel'),
     ),
     'croce_local_cache': DatasetRegistration(
         dataset_id='croce_local_cache',

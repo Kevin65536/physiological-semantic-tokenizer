@@ -1,0 +1,14 @@
+experiment_id: TK-OPEN-VISUOMOTOR-STATE-PACKET-v1.2
+research_version: TK-OPEN-RESEARCH-v8
+inherits: open_visuomotor_state_packet_v1.yaml
+inherits_sha256: 1a842858421d9af2e8e8303dcf827b4916e0fbeb618e37b8641320e24bc7d267
+parent: open_visuomotor_latency_v1_1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/state_packet_v1_2
+difference: Correct the baseline, EEG-only, and optical-only receiver inputs in the state-packet study. Their original
+  internal ridge-fitting call passed both decoded sensors to all three declared arms. The additive receiver, sensor words,
+  physical endpoints and transition analysis do not use this erroneous control construction. Retain the original output
+  and precise source version. Keep the same data, outcome, seed, folds, pairing, penalty grid and endpoints. Reproduce
+  every wire byte and every unaffected additive prediction exactly; verify the installed columns and degree of dependence
+  separately for every declared arm.
+predecessor: open_visuomotor_state_packet_v1_1.yaml
+predecessor_summary_sha256: 3f9b5d84f8ee34b4dced514b785f091566633d197e8c75b1d76e9ef936dfe39b

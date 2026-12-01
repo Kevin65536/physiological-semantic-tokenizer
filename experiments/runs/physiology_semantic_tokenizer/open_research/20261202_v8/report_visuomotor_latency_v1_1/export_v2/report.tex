@@ -1,0 +1,87 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref,amsmath}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,urlcolor=blue,pdftitle={视觉操纵杆反应时的脑电与近红外预测}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\tabcolsep}{6.5pt}
+\renewcommand{\arraystretch}{1.20}
+\linespread{1.12}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{2.5mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\pagestyle{plain}
+\begin{document}
+\sect{视觉—操纵杆任务 · 连续反应时}{融合较任务与历史基线低 0.94 毫秒，区间跨零}
+在 10 名未参与训练的受试者、3,086 个共同可评分试次上，融合的平均绝对误差为 \textbf{61.93 毫秒}，任务与历史基线为 \textbf{62.87 毫秒}。配对改善为 0.94 毫秒（95\% 区间 $[-0.55,\,2.12]$）。相比训练折选出的光学单端，改善为 1.00 毫秒（$[-0.41,\,2.12]$）。与外部误差最低的单端脑电相差 0.06 毫秒（$[-0.06,\,0.20]$）。这些区间均跨零，双端互补的主端点未通过预定判据。
+\labelp{给定任务后，测试两种时间尺度的传感器增量}
+各模型共享固定或随机目标条件、目标位置、刺激间隔、区组和进度，以及本区组已完成的最近反应。目标位置为给定的任务设计变量。历史只纳入在后述位置码之前 1 秒已经结束的试次，使用上一有效反应时、最近至多三次中位数及个数。直接沿用历史的两种基线在缺少历史的 18 个试次使用训练组同难度中位数。
+脑电在 2 秒内计算左右运动区与后部预定头皮电极的频带对数功率（4–7、8–12、13–24 Hz）及左右差，共 12 项。光学在 12 秒内比较前、后两组探头的两种原生波长，各取相对光密度的末段与初段中位数差及斜率，共 8 项。每条光路与波长用前 3 秒强度中位数作参照，$d(t)=\log[I_{\mathrm{ref}}/I(t)]$，正值表示收到的光更弱。该坐标保留原生强度的相对变化。
+\labelp{相同试次上的外部平均绝对误差}
+\begin{center}\small
+\begin{tabular}{lr@{\hspace{12mm}}lr}\toprule
+估计方法 & 毫秒 & 估计方法 & 毫秒 \\
+\midrule
+直接沿用上一反应 & 75.07 & 任务与历史 & 62.87 \\
+直接沿用最近三次中位数 & 66.66 & 加脑电 & 61.99 \\
+双端加性 & 61.97 & 加光学（训练所选单端） & 62.93 \\
+双端加性及脑电二次项 & 62.37 & 双端交互（训练所选融合） & 61.93 \\
+双端加性及光学二次项 & 62.50 &  &  \\
+\bottomrule\end{tabular}
+\end{center}
+任务与历史模型比直接沿用最近三次中位数低 3.80 毫秒（$[0.83,\,6.62]$）。岭回归拟合反应时的自然对数，预测变回毫秒评分。12 名训练者按人分三折选正则、单端及融合。交互项为两端各前两个训练主成分的四个乘积。容量对照在同一双端加性模型上增加同一端四个分正负的二次项。先按区组内试次求平均绝对误差，再对各人的区组取平均，最后对人等权。95\% 配对区间由按人重采样 4,000 次求得。
+\src{\texttt{summary\_public.json} 与 \texttt{latency\_verification\_public.json}。SHA-256 前 16 位分别为 \texttt{8a0a9a61a0a8aacd}、\texttt{ffb6745414188345}。}
+\newpage
+\sect{同区组及任务条件比较 · 冻结读出}{换人的脑电影响更大，同人的生理替换差值接近零}
+对同一融合模型，用同区组、难度、目标且进度接近的观测替换特征。进度差不超过区组长度的 15\%，以最小进度差优先，其次是刺激间隔差。同人供体与原试次非相邻，两个仪器的原生窗口分别互不重叠。异人供体来自同一评估组。固定当前试次的任务、历史和评分目标，分别替换脑电、光学或两端。
+\begin{center}\includegraphics[width=\linewidth]{figures/donor_error.png}\end{center}\vspace{-2mm}
+{\footnotesize\color{muted}图 1\quad 点为同一批试次上替换输入减正确输入的绝对误差，正值表示替换后恶化。括号为配对试次数，同人及异人均覆盖 10 人。区间为按人重采样的 95\% 配对区间。}\par
+异人脑电替换使误差上升 3.24 毫秒，异人光学替换差值为 0.12 毫秒。同人双端替换仅上升 0.26 毫秒且区间跨零。异人结果支持存在与参与者匹配的脑电信息。同人结果尚未检出对当前单次试验特异的双端信息。供体进度差中位数同人为 2.34 个百分点，异人为 0。
+\labelp{两个区组与两种目标条件}
+\begin{center}\small
+\begin{tabular}{lrr rrrr l}\toprule
+范围 & 人数 & 试次 & 任务与历史 & 加脑电 & 加光学 & 双端交互 & 配对改善（95\% 区间） \\
+\midrule
+区组 2 & 10 & 1,711 & 69.16 & 67.10 & 69.22 & 66.94 & $+2.22\;[0.20,\,4.12]$ \\
+区组 5 & 8 & 1,375 & 54.66 & 54.63 & 54.70 & 54.71 & $-0.06\;[-1.22,\,1.13]$ \\
+固定目标 & 10 & 774 & 66.05 & 66.13 & 66.19 & 65.99 & $+0.06\;[-1.70,\,1.68]$ \\
+随机目标 & 10 & 2,312 & 61.79 & 60.59 & 61.82 & 60.56 & $+1.23\;[-0.30,\,2.61]$ \\
+\bottomrule\end{tabular}
+\end{center}
+{\footnotesize\color{muted}表内误差与差值均为毫秒。改善为任务与历史的误差减去双端交互的误差。各行使用该组共同可评分试次。两种难度在每个区组内按固定、随机顺序呈现，区组与难度的结果是同一冻结模型的描述性比较。}\par
+\src{\texttt{summary\_public.json} 中分层误差与配对替换。供体先于当前试次标签登记。}
+\newpage
+\sect{来源、时标与实例}{按原生事件核对观察窗口及有效分母}
+从来源发布的前 24 个编号预定奇数训练、偶数评估。每人只评价第 2、5 区组，每区组 172 次。v1 只接收 34 列脑电格式，外部共同分母为零。v1.1 接收原生少一个未使用 M1 电极的 33 列格式，沿用原定 12 导及模型。两名评估者缺原始行为文件，计 688 个试次。另外两个区组分别因脑电区组边界异常和光学共享锚点不足无法双端评分。训练组一块因脑电目标身份异常无法匹配。
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+分组 & 计划（人） & 计划试次 & 有效行为 & 脑电可用 & 光学可用 & 三者共同（人） \\
+\midrule
+训练 & 12 & 4,128 & 3,918 & 3,956 & 3,956 & 3,918（12） \\
+评估 & 12 & 4,128 & 3,257 & 3,268 & 3,096 & 3,086（10） \\
+\bottomrule\end{tabular}
+\end{center}
+独立目标采用发布的操纵杆启动反应时 $\mathrm{Rt1}$。作者主程序将首次显示后的缓冲时间与操纵杆越阈耗时相加。作者论文将启动阈值描述为中立半径的 20\%，公开函数使用设备坐标径向位移超过 500，二者的换算未知。原生 249 表示无响应，对应 MAT 中约 999 秒的占位。训练有 38 次、评估有 10 次无响应，评估另有 1 次无法配对。评分只采用原生有响应且有限的 $0 < \mathrm{Rt1}\leq 2.2$ 秒。
+\labelp{先显示目标，随后写入目标位置码}
+作者脚本在首次显示时发送包含刺激间隔及左右侧的标记，随后返回注视并发送 81–86 位置码。以这个较晚的电标为零点，脑电（500 Hz）取 $[-2.5,-0.5)$ 秒，光学（10 Hz）取 $[-13,-1)$ 秒。只用较早区组的共同按键标记估计两机时钟映射，当前区组的标记仅用来检查。外部合格区组的最大区组内第 95 百分位时差为 72.5 毫秒。
+原生事件审计核实 7,003/7,004 个共同评分试次（外部 3,085/3,086）。两标记相距 194–200 毫秒。在可唯一配对行，窗口末端至少领先首次显示码 300 毫秒（脑电）和约 696 毫秒（光学，扣除同区组最大锚点残差）。一条外部试次有多个显示候选，评分分母沿用冻结规则。首次显示码由程序发出。
+\labelp{三条匿名外部实例}
+\begin{center}\small
+\begin{tabular}{llrrrrr}\toprule
+选取方式 & 条件 & 实测 & 任务与历史 & 加脑电 & 加光学 & 双端交互 \\
+\midrule
+固定顺序首条 & 固定 & 435.59 & 478.40 & 472.83 & 492.07 & 478.56 \\
+固定种子抽取 & 随机 & 429.55 & 370.98 & 367.62 & 360.70 & 366.91 \\
+融合误差最大 & 随机 & 2135.72 & 493.44 & 480.31 & 492.27 & 482.26 \\
+\bottomrule\end{tabular}
+\end{center}
+表内为毫秒。固定例取共同评价顺序第一条，随机例使用种子 2602 抽取，困难例取融合绝对误差最大的合法试次。困难例的融合误差为 1,653.46 毫秒，揭示该读出对极慢反应的低估。
+\src{\href{https://doi.org/10.1038/s41597-024-04227-7}{作者论文} · \href{https://osf.io/cfdsz/}{OSF 原始发布} · \href{https://github.com/Chenguang918/visuomotor/blob/dd564e39cbd9be7a5a707d7bee317309f3c69318/STIM/SlowStim6Samp5_fly1_MAIN.m\#L431-L471}{作者触发程序} · \href{https://github.com/Chenguang918/visuomotor/blob/dd564e39cbd9be7a5a707d7bee317309f3c69318/STIM/joystick2beh.m}{操纵杆阈值程序}。完整收据与示例规则见随附核验。}
+\end{document}

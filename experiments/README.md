@@ -21,6 +21,8 @@ The [first-day calibration replay](scripts/score_open_zenodo_first_day_anchor.py
 
 The [visuomotor source pilot](scripts/audit_open_visuomotor_timing.py) verifies the original Curry, Hitachi and joystick event identities for [prestimulus latency prediction](configs/physiology_semantic_tokenizer/open_visuomotor_latency_v1.yaml) and [eight-bit sensor states](configs/physiology_semantic_tokenizer/open_visuomotor_state_packet_v1.yaml).
 
+The [visuomotor panel preparer](scripts/prepare_open_visuomotor_latency.py) preserves each original trial and its independent device supports. The [grouped behavioral reader](scripts/fit_open_visuomotor_latency.py) and [state-packet model](scripts/fit_open_visuomotor_state_packet.py) use the [1.1 source layout](configs/physiology_semantic_tokenizer/open_visuomotor_latency_v1_1.yaml).
+
 ## Task navigation
 
 | Task | Start here |

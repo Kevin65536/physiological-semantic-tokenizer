@@ -1,0 +1,83 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={刺激前双仪器一字节状态}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{3mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\p}[1]{#1\par}
+\newcommand{\pic}[2]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2mm}}
+\newcommand{\figcaption}[1]{\par{\footnotesize\color{muted}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\newcommand{\tablefit}[1]{\par\begin{center}\small #1\end{center}\par}
+\pagestyle{plain}
+\begin{document}
+\sect{刺激前测量 · 固定一字节}{各留四位，比单仪器独占八位更能保留两类测量}
+\p{在视觉搜索与操纵杆任务中，头皮脑电与前额、后部光学以不同时间尺度观测同一参与者。本实验问：在每个已知试次只发一个字节时，接收端能保留多少可测属性？同一套状态词能否用于预测后一次状态或手部动作启动时长？}
+\labelp{一个字节从哪些测量中产生}
+\p{EEG 使用 12 个命名头皮电极。分别在左、右运动区和后部计算 4–7、8–12 和 13–24 Hz 的区域对数功率，并加入三个频段的左右运动区差，共 12 项。光学保留前部和后部探头的低、高两组实测波长，由原始正光强计算相对光密度。各区域和波长取 12 秒内末三秒与首三秒的水平差及线性斜率，共 8 项。正斜率表示接收光强趋于降低。}
+\p{按原生 81–86 位置身份码取窗。EEG 为先前 2.5 至 0.5 秒，光学为先前 13 至 1 秒。作者先显示目标，在约 0.2 秒后切回注视并发送位置身份码。7,004 个同时有输入和参考的试次中，7,003 个可唯一核实首次显示边缘。核实试次的 EEG 窗尾至少早 300 毫秒，光学实读末样本至少早 800 毫秒。}
+\p{原计划 24 人，1.1 版按实际导联名接纳 33 或 34 列的原始文件，33 列仅少了未用于特征的 M1。12 名训练者提供 3,956 个完整双端片段，10 名独立评估者提供 3,096 个。以训练人及其区组等权估计均值、标准差和词表。每端在标准化特征空间学习 16 个中心。发送端取最近中心，将 EEG 词写入高四位，光学词写入低四位。接收端只有安装的训练词表和这一个字节。}
+\tablefit{\begin{tabular}{lrrr}\toprule
+同样 8 位 & 左右运动区 $\mu$ 差 & 四个光学斜率 & 两端等权 \\ \midrule
+各四位，向量词表 & 0.4553 & 0.3581 & 0.4067 \\
+各四位，主成分分箱 & 0.4754 & 0.4177 & 0.4466 \\
+全发 EEG & 0.1998 & 0.9601 & 0.5800 \\
+全发光学 & 0.8872 & 0.1549 & 0.5211 \\
+\bottomrule\end{tabular}}
+\figcaption{各项为跨人均方误差，先除以相应训练特征方差。四个光学斜率先等权平均，再与 EEG 左右差各占一半。误差越低越好。只发送一端时，另一端用同一符号所对应的成对源训练均值估计。}
+\src{state\_packet\_v1\_2/summary\_public.json。\href{https://osf.io/cfdsz/}{Zhang 等，OSF cfdsz，CC BY 4.0}。}
+\newpage
+\sect{跨人复现 · 可测属性}{分配位数的收益清楚，词表优于同码率分箱仍有不确定性}
+\pic{1}{figures/retention.png}
+\figcaption{每个小圆点为一名独立评估参与者，菱形为 10 人均值。三幅图横轴统一。先在每人内部按区组平均，并在三种初始化间平均。PCA 对照在每端前两个主成分上各用四级标量分箱，仍发送 16 种符号，并学习各箱的原坐标解码值。}
+\p{将各四位的词表与全发 EEG、全发光学相比，两端等权误差分别低 0.1733 和 0.1144，95\% 区间为 $[0.0896,0.2651]$ 和 $[0.0049,0.2316]$。与各四位的 PCA 对照相比，10 人中 8 人改善，均值低 0.0399，区间为 $[-0.0028,0.0780]$。这些区间均对独立参与者配对重采样 4,000 次。}
+\pic{1}{figures/centers.png}
+\figcaption{每个点是参考初始化的一种传输状态。横轴为已安装的训练中心，纵轴为评估人中被分到该词的实测均值，两个轴均用训练标准差表示。虚线表示两均值相同。左图在有使用记录的 14 个 EEG 词上观察运动区 $\mu$ 差，右图在 16 个光学词上观察前部低波长斜率。图描述分词后物理属性的保持。}
+\p{评估人使用了 14/16 个 EEG 词和 16/16 个光学词。跨初始化按源中心的距离匹配词号后，EEG 分配一致率为 55.3\% 和 57.6\%，光学为 53.7\% 和 49.5\%。实际部署应保存对应词表和尺度。}
+\src{state\_packet\_v1\_2/reference\_book\_public.npz。词号在同一已安装词表内解释。}
+\newpage
+\sect{固定、随机与困难样例}{强光学斜率超出安装词表的表示范围}
+\pic{1}{figures/cases.png}
+\figcaption{圆点为当前试次实际测量，菱形为接收端从一个字节解码的估计。由上而下为左右运动区 $\mu$ 差，以及前部低、前部高、后部低、后部高波长的斜率。单位均为各特征的训练标准差。前两图使用同一横轴，最右困难例单独扩大横轴，以容纳极端光学值。}
+\p{固定样例取首个合格试次，随机样例使用预设种子均匀抽样，困难例取五项物理误差最大的试次。三例的两端等权误差分别为 0.290、0.295 和 50.818。固定例前部低波长斜率为 $-1.32$，解码为 $-0.21$。随机例的后部低波长斜率为 $1.01$，解码为 $-0.20$。困难例的后部低、高波长斜率为 $20.90$、$11.38$，分别解码为 $2.51$、$3.64$。该例的运动区 $\mu$ 差误差很小。}
+\labelp{这些状态能预测后一次状态吗}
+\p{每次选同人、同区组、同难度中最近的一个试次，要求两个设备的观测窗均不重叠。远处历史另取同一条件、目标和局部阶段中的非重叠试次。两者共同覆盖 2,759 个评估转移，EEG 窗起点的时间间隔中位数为 14.48 秒。用源库学习的平滑条件计数预测每端的 16 种当前词，Brier 分数是 16 个预测概率与真实单词独热表示的平方差之和，越低越好。}
+\tablefit{\begin{tabular}{lrr}\toprule
+预测条件 & 当前 EEG 词 & 当前光学词 \\ \midrule
+任务难度、位置与区组阶段 & 0.93304 & 0.90938 \\
+较近的本端词 & 0.92126 & 0.91290 \\
+同阶段远处本端词 & 0.92337 & 0.91403 \\
+较近的另一传感器词 & 0.93975 & 0.91407 \\
+\bottomrule\end{tabular}}
+\p{EEG 的较近本端词比任务先验低 0.01179，区间 $[0.00251,0.02248]$。比同条件远处词低 0.00211，区间 $[0.00021,0.00402]$。光学的较近本端词反而比任务先验高 0.00353，区间 $[0.00191,0.00509]$。结果显示的是 EEG 词在所选时间间隔的可预测性。}
+\src{state\_packet\_v1\_2/summary\_public.json。完整转移支持及每人结果由该运行保存。}
+\newpage
+\sect{同一安装模型 · 独立动作时长}{保留两类测量，没有带来优于 EEG 词的行为预测}
+\p{训练模型从任务和过去行为、已收到的 EEG 和光学词重建值估计行为表中的 Rt1。目标是操纵杆动作启动的报告时间。异常的原生未响应标记独立排除。所有模型使用同样的任务信息与过去反应历史，模型选择按训练人分折，编码器在内层折重新拟合。评估者的反应时没有参与选模。10 人中有 3,086 个完整带标签试次。}
+\tablefit{\begin{tabular}{lr}\toprule
+接收端使用的信息 & 平均绝对误差（毫秒） \\ \midrule
+任务与过去行为 & 62.868 \\
+任务与 EEG 词 & 62.271 \\
+任务与光学词 & 62.904 \\
+任务与一字节双端词 & 62.278 \\
+双端词，训练时错配光学 & 62.281 \\
+相同训练支持的连续双端读出 & 61.970 \\
+\bottomrule\end{tabular}}
+\p{与任务和历史基线相比，一字节双端状态的误差低 0.590 毫秒，95\% 区间为 $[-0.522,1.522]$。与 EEG 词相比，双端误差高 0.007 毫秒，区间跨零。独立错配训练与真配对训练的差为 0.002 毫秒。换成另一人的 EEG 使双端误差增加 1.974 毫秒，但换成同人同条件、时间不重叠的另一试次，差为 $-0.066$ 毫秒，区间为 $[-0.259,0.125]$。因此异人效应仍可来自人与人之间的差异。}
+\labelp{同一套模型支持的结论}
+\p{同一字节同时保留了左右运动区功率差和两个光学阵列的光强衰减趋势，比把全部位数给任一仪器更适合双端遥测。相邻 EEG 状态可预测较晚的 EEG 词。目前的结果没有建立跨模态时滞耦合或超越强单端的动作时长收益。}
+\p{首版行为对照把两个传感输入都交给了基线与单端模型。1.2 版修正输入列，保持全部数据与选择机会。独立复核逐位确认 84,624 个既有码字节相同，双端输出也逐值相同，并验证了基线、两个单端与双端的实际输入。}
+\src{state\_packet\_v1\_2/reference\_receiver\_public.json。verification\_public.json。与连续读出的比较保存在 visuomotor\_latency\_v1\_1。}
+\end{document}

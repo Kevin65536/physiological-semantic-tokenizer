@@ -6,7 +6,7 @@
 
 ### Brain, Eye and Hand during Visuomotor Tasks
 
-The OSF cfdsz release includes a 500 Hz scalp recording, two Hitachi optical probe arrays at 10 Hz and joystick behavior during six blocks of target search. Each block begins with 43 fixed-position trials followed by 129 variable-position trials. The named behavioral field Rt1 measures time from stimulus onset until the joystick exceeds 20 percent of the neutral radius. The processed optical export includes a 0.01–0.2 Hz bandpass and correlation-based signal improvement. The separate native recording retains the acquisition markers and optical measurements. [Acquisition protocol](https://pmc.ncbi.nlm.nih.gov/articles/PMC11785794/) · [Author timing code](https://github.com/Chenguang918/visuomotor/blob/main/ALL/step0_all2blk.m)
+The OSF cfdsz release includes a 500 Hz scalp recording, two Hitachi optical probe arrays at 10 Hz and joystick behavior during six blocks of target search. Each block begins with 43 fixed-position trials followed by 129 variable-position trials. Rt1 is the released movement-onset latency. The paper describes a 20-percent radius and the task code uses a displacement threshold of 500 device-coordinate units. Their numerical equivalence is unverified. The first mixed event follows target display. About 0.2 seconds later fixation returns and the task writes the 81–86 position code. The processed optical export includes a 0.01–0.2 Hz bandpass and correlation-based signal improvement. The separate native recording retains the acquisition markers and optical measurements. [Acquisition protocol](https://pmc.ncbi.nlm.nih.gov/articles/PMC11785794/) · [Author timing code](https://github.com/Chenguang918/visuomotor/blob/main/ALL/step0_all2blk.m)
 
 ## 采集方式与单位证据复核（2026-09-15）
 

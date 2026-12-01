@@ -9723,6 +9723,30 @@
       "label": "原始34列资格核验，外部双端分母为零",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/visuomotor_latency_v1/source_admission_public.json",
       "role": "result_summary"
+    },
+    {
+      "id": "e.open_v8_continuous",
+      "label": "独立动作启动时长的双端与任务历史对照",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/visuomotor_latency_v1_1/summary_public.json",
+      "role": "result_summary"
+    },
+    {
+      "id": "e.open_v8_display_audit",
+      "label": "首次显示码与位置码分离的原生时钟核验",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/visuomotor_stimulus_timing_audit_v1/summary_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v8_state_result",
+      "label": "修正单端输入后的一字节属性、状态与行为评价",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/state_packet_v1_2/summary_public.json",
+      "role": "result_summary"
+    },
+    {
+      "id": "e.open_v8_state_replay",
+      "label": "原码逐字节复现与已安装模型的独立回放",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/state_packet_v1_2/verification_public.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -23149,6 +23173,48 @@
       "headline": false,
       "updated_at": "2026-12-02T04:51:00+08:00",
       "next_step": "按冻结的 1.1 存储布局准备同一12个头皮电极、44个光学位置与动作潜伏期，保留原版零分母。"
+    },
+    {
+      "state_id": "main.open_research_v8@2026-12-02.reviewed",
+      "entity": "main.open_research_v8",
+      "label": "预刺激快慢生理状态与独立操纵杆反应时",
+      "track": "main",
+      "order": 297,
+      "entity_kind": "aggregate",
+      "execution": "completed",
+      "scientific_verdict": "mixed",
+      "analysis_intent": "exploratory",
+      "summary": "独立10人的一字节快慢状态按模态等权的测量误差为0.4067，低于全部位数给EEG或光学。较近的非重叠EEG状态比远处状态预测更好。连续交互的动作误差61.93毫秒、强任务历史基线62.87毫秒，增益区间跨零；一字节双端也未优于EEG词。",
+      "evidence_ids": [
+        "e.open_v8_scope",
+        "e.open_v8_pilot_clock",
+        "e.open_v8_behavior_qualification",
+        "e.open_v8_behavior_study",
+        "e.open_v8_state_packet_protocol",
+        "e.open_v8_layout",
+        "e.open_v8_state_layout",
+        "e.open_v8_original_admission",
+        "e.open_v8_continuous",
+        "e.open_v8_display_audit",
+        "e.open_v8_state_result",
+        "e.open_v8_state_replay"
+      ],
+      "supersedes": [
+        "main.open_research_v8@2026-12-02.running"
+      ],
+      "depends_on": [
+        "main.open_research_v7"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T05:15:00+08:00",
+      "next_step": "利用直接显示边缘，研究伪随机目标半空间的早期后部电反应与显式处理相邻刺激重叠的慢光学。眼、手与视觉方向的共同变化单独解释。",
+      "outcome_counts": {
+        "people_improving_equal_weight_retention_vs_all_eeg": 8,
+        "people_improving_equal_weight_retention_vs_all_optical": 7,
+        "held_behavior_people": 10,
+        "held_completed_joystick_with_both_sensors": 3086,
+        "held_joint_trials_with_an_ambiguous_first_display_code": 1
+      }
     }
   ]
 }
