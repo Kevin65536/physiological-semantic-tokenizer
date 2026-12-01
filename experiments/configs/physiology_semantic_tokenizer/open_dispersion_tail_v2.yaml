@@ -1,0 +1,13 @@
+experiment_id: PST-OPEN-STRICT-TAIL-v2
+parent: open_dispersion_v1.yaml
+scope: {dataset: simultaneous_eeg_nirs, record: cnt_nback, coordinate: strict_common, splits: [train, validation], test: forbidden, protected: forbidden}
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_tail
+hypothesis: Previous mean-preserving EEG interval differences were also obtained with same-condition disjoint donor EEG. Heavy residual tails and event-specific optical volatility are competing mechanisms.
+intervention: Fit symmetric Student-t distributions with cell-specific scale and optional covariate-dependent event multiplier. Common mean, covariates, person weighting and strict causal cutoff in released coordinates follow the verified parent. Expose both unconditional and conditional predictions.
+selection: Select degrees of freedom and ridge within existing nested mean folds using mean person marginal negative log density; ties prefer stronger regularization. Gaussian arms replay separately. Keep the better distribution only if proper score and interval diagnostics justify it.
+degrees_of_freedom: [3, 6, 12]
+penalties: [0.01, 0.1, 1.0, 10.0]
+arms: [constant, hb, paired, donor]
+primary: Marginal NLL in nats, each person weighted equally. Compare independent constant and Hb scale; attach every held person's scores and the complete aligned/donor training by inference square to any EEG claim.
+secondary: Coverage by nominal level (50/80/90%), lower and upper misses separately, width and weighted interval score in µM.
+decision: If t alone reproduces the apparent benefit, use the simple heavy-tail reference; compare retained EEG gain to both donor contrasts before a trial-specific claim. If an optical conditional benefit survives, use it as a reliability model and consider spatial rather than global event multipliers. Use a new cohort to test calibration transport.
