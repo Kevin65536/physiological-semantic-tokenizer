@@ -7,6 +7,8 @@ execution and scientific verdicts live in `research_state/registry.json`._
 
 [开放研究协议](../experiments/configs/physiology_semantic_tokenizer/open_research_v4.yaml)沿用已有公开测量的人群、来源、单位和训练分组。新版本重新检验表示时长、发码率、S/O 解释和训练目标。固定四路整数与教师分解构成可重放的历史参照。心算与词生成分别测量等码率下双色 Hb 波形和斜率的保留、同事件 EEG 对光学缺口的贡献以及缺少一种仪器时的任务表现。n-back 在独立设备时钟的截止点后评分，固定 Hb 均值模型，比较不同输入下的预测区间。时间关系与任务收益分别使用同条件供体和充分训练的单模态、双模态参照。跨任务重放逐项核对人、记录、测点和单位。
 
+独立采集迁移以 [CMx7-MM 光学来源](../experiments/configs/physiology_semantic_tokenizer/open_cmx_source_v1.yaml)、[冻结词表主比较](../experiments/configs/physiology_semantic_tokenizer/open_cmx_codec_v1.yaml)与[预设等参数次要比较](../experiments/configs/physiology_semantic_tokenizer/open_cmx_budget_v1.yaml)为准。外部校准被试与评估被试分开。另行登记的[公开任务组合](../experiments/configs/physiology_semantic_tokenizer/open_cmx_context_utility_v2.yaml)按人和同一访视内的会话分组，比较两种任务记录，并核对顺序、按键和任务开始前的信号。两项研究的研究对象、来源边界和判据分别冻结。
+
 ## 四分支固定词表的生理与任务读出
 
 本轮沿用 expanded v2 公开训练和开发事件、每模态四个原生位置、两秒锚点及三十秒上下文。以保留的完整输入整数为评分目标。[reader 训练合同](../experiments/configs/physiology_semantic_tokenizer/fixed_span_reader_v1.yaml)固定训练曝光，对比四路径、关闭跨模态的独立训练和源序列简单池化；只在学习曲线支持时延长训练。初始化复核保留同预算对照和相同抽样。任务读出在训练人内选择正则，按开发被试配对比较。实测属性校准在每个训练折内拟合，两个已有词表分别建立读出。任务和完整波形的对应关系由[读出合同](../experiments/configs/physiology_semantic_tokenizer/four_stream_task_readout_v1.yaml)及[实测属性合同](../experiments/configs/physiology_semantic_tokenizer/four_stream_attribute_readout_v1.yaml)持有。
