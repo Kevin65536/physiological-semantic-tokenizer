@@ -1,0 +1,1108 @@
+{
+  "status": "completed",
+  "experiment": "TK-OPEN-RATE-ALLOCATION-v1",
+  "lineage": {
+    "panel": {
+      "panel": {
+        "schema": "fixed_expanded_four_site_v1",
+        "parent_seed": 17,
+        "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+        "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+        "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+        "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+      },
+      "codec_summary": "1a3d5cc3ef4cdf7165616e08833ea1cddb4ab8679f66d8a3a7f7cdd38d2d1ed2",
+      "task_summary": "00c0da91c90844a604720955dac80b44a9eec8dca05e9901c70fb3630f581f1f",
+      "config": "8cc4a9953241e348df9707dcf9e2d814445f1e755b1469fcd09e3d89476c32be",
+      "retained_task_descriptors": "8cb4123e6d7517b79f41d1a852732e82eb96867ef01d495bc3e80cc215a348a4",
+      "codec_weights": {
+        "mental_arithmetic/1301": "c4b36eac958485db605538c09700e918265aedd0804ab187b0d820878ea01741",
+        "mental_arithmetic/1327": "ec9452b5d9e6c82d72fa903c25db53d650065af5637de8cbae0f00fb1002ecf3",
+        "mental_arithmetic/1361": "0466db73d068827d6d3d869c5bfc8674c32f05e8eeaa9caf5a5fc86784d20168",
+        "wg/1301": "599363ebeb9f40356a8fbd9216cc87b77b8e7f3acd493a9f21831ea80d8093e2",
+        "wg/1327": "e9a3d7675539fbb153df7dc67c42225255f4cc2807dea509180825db06c474bd",
+        "wg/1361": "deb8fcf840ee5bc2680cff304abf0f39f49ba135739d90d61e37fc2689be5a32"
+      },
+      "waveforms": {
+        "mental_arithmetic": {
+          "train": "21d13d06efe8f90e2002c957bda2254772b6bc32866259a6882de98abdd90a27",
+          "validation": "d60661d7a5c96fcef1712eb894f16b38fc7392ee30a62f8e1674bc6801924501"
+        },
+        "wg": {
+          "train": "4ad3f05b068ad13920ff49e9a1d01ab1c086cb44c8c785bef16c82f36173aff1",
+          "validation": "b9becc63b534af66351821e3376e76345308e7f035c73eac27752f7b47f67c3d"
+        }
+      },
+      "hard_id_replays": {
+        "mental_arithmetic": "255bf33589751662b32bb013ee576a1c79c85179c2b31273fe3d9bfc0fa25f46",
+        "wg": "ff096c5eb9384b2e47602e65c22cd5f7f5f56f54f24c39d50077aba4db73bc2a"
+      },
+      "sources": {
+        "experiments/scripts/score_open_codec_utility.py": "5dfff4407827f67979b5d76d95f6d863b74cd52622a1cab0ea0fcff2af02ec7e",
+        "experiments/scripts/train_open_hb_shape.py": "7367f024e8d3c557e20be84e482967e97c3ba108f061811f746c8d75878c6c7c",
+        "src/foundation/hb_trajectory_codec.py": "7029976ba4c1e8b5db0e5c37b227788e6d8a56b395f13dd74b5bf8fc968e3720",
+        "experiments/scripts/train_open_task_reader.py": "edcf2b819e190305530771a4999190014e69126c08e94977d8734b8a4bcf5e53",
+        "experiments/scripts/evaluate_four_stream_readout_capacity.py": "e6691310ef88b126ca5b983d0d1d5e77cd000cba30eff3e9d51fc0ed48fc965a",
+        "experiments/scripts/evaluate_four_stream_tasks.py": "e7967e3eac91834a0fe79bfee772feb036bb6c0b89b69e2fd240565eb8e67e55",
+        "src/foundation/typed_span.py": "48dda2f284eee241526a35f0ce454e1f45cf43ddb40db719ac321ac06e5ad37e"
+      }
+    },
+    "config": "5066d62daebdb03c4b6c802a5cc77084af9025ca97ed4aa431ca0e2b6dadf591",
+    "packet": "e011435421b45e62fe158670d94a75d4c0a68066c63e3ccfe0ec192530ccc7ec",
+    "source": "0e3ce814f526c2f043e0d19f04ea8450f1ee4d1485bb9f421ddf8d1faed41d8a"
+  },
+  "scope": {
+    "tasks": {
+      "mental_arithmetic": "eeg_fnirs_single_trial",
+      "wg": "simultaneous_eeg_nirs"
+    },
+    "splits": [
+      "train",
+      "validation"
+    ],
+    "test": "forbidden",
+    "protected": "forbidden",
+    "intent": "exploratory_reused_development"
+  },
+  "packet": {
+    "event_seconds": 30,
+    "bytes": 64,
+    "mode_bits": 2,
+    "profile_bits": 2,
+    "eeg_base_bits": 240,
+    "hb_base_bits": 240,
+    "adaptive_allocation_bits": 8,
+    "adaptive_index_bits": 20,
+    "static_precise_index_bits": 28,
+    "static_padded_index_bits": 20,
+    "static_padded_zero_bits": 8,
+    "shared_precise_index_bits": 28,
+    "support": "both instruments visible to an offline complete-window sender",
+    "out_of_band": "frozen books, fixed site ordering and event boundaries, stream transport/container"
+  },
+  "payload_bps": 17.066666666666666,
+  "units": {
+    "mental_arithmetic": "relative_Hb_repo_approximation",
+    "wg": "uM"
+  },
+  "task": [
+    {
+      "task": "mental_arithmetic",
+      "arm": "adaptive",
+      "view": "eeg",
+      "ba": 0.7197916666666666,
+      "f1": 0.7211511448974879
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "adaptive",
+      "view": "full",
+      "ba": 0.7520833333333333,
+      "f1": 0.7528832092234248
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "adaptive",
+      "view": "hb",
+      "ba": 0.6083333333333334,
+      "f1": 0.5837829132064608
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "base_only",
+      "view": "eeg",
+      "ba": 0.7291666666666666,
+      "f1": 0.7326415853346
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "base_only",
+      "view": "full",
+      "ba": 0.703125,
+      "f1": 0.7007222076286287
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "base_only",
+      "view": "hb",
+      "ba": 0.6208333333333333,
+      "f1": 0.6067596074949017
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw",
+      "view": "eeg",
+      "ba": 0.7645833333333334,
+      "f1": 0.7560351161307561
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw",
+      "view": "full",
+      "ba": 0.79375,
+      "f1": 0.7937496801946929
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw",
+      "view": "full_wave",
+      "ba": 0.8375,
+      "f1": 0.83189439214653
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw",
+      "view": "hb",
+      "ba": 0.646875,
+      "f1": 0.6184728502545258
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "shared_precise",
+      "view": "eeg",
+      "ba": 0.7406250000000001,
+      "f1": 0.7422918813399942
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "shared_precise",
+      "view": "full",
+      "ba": 0.7364583333333333,
+      "f1": 0.731454346682793
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "shared_precise",
+      "view": "hb",
+      "ba": 0.6109375,
+      "f1": 0.593922343373156
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "static_padded",
+      "view": "eeg",
+      "ba": 0.7520833333333333,
+      "f1": 0.7544230258004014
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "static_padded",
+      "view": "full",
+      "ba": 0.7739583333333333,
+      "f1": 0.771792171251932
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "static_padded",
+      "view": "hb",
+      "ba": 0.6208333333333333,
+      "f1": 0.6067596074949017
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "static_precise",
+      "view": "eeg",
+      "ba": 0.7208333333333333,
+      "f1": 0.7222713041207186
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "static_precise",
+      "view": "full",
+      "ba": 0.7510416666666666,
+      "f1": 0.7504130169680142
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "static_precise",
+      "view": "hb",
+      "ba": 0.6208333333333333,
+      "f1": 0.6067596074949017
+    },
+    {
+      "task": "wg",
+      "arm": "adaptive",
+      "view": "eeg",
+      "ba": 0.6050766283524904,
+      "f1": 0.5892949511993772
+    },
+    {
+      "task": "wg",
+      "arm": "adaptive",
+      "view": "full",
+      "ba": 0.6840859332238642,
+      "f1": 0.6764232490146384
+    },
+    {
+      "task": "wg",
+      "arm": "adaptive",
+      "view": "hb",
+      "ba": 0.6627987593504835,
+      "f1": 0.6577539983242551
+    },
+    {
+      "task": "wg",
+      "arm": "base_only",
+      "view": "eeg",
+      "ba": 0.6213373471994161,
+      "f1": 0.5962685350399763
+    },
+    {
+      "task": "wg",
+      "arm": "base_only",
+      "view": "full",
+      "ba": 0.6843367998540413,
+      "f1": 0.6769905287339523
+    },
+    {
+      "task": "wg",
+      "arm": "base_only",
+      "view": "hb",
+      "ba": 0.6611361977741288,
+      "f1": 0.6577475646895284
+    },
+    {
+      "task": "wg",
+      "arm": "raw",
+      "view": "eeg",
+      "ba": 0.6459724502827952,
+      "f1": 0.6402830472530181
+    },
+    {
+      "task": "wg",
+      "arm": "raw",
+      "view": "full",
+      "ba": 0.6929757343550447,
+      "f1": 0.6857133651841699
+    },
+    {
+      "task": "wg",
+      "arm": "raw",
+      "view": "full_wave",
+      "ba": 0.6566867359970808,
+      "f1": 0.6556426665587707
+    },
+    {
+      "task": "wg",
+      "arm": "raw",
+      "view": "hb",
+      "ba": 0.5953201970443349,
+      "f1": 0.5916335787653114
+    },
+    {
+      "task": "wg",
+      "arm": "shared_precise",
+      "view": "eeg",
+      "ba": 0.6000319284802044,
+      "f1": 0.5775599032404358
+    },
+    {
+      "task": "wg",
+      "arm": "shared_precise",
+      "view": "full",
+      "ba": 0.6445265462506842,
+      "f1": 0.6380850235509483
+    },
+    {
+      "task": "wg",
+      "arm": "shared_precise",
+      "view": "hb",
+      "ba": 0.6396460499908775,
+      "f1": 0.6339860811496952
+    },
+    {
+      "task": "wg",
+      "arm": "static_padded",
+      "view": "eeg",
+      "ba": 0.6254857690202518,
+      "f1": 0.6044145698290236
+    },
+    {
+      "task": "wg",
+      "arm": "static_padded",
+      "view": "full",
+      "ba": 0.6874680715197956,
+      "f1": 0.6820722690926798
+    },
+    {
+      "task": "wg",
+      "arm": "static_padded",
+      "view": "hb",
+      "ba": 0.6611361977741288,
+      "f1": 0.6577475646895284
+    },
+    {
+      "task": "wg",
+      "arm": "static_precise",
+      "view": "eeg",
+      "ba": 0.6268313264002919,
+      "f1": 0.6070973149160998
+    },
+    {
+      "task": "wg",
+      "arm": "static_precise",
+      "view": "full",
+      "ba": 0.6569649698960044,
+      "f1": 0.6512206062505415
+    },
+    {
+      "task": "wg",
+      "arm": "static_precise",
+      "view": "hb",
+      "ba": 0.6611361977741288,
+      "f1": 0.6577475646895284
+    }
+  ],
+  "signal": [
+    {
+      "task": "mental_arithmetic",
+      "mode": "adaptive",
+      "total_distortion": 0.1284324621125,
+      "eeg_attribute_nmse": 0.20414704708125,
+      "eeg_spectral_rmse_db": 2.358595178333333,
+      "hb_wave_nmse_HbO": 0.05196318695833334,
+      "hb_wave_nmse_HbR": 0.05347256549375,
+      "hb_native_rmse_HbO": 0.0011425617032916667,
+      "hb_native_rmse_HbR": 0.00037036004704166665
+    },
+    {
+      "task": "mental_arithmetic",
+      "mode": "base_only",
+      "total_distortion": 0.15043895773125,
+      "eeg_attribute_nmse": 0.24622800331458333,
+      "eeg_spectral_rmse_db": 2.5635711770833334,
+      "hb_wave_nmse_HbO": 0.055356088624999994,
+      "hb_wave_nmse_HbR": 0.0539437338,
+      "hb_native_rmse_HbO": 0.0011716672438333332,
+      "hb_native_rmse_HbR": 0.00037188637454166665
+    },
+    {
+      "task": "mental_arithmetic",
+      "mode": "shared_precise",
+      "total_distortion": 0.13056825856249998,
+      "eeg_attribute_nmse": 0.20494937121875,
+      "eeg_spectral_rmse_db": 2.356471433125,
+      "hb_wave_nmse_HbO": 0.05665300337291667,
+      "hb_wave_nmse_HbR": 0.05572128672708333,
+      "hb_native_rmse_HbO": 0.00118854130625,
+      "hb_native_rmse_HbR": 0.00037820559252083334
+    },
+    {
+      "task": "mental_arithmetic",
+      "mode": "static_padded",
+      "total_distortion": 0.13142413360833333,
+      "eeg_attribute_nmse": 0.20819835553541666,
+      "eeg_spectral_rmse_db": 2.3770814964583336,
+      "hb_wave_nmse_HbO": 0.055356088624999994,
+      "hb_wave_nmse_HbR": 0.0539437338,
+      "hb_native_rmse_HbO": 0.0011716672438333332,
+      "hb_native_rmse_HbR": 0.00037188637454166665
+    },
+    {
+      "task": "mental_arithmetic",
+      "mode": "static_precise",
+      "total_distortion": 0.12780114851250002,
+      "eeg_attribute_nmse": 0.20095238456875,
+      "eeg_spectral_rmse_db": 2.3381994252083333,
+      "hb_wave_nmse_HbO": 0.055356088624999994,
+      "hb_wave_nmse_HbR": 0.0539437338,
+      "hb_native_rmse_HbO": 0.0011716672438333332,
+      "hb_native_rmse_HbR": 0.00037188637454166665
+    },
+    {
+      "task": "wg",
+      "mode": "adaptive",
+      "total_distortion": 0.7919140570321429,
+      "eeg_attribute_nmse": 0.2024351287839286,
+      "eeg_spectral_rmse_db": 2.2819200678571425,
+      "hb_wave_nmse_HbO": 0.34818880101428573,
+      "hb_wave_nmse_HbR": 2.4145971642285717,
+      "hb_native_rmse_HbO": 0.8197919841428571,
+      "hb_native_rmse_HbR": 0.38862805300000003
+    },
+    {
+      "task": "wg",
+      "mode": "base_only",
+      "total_distortion": 0.8765005815321428,
+      "eeg_attribute_nmse": 0.22047729030357144,
+      "eeg_spectral_rmse_db": 2.3915385825,
+      "hb_wave_nmse_HbO": 0.3797795687446428,
+      "hb_wave_nmse_HbR": 2.6852681655910713,
+      "hb_native_rmse_HbO": 0.8743211733928572,
+      "hb_native_rmse_HbR": 0.41169216178749996
+    },
+    {
+      "task": "wg",
+      "mode": "shared_precise",
+      "total_distortion": 0.7963844476357144,
+      "eeg_attribute_nmse": 0.22051235274999997,
+      "eeg_spectral_rmse_db": 2.3558228246428574,
+      "hb_wave_nmse_HbO": 0.36210638598214284,
+      "hb_wave_nmse_HbR": 2.382406700025,
+      "hb_native_rmse_HbO": 0.844998200375,
+      "hb_native_rmse_HbR": 0.39069293855357146
+    },
+    {
+      "task": "wg",
+      "mode": "static_padded",
+      "total_distortion": 0.8602183220196429,
+      "eeg_attribute_nmse": 0.18791277312500002,
+      "eeg_spectral_rmse_db": 2.1996768733928573,
+      "hb_wave_nmse_HbO": 0.3797795687446428,
+      "hb_wave_nmse_HbR": 2.6852681655910713,
+      "hb_native_rmse_HbO": 0.8743211733928572,
+      "hb_native_rmse_HbR": 0.41169216178749996
+    },
+    {
+      "task": "wg",
+      "mode": "static_precise",
+      "total_distortion": 0.8567604110125,
+      "eeg_attribute_nmse": 0.18099694639285716,
+      "eeg_spectral_rmse_db": 2.156143292142857,
+      "hb_wave_nmse_HbO": 0.3797795687446428,
+      "hb_wave_nmse_HbR": 2.6852681655910713,
+      "hb_native_rmse_HbO": 0.8743211733928572,
+      "hb_native_rmse_HbR": 0.41169216178749996
+    }
+  ],
+  "contrasts": [
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "ba",
+      "delta": 0.0010416666666666907,
+      "low": -0.040624999999999994,
+      "high": 0.041666666666666685,
+      "people": 4,
+      "better": 2
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "f1",
+      "delta": 0.0024701922554105082,
+      "low": -0.03617382536727454,
+      "high": 0.04111420987809555,
+      "people": 4,
+      "better": 2
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "total_distortion",
+      "delta": 0.0006313135999999921,
+      "low": -0.00035442910208334164,
+      "high": 0.0019611829104166714,
+      "people": 4,
+      "better": 1
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "eeg_attribute_nmse",
+      "delta": 0.003194662512499988,
+      "low": 0.0008938025374999811,
+      "high": 0.0070835163749999805,
+      "people": 4,
+      "better": 0
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "hb_wave_nmse_HbO",
+      "delta": -0.003392901666666665,
+      "low": -0.006100638612500004,
+      "high": -0.0014645103083333298,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "hb_wave_nmse_HbR",
+      "delta": -0.0004711683062500003,
+      "low": -0.0013715903229166715,
+      "high": 8.10014541666685e-05,
+      "people": 4,
+      "better": 3
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "ba",
+      "delta": -0.021874999999999978,
+      "low": -0.048958333333333326,
+      "high": -0.004166666666666652,
+      "people": 4,
+      "better": 0
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "f1",
+      "delta": -0.018908962028507253,
+      "low": -0.04017504947988587,
+      "high": -0.0038977172009171113,
+      "people": 4,
+      "better": 1
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "total_distortion",
+      "delta": -0.002991671495833334,
+      "low": -0.0035843067479166546,
+      "high": -0.0022839137020833483,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "eeg_attribute_nmse",
+      "delta": -0.004051308454166652,
+      "low": -0.0054771632916666355,
+      "high": -0.002608899529166646,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "hb_wave_nmse_HbO",
+      "delta": -0.003392901666666665,
+      "low": -0.006100638612500004,
+      "high": -0.0014645103083333298,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "hb_wave_nmse_HbR",
+      "delta": -0.0004711683062500003,
+      "low": -0.0013715903229166715,
+      "high": 8.10014541666685e-05,
+      "people": 4,
+      "better": 3
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "ba",
+      "delta": 0.015625,
+      "low": -0.012500000000000011,
+      "high": 0.046875,
+      "people": 4,
+      "better": 2
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "f1",
+      "delta": 0.021428862540631727,
+      "low": -0.013946135270852478,
+      "high": 0.06211174354657159,
+      "people": 4,
+      "better": 2
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "total_distortion",
+      "delta": -0.002135796449999984,
+      "low": -0.0024842852083333117,
+      "high": -0.0017873076916666564,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "eeg_attribute_nmse",
+      "delta": -0.0008023241374999976,
+      "low": -0.002124909541666664,
+      "high": 0.0009463000625000023,
+      "people": 4,
+      "better": 3
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "hb_wave_nmse_HbO",
+      "delta": -0.004689816414583334,
+      "low": -0.007319703610416669,
+      "high": -0.00315217074166667,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "hb_wave_nmse_HbR",
+      "delta": -0.0022487212333333374,
+      "low": -0.002562243960416672,
+      "high": -0.0017762237729166616,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "ba",
+      "delta": 0.048958333333333354,
+      "low": 0.02812500000000004,
+      "high": 0.06874999999999998,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "f1",
+      "delta": 0.052161001594796,
+      "low": 0.024148739357463533,
+      "high": 0.07896754816696289,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "total_distortion",
+      "delta": -0.022006495618750007,
+      "low": -0.03049268097500002,
+      "high": -0.013520310262499995,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "eeg_attribute_nmse",
+      "delta": -0.04208095623333332,
+      "low": -0.0589349279583333,
+      "high": -0.02522698450833334,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "hb_wave_nmse_HbO",
+      "delta": -0.003392901666666665,
+      "low": -0.006100638612500004,
+      "high": -0.0014645103083333298,
+      "people": 4,
+      "better": 4
+    },
+    {
+      "task": "mental_arithmetic",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "hb_wave_nmse_HbR",
+      "delta": -0.0004711683062500003,
+      "low": -0.0013715903229166715,
+      "high": 8.10014541666685e-05,
+      "people": 4,
+      "better": 3
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "ba",
+      "delta": 0.02712096332785985,
+      "low": -0.0033160007297938776,
+      "high": 0.057557927385513574,
+      "people": 5,
+      "better": 4
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "f1",
+      "delta": 0.025202642764096894,
+      "low": -0.0016302183331635023,
+      "high": 0.05203550386135729,
+      "people": 5,
+      "better": 4
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "total_distortion",
+      "delta": -0.06484635398035714,
+      "low": -0.18033442244999995,
+      "high": -0.004818045655357139,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "eeg_attribute_nmse",
+      "delta": 0.021438182391071443,
+      "low": 0.00701972996250001,
+      "high": 0.049623051857142886,
+      "people": 5,
+      "better": 0
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "hb_wave_nmse_HbO",
+      "delta": -0.03159076773035711,
+      "low": -0.05078870455357137,
+      "high": -0.012651131305357133,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_precise",
+      "metric": "hb_wave_nmse_HbR",
+      "delta": -0.2706710013624997,
+      "low": -0.7716190491392849,
+      "high": -0.018170683930357135,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "ba",
+      "delta": -0.0033821382959313916,
+      "low": -0.007081280788177336,
+      "high": 0.0002554278416347699,
+      "people": 5,
+      "better": 1
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "f1",
+      "delta": -0.005649020078041511,
+      "low": -0.009073726583838825,
+      "high": -0.0022189782858551333,
+      "people": 5,
+      "better": 0
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "total_distortion",
+      "delta": -0.06830426498749997,
+      "low": -0.1845100236339285,
+      "high": -0.007578990280357145,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "eeg_attribute_nmse",
+      "delta": 0.014522355658928588,
+      "low": 0.0007861807678571531,
+      "high": 0.040201728212500024,
+      "people": 5,
+      "better": 1
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "hb_wave_nmse_HbO",
+      "delta": -0.03159076773035711,
+      "low": -0.05078870455357137,
+      "high": -0.012651131305357133,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "static_padded",
+      "metric": "hb_wave_nmse_HbR",
+      "delta": -0.2706710013624997,
+      "low": -0.7716190491392849,
+      "high": -0.018170683930357135,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "ba",
+      "delta": 0.03955938697318009,
+      "low": 0.014294836708629832,
+      "high": 0.07526455026455023,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "f1",
+      "delta": 0.038338225463690145,
+      "low": 0.014913081415365247,
+      "high": 0.0693927580730956,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "total_distortion",
+      "delta": -0.004470390603571506,
+      "low": -0.005718310933928594,
+      "high": -0.0032981186035716315,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "eeg_attribute_nmse",
+      "delta": -0.0180772239660714,
+      "low": -0.05234900499999996,
+      "high": 0.00018183772857144898,
+      "people": 5,
+      "better": 4
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "hb_wave_nmse_HbO",
+      "delta": -0.013917584967857157,
+      "low": -0.023991851925000075,
+      "high": -0.006812600139285707,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "shared_precise",
+      "metric": "hb_wave_nmse_HbR",
+      "delta": 0.03219046420357176,
+      "low": -0.010975808242857144,
+      "high": 0.11518889827857244,
+      "people": 5,
+      "better": 4
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "ba",
+      "delta": -0.0002508666301770157,
+      "low": -0.019458128078817815,
+      "high": 0.01723225688742931,
+      "people": 5,
+      "better": 2
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "f1",
+      "delta": -0.0005672797193138734,
+      "low": -0.022778730337382758,
+      "high": 0.020192205987027135,
+      "people": 5,
+      "better": 2
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "total_distortion",
+      "delta": -0.08458652450000005,
+      "low": -0.20920232010892867,
+      "high": -0.020916510162500013,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "eeg_attribute_nmse",
+      "delta": -0.01804216151964285,
+      "low": -0.02607161352321428,
+      "high": -0.007945271196428572,
+      "people": 5,
+      "better": 4
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "hb_wave_nmse_HbO",
+      "delta": -0.03159076773035711,
+      "low": -0.05078870455357137,
+      "high": -0.012651131305357133,
+      "people": 5,
+      "better": 5
+    },
+    {
+      "task": "wg",
+      "candidate": "adaptive",
+      "reference": "base_only",
+      "metric": "hb_wave_nmse_HbR",
+      "delta": -0.2706710013624997,
+      "low": -0.7724126115464277,
+      "high": -0.018170683930357135,
+      "people": 5,
+      "better": 5
+    }
+  ],
+  "completion": [
+    {
+      "task": "mental_arithmetic",
+      "seed": 1301,
+      "packets": 192,
+      "people": 4,
+      "elapsed_s": 32.994471623096615,
+      "fixed_placements": {
+        "static_precise": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "static_padded": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "shared_precise": [
+          0,
+          1,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "task": "mental_arithmetic",
+      "seed": 1327,
+      "packets": 192,
+      "people": 4,
+      "elapsed_s": 32.792142539983615,
+      "fixed_placements": {
+        "static_precise": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "static_padded": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "shared_precise": [
+          0,
+          1,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "task": "wg",
+      "seed": 1301,
+      "packets": 238,
+      "people": 5,
+      "elapsed_s": 36.18074050499126,
+      "fixed_placements": {
+        "static_precise": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "static_padded": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "shared_precise": [
+          0,
+          1,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "task": "wg",
+      "seed": 1327,
+      "packets": 238,
+      "people": 5,
+      "elapsed_s": 21.452668805141002,
+      "fixed_placements": {
+        "static_precise": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "static_padded": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "shared_precise": [
+          0,
+          1,
+          3,
+          4
+        ]
+      }
+    }
+  ]
+}

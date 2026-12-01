@@ -1,0 +1,109 @@
+{
+  "config": {
+    "experiment_id": "TK-OPEN-RATE-ALLOCATION-v1",
+    "source": "open_codec_utility_v1.yaml",
+    "output": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/rate_allocation",
+    "scope": {
+      "tasks": {
+        "mental_arithmetic": "eeg_fnirs_single_trial",
+        "wg": "simultaneous_eeg_nirs"
+      },
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "test": "forbidden",
+      "protected": "forbidden",
+      "intent": "exploratory_reused_development"
+    },
+    "seeds": [
+      1301,
+      1327
+    ],
+    "packet": {
+      "event_seconds": 30,
+      "bytes": 64,
+      "mode_bits": 2,
+      "profile_bits": 2,
+      "eeg_base_bits": 240,
+      "hb_base_bits": 240,
+      "adaptive_allocation_bits": 8,
+      "adaptive_index_bits": 20,
+      "static_precise_index_bits": 28,
+      "static_padded_index_bits": 20,
+      "static_padded_zero_bits": 8,
+      "shared_precise_index_bits": 28,
+      "support": "both instruments visible to an offline complete-window sender",
+      "out_of_band": "frozen books, fixed site ordering and event boundaries, stream transport/container"
+    },
+    "training": {
+      "iterations": 48,
+      "folds": 3,
+      "labels_in_sender": false,
+      "ridge": [
+        0.01,
+        0.1,
+        1,
+        10
+      ],
+      "optimizes": "equal average train-normalized EEG attribute and Hb waveform distortion",
+      "static_selection": "Choose four positions with greatest mean held-training-person distortion improvement. Within each reader-selection fold choose positions from its own fitting people's distortion. Let static spend avoided routing bits on larger words. Shared precise allocates over five paired EEG/Hb times. The matched same-width control and zero-word coarse control pad unused bits.\n"
+    },
+    "evaluation": {
+      "primary": "person-paired total distortion adaptive versus static precise and shared precise",
+      "secondary": "individual modalities, raw and decoded task BA, per-site and phase allocation",
+      "bootstrap_draws": 4000,
+      "bootstrap_seed": 6734
+    }
+  },
+  "lineage": {
+    "panel": {
+      "panel": {
+        "schema": "fixed_expanded_four_site_v1",
+        "parent_seed": 17,
+        "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+        "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+        "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+        "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+      },
+      "codec_summary": "1a3d5cc3ef4cdf7165616e08833ea1cddb4ab8679f66d8a3a7f7cdd38d2d1ed2",
+      "task_summary": "00c0da91c90844a604720955dac80b44a9eec8dca05e9901c70fb3630f581f1f",
+      "config": "8cc4a9953241e348df9707dcf9e2d814445f1e755b1469fcd09e3d89476c32be",
+      "retained_task_descriptors": "8cb4123e6d7517b79f41d1a852732e82eb96867ef01d495bc3e80cc215a348a4",
+      "codec_weights": {
+        "mental_arithmetic/1301": "c4b36eac958485db605538c09700e918265aedd0804ab187b0d820878ea01741",
+        "mental_arithmetic/1327": "ec9452b5d9e6c82d72fa903c25db53d650065af5637de8cbae0f00fb1002ecf3",
+        "mental_arithmetic/1361": "0466db73d068827d6d3d869c5bfc8674c32f05e8eeaa9caf5a5fc86784d20168",
+        "wg/1301": "599363ebeb9f40356a8fbd9216cc87b77b8e7f3acd493a9f21831ea80d8093e2",
+        "wg/1327": "e9a3d7675539fbb153df7dc67c42225255f4cc2807dea509180825db06c474bd",
+        "wg/1361": "deb8fcf840ee5bc2680cff304abf0f39f49ba135739d90d61e37fc2689be5a32"
+      },
+      "waveforms": {
+        "mental_arithmetic": {
+          "train": "21d13d06efe8f90e2002c957bda2254772b6bc32866259a6882de98abdd90a27",
+          "validation": "d60661d7a5c96fcef1712eb894f16b38fc7392ee30a62f8e1674bc6801924501"
+        },
+        "wg": {
+          "train": "4ad3f05b068ad13920ff49e9a1d01ab1c086cb44c8c785bef16c82f36173aff1",
+          "validation": "b9becc63b534af66351821e3376e76345308e7f035c73eac27752f7b47f67c3d"
+        }
+      },
+      "hard_id_replays": {
+        "mental_arithmetic": "255bf33589751662b32bb013ee576a1c79c85179c2b31273fe3d9bfc0fa25f46",
+        "wg": "ff096c5eb9384b2e47602e65c22cd5f7f5f56f54f24c39d50077aba4db73bc2a"
+      },
+      "sources": {
+        "experiments/scripts/score_open_codec_utility.py": "5dfff4407827f67979b5d76d95f6d863b74cd52622a1cab0ea0fcff2af02ec7e",
+        "experiments/scripts/train_open_hb_shape.py": "7367f024e8d3c557e20be84e482967e97c3ba108f061811f746c8d75878c6c7c",
+        "src/foundation/hb_trajectory_codec.py": "7029976ba4c1e8b5db0e5c37b227788e6d8a56b395f13dd74b5bf8fc968e3720",
+        "experiments/scripts/train_open_task_reader.py": "edcf2b819e190305530771a4999190014e69126c08e94977d8734b8a4bcf5e53",
+        "experiments/scripts/evaluate_four_stream_readout_capacity.py": "e6691310ef88b126ca5b983d0d1d5e77cd000cba30eff3e9d51fc0ed48fc965a",
+        "experiments/scripts/evaluate_four_stream_tasks.py": "e7967e3eac91834a0fe79bfee772feb036bb6c0b89b69e2fd240565eb8e67e55",
+        "src/foundation/typed_span.py": "48dda2f284eee241526a35f0ce454e1f45cf43ddb40db719ac321ac06e5ad37e"
+      }
+    },
+    "config": "5066d62daebdb03c4b6c802a5cc77084af9025ca97ed4aa431ca0e2b6dadf591",
+    "packet": "e011435421b45e62fe158670d94a75d4c0a68066c63e3ccfe0ec192530ccc7ec",
+    "source": "0e3ce814f526c2f043e0d19f04ea8450f1ee4d1485bb9f421ddf8d1faed41d8a"
+  }
+}

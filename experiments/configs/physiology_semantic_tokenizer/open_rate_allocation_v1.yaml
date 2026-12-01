@@ -1,0 +1,42 @@
+experiment_id: TK-OPEN-RATE-ALLOCATION-v1
+source: open_codec_utility_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/rate_allocation
+scope:
+  tasks: {mental_arithmetic: eeg_fnirs_single_trial, wg: simultaneous_eeg_nirs}
+  splits: [train, validation]
+  test: forbidden
+  protected: forbidden
+  intent: exploratory_reused_development
+seeds: [1301, 1327]
+packet:
+  event_seconds: 30
+  bytes: 64
+  mode_bits: 2
+  profile_bits: 2
+  eeg_base_bits: 240
+  hb_base_bits: 240
+  adaptive_allocation_bits: 8
+  adaptive_index_bits: 20
+  static_precise_index_bits: 28
+  static_padded_index_bits: 20
+  static_padded_zero_bits: 8
+  shared_precise_index_bits: 28
+  support: both instruments visible to an offline complete-window sender
+  out_of_band: frozen books, fixed site ordering and event boundaries, stream transport/container
+training:
+  iterations: 48
+  folds: 3
+  labels_in_sender: false
+  ridge: [0.01, 0.1, 1, 10]
+  optimizes: equal average train-normalized EEG attribute and Hb waveform distortion
+  static_selection: >
+    Choose four positions with greatest mean held-training-person distortion
+    improvement. Within each reader-selection fold choose positions from its own
+    fitting people's distortion. Let static spend avoided routing bits on larger
+    words. Shared precise allocates over five paired EEG/Hb times. The matched
+    same-width control and zero-word coarse control pad unused bits.
+evaluation:
+  primary: person-paired total distortion adaptive versus static precise and shared precise
+  secondary: individual modalities, raw and decoded task BA, per-site and phase allocation
+  bootstrap_draws: 4000
+  bootstrap_seed: 6734
