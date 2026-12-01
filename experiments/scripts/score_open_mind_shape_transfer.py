@@ -15,6 +15,7 @@ import yaml
 
 import train_open_mind_direction as parent
 from run_dual_component_tokenizer import owner_lock
+from src.foundation.hb_binned_shapes import fit_shape_book, normalize_book, unit_shapes
 from src.foundation.hb_trajectory_codec import fit_book, nearest
 from src.utils.io import file_sha256, save_npz_atomic
 
@@ -22,20 +23,6 @@ CONFIG = parent.VENDOR_CONFIG.with_name("open_mind_shape_transfer_v1.yaml")
 BASE = parent.ROOT / "experiments/runs/physiology_semantic_tokenizer/open_research"
 MIND = BASE / "20261201_v5/mind"
 OUT = MIND / "shape_transfer_v1"
-
-
-def unit_shapes(values):
-    values = np.asarray(values, dtype=np.float64)
-    valid = np.isfinite(values).all((1,2)) & (np.ptp(values,axis=1) > 0).all(1)
-    centered = values[valid] - values[valid].mean(1, keepdims=True)
-    return (centered / np.sqrt((centered**2).mean(1, keepdims=True))).astype(np.float32), valid
-
-
-def normalize_book(x):
-    book, valid = unit_shapes(x)
-    if not valid.all():
-        raise ValueError("flat or missing shape centroid")
-    return book
 
 
 def pack4(ids):
@@ -70,11 +57,8 @@ def align(first, second):
 
 
 def fitted_books(x, weights, seed):
-    def fit(values, size):
-        centroid, _ = fit_book(values.reshape(len(values),-1), weights, size, seed, 100)
-        return normalize_book(centroid.reshape(size, *values.shape[1:]))
-    joint = fit(x,16)
-    colors = [fit(x[:,:,k:k+1],4) for k in range(2)]
+    joint = fit_shape_book(x,weights,16,seed)
+    colors = [fit_shape_book(x[:,:,k:k+1],weights,4,seed) for k in range(2)]
     separate = np.stack([np.concatenate((a,b), axis=-1) for a in colors[0] for b in colors[1]])
     return joint, separate
 

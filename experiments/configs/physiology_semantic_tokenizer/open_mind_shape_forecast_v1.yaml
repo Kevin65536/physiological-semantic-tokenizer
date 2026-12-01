@@ -1,0 +1,11 @@
+experiment_id: TK-OPEN-MIND-SHAPE-FORECAST-v1
+shape_parent_sha256: 3a00ca73f9af6ea6d33288b6001045215d646c76c209cb1f83ff7752d33662be
+scope: Exploratory reuse of the same 13 fitting and six validation participants. Predict the measured future Hb shape family of each of eight native sites from data ending at 5 s. Targets refer to the six one-second means at 5.5–11.5 s. All four cue directions are known to every condition-specific forecast.
+targets: The validated native joint 16-family codebook for each of its three seeds. Refit the shape book on internal fitting people for each selection fold to keep internal evaluation waveforms out of target learning. External class IDs must reproduce the four-bit parent packets.
+architecture: Multi-output ridge predicting a 16-entry one-hot family target for each of four optical sites per side. Project its outputs onto the probability simplex, which minimizes squared distance. Train separate history-only, EEG-only, history plus true early EEG, same-direction disjoint donor, and opposite-side EEG arms. Standardize on fitting people and allow zero EEG mixing when combined with history.
+sources: Use the original ten seconds of optical history and known condition, or the three early EEG bins of five motor band powers relative to their own pre-cue values. EEG-only also sees the common condition. The donor's early and pre-cue EEG come from the same donor acquisition. Reference prior is a fit-only per-direction, per-site class distribution.
+regularization: [0.01, 0.1, 1.0, 10.0]
+eeg_block_weights: [0, 0.25, 1]
+arms: [history, eeg, paired, donor_fit, opposite]
+selection: Independently select weight and ridge penalty using three training-person folds with held-person Brier score, ties favor zero EEG. Refit selected readouts on all training people. Replay the paired readout on same-direction donor EEG. Keep all seeds and sites.
+scoring: Sum squared probability errors over the 16 mutually exclusive classes, with 0 best and 2 worst; top-1 accuracy as a secondary endpoint. Average over four sites, class, half, run, participant and seeds, then contrast people. C3 primary, C4 homologous. No evaluation labels select model settings. Actual class IDs are available only to fitting/scoring operations.
