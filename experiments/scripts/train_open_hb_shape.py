@@ -22,32 +22,36 @@ from src.foundation import hb_trajectory_codec as codec
 from src.utils.io import file_sha256, save_npz_atomic, write_json
 
 
-CONFIG = fixed.BASE_CONFIG.with_name("open_hb_shape_v1.yaml")
-OUTPUT = fixed.ROOT / "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_shape"
+CONFIG = fixed.BASE_CONFIG.with_name("open_hb_shape_v2.yaml")
+OUTPUT = fixed.ROOT / "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_shape_v2"
 DATASETS = {"mental_arithmetic": "eeg_fnirs_single_trial", "wg": "simultaneous_eeg_nirs"}
+UNITS = {"mental_arithmetic": "relative_Hb_repo_approximation", "wg": "uM"}
+DISPLAY_UNITS = {"relative_Hb_repo_approximation": "relative Hb", "uM": "µM"}
 SPLITS = ("train", "validation")
 SEEDS = (1301, 1327, 1361)
-METRICS = ("wave_nmse", "centered_nmse", "slope_mse", "step_mse", "boundary_step_mse", "native_rmse")
+METRICS = ("wave_nmse", "level_nmse", "centered_nmse", "slope_mse", "step_mse", "boundary_step_mse", "native_rmse")
 COLORS = ("HbO", "HbR")
 
 
 def config():
     cfg = yaml.safe_load(CONFIG.read_text())
-    if (cfg["experiment_id"] != "TK-OPEN-HB-SHAPE-v1"
+    if (cfg["experiment_id"] != "TK-OPEN-HB-SHAPE-v2" or cfg["research_version"] != "TK-OPEN-RESEARCH-v4"
+            or (fixed.ROOT / cfg["predecessor"]).resolve() != OUTPUT.with_name("hb_shape") / "summary.json"
             or CONFIG.with_name(cfg["panel_contract"]) != fixed.BASE_CONFIG
             or (fixed.ROOT / cfg["output"]).resolve() != OUTPUT
             or cfg["scope"] != dict(tasks=DATASETS, splits=list(SPLITS), test="forbidden", protected="forbidden",
                                     intent="exploratory_reused_development")
             or cfg["coordinates"] != dict(window=[-5, 25], rate_hz=10, colors=list(COLORS),
                                           sites="frozen_native_four_per_task",
-                                          units=dict(mental_arithmetic="relative_Hb", wg="mmol/L"),
+                                          units=UNITS,
                                           restore_panel_coordinate="multiply_Hb_by_saved_site_scale_divided_by_frozen_task_gain",
                                           fit_standardization="task_and_color_weighted_training_mean_and_SD")
             or cfg["arms"] != {mode: dict(coarse=0 if mode == "local" else 64,
                                          local=16 if mode == "local" else 4, clip_bits=codec.CLIP_BITS)
                                for mode in codec.MODES}
             or tuple(cfg["training"]["seeds"]) != SEEDS
-            or cfg["training"]["max_iterations_per_book"] != 100):
+            or cfg["training"]["max_iterations_per_book"] != 100
+            or cfg["training"]["extra_coarse_centered_loss_weight"] != 3.0):
         raise ValueError("expected the registered public Hb shape comparison and fixed training budget")
     return cfg
 
@@ -77,6 +81,14 @@ def read_panel(split):
             or receipt["splits"][split]["rows"] != len(meta)
             or set(receipt["gains"]) != set(fixed.TASKS)):
         raise ValueError("unexpected fixed four-site panel identity")
+    source = fixed.native.Panel(split, receipt["gains"])
+    for task, unit in UNITS.items():
+        task_ids = source.meta.index[source.meta.task.eq(task)]
+        keys = {source.reader.samples[source.index[i]]["join_key"] for i in task_ids}
+        coordinates = {source.reader.records[key].manifest["measurement"]["fnirs_preprocessing_state"]["canonical_unit"]
+                       for key in keys}
+        if coordinates != {unit}:
+            raise ValueError(f"unexpected recorded Hb unit for {task}: {coordinates}")
     rows = np.flatnonzero(meta.task.isin(DATASETS))
     with np.load(fixed.PANEL_DIR / f"{split}.npz", allow_pickle=False) as source:
         np.testing.assert_array_equal(source["events"], meta.id)
@@ -116,7 +128,8 @@ def get_fits(path, expected):
         raise ValueError(f"Hb trajectory checkpoint changed: {path}")
     with np.load(path / "models.npz", allow_pickle=False) as stored:
         return {mode: codec.HBCodec(mode, *[stored[f"{mode}_{field}"] for field in
-                                           ("location", "scale", "coarse", "local")]) for mode in codec.MODES}
+                                           ("location", "scale", "coarse", "local", "shape_weight")])
+                for mode in codec.MODES}
 
 
 def fit_task(cfg, panel_identity, task, panel, seed):
@@ -131,14 +144,15 @@ def fit_task(cfg, panel_identity, task, panel, seed):
         arrays, optimization = {}, {}
         for mode in codec.MODES:
             mode_start = time.monotonic()
-            model, log = codec.HBCodec.fit(values, weights, mode, seed, cfg["training"]["max_iterations_per_book"])
+            model, log = codec.HBCodec.fit(values, weights, mode, seed, cfg["training"]["max_iterations_per_book"],
+                                          cfg["training"]["extra_coarse_centered_loss_weight"])
             ids = model.encode(values)
             train_loss = np.average(np.square((model.decode(ids)["full"] - values) / model.scale).mean((1, 2)),
                                     weights=weights)
             optimization[mode] = dict(books=log, shape=dict(coarse=list(model.coarse.shape), local=list(model.local.shape)),
                                       learned_parameters=model.coarse.size + model.local.size,
                                       weighted_train_nmse=float(train_loss), elapsed_s=time.monotonic() - mode_start)
-            for field in ("location", "scale", "coarse", "local"):
+            for field in ("location", "scale", "coarse", "local", "shape_weight"):
                 arrays[f"{mode}_{field}"] = getattr(model, field)
             print(f"{task}/{seed}/{mode}: train NMSE={train_loss:.5f} in {optimization[mode]['elapsed_s']:.2f}s", flush=True)
         save_npz_atomic(path / "models.npz", **arrays)
@@ -162,8 +176,9 @@ def score_shapes(values, prediction, scale):
     unstretched = np.arange(codec.SAMPLES) / 10
     centered = unstretched - unstretched.mean()
     slope_error = centered @ error / (centered @ centered)
-    return dict(wave_nmse=np.square(error).mean(1),
-                centered_nmse=np.square(error - error.mean(1, keepdims=True)).mean(1),
+    offset = error.mean(1, keepdims=True)
+    return dict(wave_nmse=np.square(error).mean(1), level_nmse=np.square(offset[:, 0]),
+                centered_nmse=np.square(error - offset).mean(1),
                 slope_mse=np.square(slope_error), step_mse=np.square(difference).mean(1),
                 boundary_step_mse=np.square(difference[:, [19, 39]]).mean(1),
                 native_mse=np.square(prediction - values).mean(1))
@@ -224,9 +239,12 @@ def compare_people(people, cfg):
         num = len(indexed)
         sample = rng.integers(num, size=(cfg["bootstrap_draws"], num))
         pairs = (("local", "full", "affine_residual", "full"), ("local", "full", "whole_residual", "full"),
+                 ("local", "full", "shape_residual", "full"), ("whole_residual", "full", "shape_residual", "full"),
                  ("whole_residual", "full", "affine_residual", "full"),
                  ("affine_residual", "coarse", "affine_residual", "full"),
-                 ("affine_residual", "residual", "affine_residual", "full"))
+                 ("affine_residual", "residual", "affine_residual", "full"),
+                 ("shape_residual", "coarse", "shape_residual", "full"),
+                 ("shape_residual", "residual", "shape_residual", "full"))
         for ref, ref_part, target, target_part in pairs:
             for metric in METRICS:
                 base = indexed[metric, ref, ref_part].to_numpy()
@@ -270,14 +288,16 @@ def render_examples(task, cases, values, views, units):
             for key, label, c, style in (("local", "Local 2 s", "#D16028", "--"),
                                           ("whole_residual", "Whole 6 s + residual", "#2E5197", "-"),
                                           ("affine_residual", "Affine 6 s + residual", "#18856C", "-"),
-                                          ("affine_coarse", "Affine coarse only", "#6346A3", ":")):
+                                          ("shape_residual", "Shape-weighted 6 s + residual", "#6346A3", ":")):
                 ax.plot(x, views[key][clip, :, j], color=c, linestyle=style, label=label)
-            ax.set(xlabel="Seconds from native event onset", ylabel=units.replace("_", " "))
+            ax.set(xlabel="Seconds from native event onset", ylabel=DISPLAY_UNITS[units])
             ax.axvline(x[20], color=".82", linewidth=0.8)
             ax.axvline(x[40], color=".82", linewidth=0.8)
             ax.grid(alpha=0.15)
-    axes[0, 1].legend(loc="best", frameon=False, fontsize=8)
-    figure.suptitle(f"{task.replace('_', ' ').title()} · paired-color Hb trajectories · seed {SEEDS[0]}")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    figure.legend(handles, labels, loc="outside lower center", ncols=3, frameon=False, fontsize=9)
+    figure.suptitle(f"{task.replace('_', ' ').title()} · paired-color Hb trajectories · seed {SEEDS[0]}\n"
+                    "Panel-specific scales · vertical lines mark local 2 s boundaries")
     figure.savefig(OUTPUT / f"{task}_waveforms.png", dpi=220)
     plt.close(figure)
 
@@ -299,11 +319,52 @@ def render_families(task, values, held_ids, model, units):
                 axis.fill_between(time, lo, hi, color=shade, alpha=0.11)
                 axis.plot(time, center, color=shade, alpha=0.8, label=f"{color} held median")
             axis.plot(time, prototypes[code, :, j], linestyle="--", color=shade, label=f"{color} fit prototype")
-        axis.set(title=f"Code {code} · {len(member)} held clips", xlabel="Seconds in clip", ylabel=units.replace("_", " "))
+        axis.set(title=f"Code {code} · {len(member)} held clips", xlabel="Seconds in clip", ylabel=DISPLAY_UNITS[units])
         axis.grid(alpha=0.15)
-    axes[0, 0].legend(loc="best", frameon=False, fontsize=7)
-    fig.suptitle(f"{task.replace('_', ' ').title()} · common affine codes and held trajectories · seed {SEEDS[0]}")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=4, frameon=False, fontsize=9)
+    fig.suptitle(f"{task.replace('_', ' ').title()} · shape-weighted codes and held trajectories · seed {SEEDS[0]}\n"
+                 "Panel-specific scales · bands show the 25th–75th percentiles across held clips")
     fig.savefig(OUTPUT / f"{task}_families.png", dpi=220)
+    plt.close(fig)
+
+
+def centered_excursion(values):
+    return np.sqrt(np.square(values - values.mean(1, keepdims=True)).mean(1))
+
+
+def report_excursions(meta, errors, high_excursion, cutoff):
+    rows = []
+    for subject, events in meta.groupby("subject", sort=True):
+        ix = np.ravel_multi_index((events.index.to_numpy()[:, None], np.arange(20)[None, :]), (len(meta), 20)).ravel()
+        for j, color in enumerate(COLORS):
+            score = errors[ix, j]
+            tail = high_excursion[ix, j]
+            shared = score.sum()
+            rows.append(dict(subject=subject, color=color, training_cutoff=float(cutoff[j]), clips=len(ix),
+                             above_cutoff=int(tail.sum()), centered_mse_in_tail=float(score[tail].sum()),
+                             centered_mse_total=float(shared), tail_error_fraction=float(score[tail].sum() / shared)
+                             if shared else 0.0))
+    return pd.DataFrame(rows)
+
+
+def render_people(people):
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(2, 2, figsize=(11.5, 7), layout="constrained")
+    reduced = people[people.part.eq("full")].groupby(["task", "subject", "color", "mode"], as_index=False).mean(numeric_only=True)
+    for (task, color), ax in zip(product(DATASETS, COLORS), axes.ravel(), strict=True):
+        part = reduced[reduced.task.eq(task) & reduced.color.eq(color)]
+        table = part.pivot(index="subject", columns="mode", values="centered_nmse")
+        marked = table.rename(columns={"local": "Local 2 s", "affine_residual": "Affine 6 s",
+                                       "whole_residual": "Whole 6 s", "shape_residual": "Shape-weighted 6 s"})
+        marked = marked[["Local 2 s", "Affine 6 s", "Whole 6 s", "Shape-weighted 6 s"]]
+        for subject, values in marked.iterrows():
+            ax.plot(marked.columns, values.to_numpy(), marker="o", label=subject, linewidth=1.5)
+        ax.set(title=f"{task.replace('_', ' ').title()} · {color}", ylabel="Centered MSE / training variance")
+        ax.legend(frameon=False, fontsize=8, ncols=2)
+        ax.grid(axis="y", alpha=0.17)
+    fig.savefig(OUTPUT / "centered_by_person.png", dpi=220)
     plt.close(fig)
 
 
@@ -315,7 +376,9 @@ def evaluate_task(cfg, identity, development_identity, task, training, developme
     known = provenance(cfg, identity, train_signature)
     design = cfg["evaluation"]
     source = {seed: get_fits(checkpoint_path(task, seed), known) for seed in SEEDS}
-    order, usage_rows, people, family_rows, arrays, coordinates = [], [], [], [], {}, {}
+    cutoff = np.percentile(centered_excursion(train), design["training_shape_excursion_percentile"], axis=0)
+    high_excursion = centered_excursion(values) > cutoff
+    order, usage_rows, people, family_rows, excursions, arrays, coordinates = [], [], [], [], [], {}, {}
     methods = {}
     carriers = {}
     for seed, mode in product(SEEDS, codec.MODES):
@@ -328,6 +391,9 @@ def evaluate_task(cfg, identity, development_identity, task, training, developme
         for part, predicted in estimates.items():
             part_scores = score_shapes(values, predicted, model.scale)
             people.append(person_metrics(meta, part_scores).assign(seed=seed, mode=mode, part=part))
+            if part == "full":
+                tail = report_excursions(meta, part_scores["centered_nmse"], high_excursion, cutoff)
+                excursions.append(tail.assign(task=task, seed=seed, mode=mode))
         carrier_train, k = model.carrier(train_ids, len(train) // 20, 4)
         carrier, _ = model.carrier(ids, len(meta), 4)
         carriers[seed, mode] = carrier
@@ -340,8 +406,6 @@ def evaluate_task(cfg, identity, development_identity, task, training, developme
             usage_rows.append(dict(task=task, seed=seed, mode=mode, book="residual", **usage(ids[:, 1:], len(model.local))))
         if seed == SEEDS[0]:
             methods[mode] = estimates["full"]
-            if mode == "affine_residual":
-                methods["affine_coarse"] = estimates["coarse"]
     for mode in codec.MODES:
         for first, second in combinations(SEEDS, 2):
             left, right = carriers[first, mode], carriers[second, mode]
@@ -356,9 +420,9 @@ def evaluate_task(cfg, identity, development_identity, task, training, developme
             arrays[f"match_into_{mode}_{first}_from_{second}"] = mapping
     units = cfg["coordinates"]["units"][task]
     cases = sample_cases(meta, values, methods, design["case_seed"])
-    affine = source[SEEDS[0]]["affine_residual"]
+    shape = source[SEEDS[0]]["shape_residual"]
     render_examples(task, cases, values, methods, units)
-    render_families(task, values, carriers[SEEDS[0], "affine_residual"].ravel(), affine, units)
+    render_families(task, values, carriers[SEEDS[0], "shape_residual"].ravel(), shape, units)
     save_npz_atomic(OUTPUT / f"{task}_replay.npz", events=meta.id.to_numpy(dtype=str), **arrays)
     meta.to_csv(OUTPUT / f"{task}_events.csv", index=False)
     pd.DataFrame(cases).to_csv(OUTPUT / f"{task}_cases.csv", index=False)
@@ -366,7 +430,7 @@ def evaluate_task(cfg, identity, development_identity, task, training, developme
                    development_events=len(meta), development_people=meta.subject.nunique(),
                    development_wave_sha256=development_signature, training_coordinates=coordinates,
                    training_provenance=known)
-    return pd.concat(people), pd.concat(order), pd.DataFrame(usage_rows), pd.concat(family_rows), details
+    return pd.concat(people), pd.concat(order), pd.DataFrame(usage_rows), pd.concat(family_rows), pd.concat(excursions), details
 
 
 def verify_completed(summary):
@@ -389,15 +453,17 @@ def evaluate():
         _, development_identity, development = read_panel("validation")
         result = {task: evaluate_task(cfg, identity, development_identity, task, training[task], development[task])
                   for task in DATASETS}
-        people, ordering, coverage, family = [pd.concat(items, ignore_index=True) for items in list(zip(*result.values()))[:4]]
+        people, ordering, coverage, family, excursion = [pd.concat(items, ignore_index=True)
+                                                          for items in list(zip(*result.values()))[:5]]
         contrasts = compare_people(people, cfg["evaluation"])
         tables = {"people.csv": people, "ordering.csv": ordering, "coverage.csv": coverage,
-                  "families.csv": family, "contrasts.csv": contrasts}
+                  "families.csv": family, "contrasts.csv": contrasts, "excursions.csv": excursion}
         for file, table in tables.items():
             table.to_csv(OUTPUT / file, index=False)
         sample_files = [f"{task}_{suffix}" for task, suffix in product(
             DATASETS, ("events.csv", "cases.csv", "replay.npz", "waveforms.png", "families.png"))]
-        files = {file: file_sha256(OUTPUT / file) for file in [*tables, *sample_files]}
+        render_people(people)
+        files = {file: file_sha256(OUTPUT / file) for file in [*tables, *sample_files, "centered_by_person.png"]}
         receipts = {f"{task}/{seed}": file_sha256(checkpoint_path(task, seed) / "done.json")
                     for task, seed in product(DATASETS, SEEDS)}
         stats = ordering.assign(natural_minus_permuted_bits=ordering.natural_bits - ordering.permuted_bits)
@@ -407,6 +473,8 @@ def evaluate():
                                                                "matched_prototype_distance"]].mean()
         result_summary = dict(status="completed", experiment=cfg["experiment_id"], scope=cfg["scope"],
                               identities=[file_sha256(CONFIG), file_sha256(codec.__file__), file_sha256(__file__)],
+                              predecessor_sha256=file_sha256(fixed.ROOT / cfg["predecessor"]),
+                              canonical_units=cfg["coordinates"]["units"],
                               fixed_rate_bits_per_second=codec.CLIP_BITS / 6,
                               contrasts=contrasts[contrasts.metric.isin(cfg["evaluation"]["primary"])].to_dict("records"),
                               ordering=order_mean.to_dict("records"), seed_agreement=match.to_dict("records"),
