@@ -1,0 +1,31 @@
+experiment_id: TK-OPEN-VISUAL-CODEC-v1
+research_version: TK-OPEN-RESEARCH-v4
+publisher: https://doi.org/10.1016/j.dib.2024.110260
+data_release: https://doi.org/10.17632/z92nw4n73t.3
+source: open_hb_shape_v2.yaml
+measurement: data/cache/physiology_semantic_clean_v6
+plan: data/cache/physiology_downstream_v2
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/visual_codec
+scope:
+  dataset: visual_cognitive_motivation
+  splits: [train, validation]
+  test: forbidden
+  protected: forbidden
+  development: independent acquisition previously used for public downstream work
+coordinates:
+  units: relative:visual_cognitive_motivation
+  rate_hz: 10
+  support_seconds_from_native_picture_onset: [0, 6]
+  records: paired v2 admitted event identities and v6 corrected Hb, with device-valid paired colors at native Probe, Part and CH
+  clip_support: earliest registered picture-onset clips with strictly disjoint samples within native Hb record
+  no_retrospective_calibration: unscaled v6 measurements, no subject-normalized downstream signal
+sources: [mental_arithmetic, wg, target]
+arms: [local, whole_residual, shape_residual]
+seeds: [1301, 1327, 1361]
+bits_per_clip_per_site: 12
+calibration: visual training clips only, equal person/Part/Probe/site then event weighting, shared positive RMS gain and a location offset per color to each frozen source's training coordinates
+target_fit: identical weighted Lloyd fitter and frozen seed / iteration budget, on Visual training clips only
+score: Compare frozen equal-rate whole and local; report waveform, centered and level NMSE, ordinary least-squares slope error, slot-boundary distortion, native relative RMSE, each color and person, then training and test cohort retain denominators. Hierarchy is events within site, site within Probe, Probe within Part, Part within person.
+secondary: Preservation of observed RR-minus-RF and FR-minus-FF per-clip signed slope differences within each supported person/Part/Probe/CH. No supervised fitting or fold tuning. Code families aligned through source prototypes across seeds; conditional chance within held person/Part/Probe/CH/condition.
+cases: Fixed first held clip, seeded uniform clip, distinct worst waveform reconstruction (local codec across both frozen sources and seeds).
+decision: Retain transferable evidence only to the extent that whole beats local on the held people at comparable output rates. Report improvements from target-only fitting as acquisition adaptation, keep memory slope diagnostic descriptive.

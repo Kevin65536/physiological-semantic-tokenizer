@@ -1,0 +1,27 @@
+experiment_id: TK-OPEN-SHAPE-SEQUENCE-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/shape_sequence
+parent: open_hb_factorized_v1.yaml
+scope: {datasets: [eeg_fnirs_single_trial, simultaneous_eeg_nirs], tasks: [mental_arithmetic, wg], splits: [train, validation], test: forbidden, protected: forbidden, intent: previously_used_public_development}
+shape: {sites: 4, clips_per_event: 5, seconds_per_clip: 6, words: 16, target_clip_indices: [2, 3, 4]}
+seeds: [1301, 1327, 1361]
+training:
+  folds: 3
+  pseudocounts: [4, 16, 64]
+  analog_c: [0.03, 0.3, 3.0]
+  person_weight: equal
+  family_alignment: Hungarian_assignment_on_checkpoint_two_color_unit_rms_prototypes
+exact_null:
+  scope: same_subject_record_condition_site_cut_phase_current_word_and_exact_trailing_run
+  minimum_event_start_spacing_s: 30
+  randomized_replays: 127
+  seed: 1167
+  verification: exact_at_each_phase_word_and_adjacent_pair_counts_and_code_specific_run_histograms
+evaluation:
+  primary: person_mean_nats_into_bits_improvement_second_minus_first_dwell_log_score
+  required_practical_gain_bits: 0.02
+  evidence_condition: Second order must exceed first+dwell and analog controls including older measured descriptors. It must also improve relative to exact tail replays on the same movable held opportunities. One model must improve future measured waveform error to support a physical consequence.
+  possible_arms: [phase, first, dwell, second, analog, analog_two, analog_older_word, analog_dwell, analog_dwell_older_word]
+  bootstrap_draws: 4000
+  case_seed: 411
+  next_shape: Expected normalized shape prototype under predicted probabilities compared with hidden measured clip. Analog waveform ridge and normalized same-color shape persistence are diagnostic controls.
+  descriptions: Report fixed, random and difficult sequences. Same-clip shape spread is descriptive because the target samples define the word. Report measured next clip slopes and normalized shape independently of the next integer score.

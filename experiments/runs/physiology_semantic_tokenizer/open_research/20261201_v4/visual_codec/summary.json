@@ -1,0 +1,359 @@
+{
+  "status": "completed",
+  "experiment_id": "TK-OPEN-VISUAL-CODEC-v1",
+  "source": {
+    "experiments/scripts/train_open_visual_codec.py": "fcbaba3f6b5e5afa98d05ab1a21eb2d557c80d5abd70ffef8f85573d65432fb4",
+    "experiments/configs/physiology_semantic_tokenizer/open_visual_codec_v1.yaml": "0f8ba442af27cb6c1d19a76b14f96f615ec6ba90ccaf3c65c1fb725812980d7c",
+    "data/cache/physiology_semantic_clean_v6/verification.json": "7f6e1e10271df99cd62c60d2dfea95aedc2459c885257ca1b98d5c53c96d4762",
+    "data/cache/physiology_downstream_v2/verification.json": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc",
+    "data/cache/physiology_semantic_clean_v6/cache_manifest.json": "ab8c257cadd06f257fc31df1eb4925fe2e7d3a03845cb1f78db38ef0dde71109",
+    "data/cache/physiology_downstream_v2/input_plan.json": "03cf0042cfb71e328b17afdecb7d70fa532fbbbc503d8271c8328aae6638ac82",
+    "experiments/scripts/train_open_hb_shape.py": "7367f024e8d3c557e20be84e482967e97c3ba108f061811f746c8d75878c6c7c",
+    "src/foundation/hb_trajectory_codec.py": "7029976ba4c1e8b5db0e5c37b227788e6d8a56b395f13dd74b5bf8fc968e3720"
+  },
+  "receipts": {
+    "mental_arithmetic/1301": "c4b36eac958485db605538c09700e918265aedd0804ab187b0d820878ea01741",
+    "mental_arithmetic/1327": "ec9452b5d9e6c82d72fa903c25db53d650065af5637de8cbae0f00fb1002ecf3",
+    "mental_arithmetic/1361": "0466db73d068827d6d3d869c5bfc8674c32f05e8eeaa9caf5a5fc86784d20168",
+    "wg/1301": "599363ebeb9f40356a8fbd9216cc87b77b8e7f3acd493a9f21831ea80d8093e2",
+    "wg/1327": "e9a3d7675539fbb153df7dc67c42225255f4cc2807dea509180825db06c474bd",
+    "wg/1361": "deb8fcf840ee5bc2680cff304abf0f39f49ba135739d90d61e37fc2689be5a32"
+  },
+  "clips": {
+    "train": {
+      "registered_probes": 32,
+      "registered_pictures": 2187,
+      "registered_probe_event_views": 4374,
+      "usable_probe_event_views": 4374,
+      "unique_usable_pictures": 2187,
+      "usable_site_clips": 60371,
+      "failure_site_clips": 0,
+      "people": 9
+    },
+    "validation": {
+      "registered_probes": 10,
+      "registered_pictures": 605,
+      "registered_probe_event_views": 1210,
+      "usable_probe_event_views": 1210,
+      "unique_usable_pictures": 605,
+      "usable_site_clips": 17185,
+      "failure_site_clips": 0,
+      "people": 3
+    }
+  },
+  "visual_training_location": [
+    -0.006946576903059863,
+    0.002151474648343122
+  ],
+  "visual_training_sd": [
+    0.16527800545228885,
+    0.18756053040096077
+  ],
+  "mapped": {
+    "mental_arithmetic": {
+      "shared_gain": 0.021409852066638767,
+      "per_color_offset": [
+        0.0001174150647799588,
+        -4.210607819111524e-05
+      ]
+    },
+    "wg": {
+      "shared_gain": 7.2876807136672515,
+      "per_color_offset": [
+        0.060485814384267415,
+        -0.0124005780594579
+      ]
+    },
+    "target": {
+      "shared_gain": 1.0,
+      "per_color_offset": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "independent_acquisition": true,
+  "reused_public_development": true,
+  "people": [
+    "S06",
+    "S08",
+    "S14"
+  ],
+  "primary": [
+    {
+      "source": "mental_arithmetic",
+      "color": "HbO",
+      "metric": "wave_nmse",
+      "arm": "whole_residual",
+      "local": 0.16207367609618673,
+      "candidate": 0.10526535222630663,
+      "gain": 0.05680832386988007,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "mental_arithmetic",
+      "color": "HbO",
+      "metric": "wave_nmse",
+      "arm": "shape_residual",
+      "local": 0.16207367609618673,
+      "candidate": 0.1288312734517272,
+      "gain": 0.03324240264445948,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "mental_arithmetic",
+      "color": "HbO",
+      "metric": "centered_nmse",
+      "arm": "whole_residual",
+      "local": 0.09498178077598861,
+      "candidate": 0.06778615114532864,
+      "gain": 0.027195629630659964,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "mental_arithmetic",
+      "color": "HbO",
+      "metric": "centered_nmse",
+      "arm": "shape_residual",
+      "local": 0.09498178077598861,
+      "candidate": 0.06365268413295326,
+      "gain": 0.03132909664303534,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "mental_arithmetic",
+      "color": "HbR",
+      "metric": "wave_nmse",
+      "arm": "whole_residual",
+      "local": 0.018593336743277563,
+      "candidate": 0.011707981731816032,
+      "gain": 0.006885355011461529,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "mental_arithmetic",
+      "color": "HbR",
+      "metric": "wave_nmse",
+      "arm": "shape_residual",
+      "local": 0.018593336743277563,
+      "candidate": 0.015048748337752401,
+      "gain": 0.003544588405525161,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "mental_arithmetic",
+      "color": "HbR",
+      "metric": "centered_nmse",
+      "arm": "whole_residual",
+      "local": 0.010750255929969137,
+      "candidate": 0.00802948933483065,
+      "gain": 0.002720766595138486,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "mental_arithmetic",
+      "color": "HbR",
+      "metric": "centered_nmse",
+      "arm": "shape_residual",
+      "local": 0.010750255929969137,
+      "candidate": 0.007652944279488999,
+      "gain": 0.0030973116504801382,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "target",
+      "color": "HbO",
+      "metric": "wave_nmse",
+      "arm": "whole_residual",
+      "local": 0.07414749443679441,
+      "candidate": 0.058244361183560744,
+      "gain": 0.015903133253233677,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "target",
+      "color": "HbO",
+      "metric": "wave_nmse",
+      "arm": "shape_residual",
+      "local": 0.07414749443679441,
+      "candidate": 0.06993926456130906,
+      "gain": 0.004208229875485363,
+      "positive": 2,
+      "people": 3
+    },
+    {
+      "source": "target",
+      "color": "HbO",
+      "metric": "centered_nmse",
+      "arm": "whole_residual",
+      "local": 0.045788280286333645,
+      "candidate": 0.03840575765571865,
+      "gain": 0.007382522630615,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "target",
+      "color": "HbO",
+      "metric": "centered_nmse",
+      "arm": "shape_residual",
+      "local": 0.045788280286333645,
+      "candidate": 0.029240171717268962,
+      "gain": 0.016548108569064687,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "target",
+      "color": "HbR",
+      "metric": "wave_nmse",
+      "arm": "whole_residual",
+      "local": 0.07423180865328426,
+      "candidate": 0.055236986507743745,
+      "gain": 0.018994822145540515,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "target",
+      "color": "HbR",
+      "metric": "wave_nmse",
+      "arm": "shape_residual",
+      "local": 0.07423180865328426,
+      "candidate": 0.06653013211573688,
+      "gain": 0.00770167653754737,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "target",
+      "color": "HbR",
+      "metric": "centered_nmse",
+      "arm": "whole_residual",
+      "local": 0.019971915654401182,
+      "candidate": 0.018838718653499047,
+      "gain": 0.001133197000902135,
+      "positive": 2,
+      "people": 3
+    },
+    {
+      "source": "target",
+      "color": "HbR",
+      "metric": "centered_nmse",
+      "arm": "shape_residual",
+      "local": 0.019971915654401182,
+      "candidate": 0.016267231630722367,
+      "gain": 0.0037046840236788156,
+      "positive": 2,
+      "people": 3
+    },
+    {
+      "source": "wg",
+      "color": "HbO",
+      "metric": "wave_nmse",
+      "arm": "whole_residual",
+      "local": 0.20581966236566016,
+      "candidate": 0.14473565831310975,
+      "gain": 0.0610840040525504,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "wg",
+      "color": "HbO",
+      "metric": "wave_nmse",
+      "arm": "shape_residual",
+      "local": 0.20581966236566016,
+      "candidate": 0.19689081846282655,
+      "gain": 0.008928843902833558,
+      "positive": 2,
+      "people": 3
+    },
+    {
+      "source": "wg",
+      "color": "HbO",
+      "metric": "centered_nmse",
+      "arm": "whole_residual",
+      "local": 0.11233416047119689,
+      "candidate": 0.08108742240295506,
+      "gain": 0.03124673806824185,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "wg",
+      "color": "HbO",
+      "metric": "centered_nmse",
+      "arm": "shape_residual",
+      "local": 0.11233416047119689,
+      "candidate": 0.08447458794247859,
+      "gain": 0.027859572528718315,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "wg",
+      "color": "HbR",
+      "metric": "wave_nmse",
+      "arm": "whole_residual",
+      "local": 0.01874522347769274,
+      "candidate": 0.012379867850267299,
+      "gain": 0.006365355627425444,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "wg",
+      "color": "HbR",
+      "metric": "wave_nmse",
+      "arm": "shape_residual",
+      "local": 0.01874522347769274,
+      "candidate": 0.014087371858786073,
+      "gain": 0.004657851618906668,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "wg",
+      "color": "HbR",
+      "metric": "centered_nmse",
+      "arm": "whole_residual",
+      "local": 0.009606404288733631,
+      "candidate": 0.007988368834985849,
+      "gain": 0.0016180354537477816,
+      "positive": 3,
+      "people": 3
+    },
+    {
+      "source": "wg",
+      "color": "HbR",
+      "metric": "centered_nmse",
+      "arm": "shape_residual",
+      "local": 0.009606404288733631,
+      "candidate": 0.006750556390288331,
+      "gain": 0.0028558478984452994,
+      "positive": 3,
+      "people": 3
+    }
+  ],
+  "case_files": [
+    "cases.csv",
+    "cases.npz",
+    "waveforms.png"
+  ],
+  "elapsed_s": 44.27605691598728,
+  "affinity": [
+    0,
+    1,
+    2
+  ]
+}

@@ -1,0 +1,10 @@
+experiment_id: TK-OPEN-VISUAL-CODEC-SCALE-v1
+predecessor: open_visual_codec_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/visual_codec_scale
+scope: exact Visual v1 train and ordinary validation roster and nonoverlapping 6-second observation clips, no test/protected
+hypothesis: Disparate reconstruction of HbO and HbR arises partly from allocating hard-code distance to each color in the source-fitted coordinate.
+intervention: Use the identical source fit and 12 bits/site/6 s. Geometrically interpolate each positive color gain from the previously registered shared RMS gain to independent scale matching based only on Visual training people; anchor the affine offset to the train means throughout.
+lambda: [0, 0.5, 1]
+controls: Shared gain must reproduce the exact v1 person metrics. Include frozen local and whole/residual plus retained target-trained references. Independent scaling changes the relative color-change amplitudes seen by the quantizer; interpretation stays in inverse-transformed Visual units.
+scoring: Report HbO/HbR and their equal-weight standardized mean per participant. Compare whole minus local at each calibration; quantify cross-acquisition gap and retain held-pair evidence. Calibration settings are probed on the same held people with no validation-based configuration selection.
+examples: Replay the largest-error old Visual clip with shared and independent gains and the calibrated held raw measurement.
