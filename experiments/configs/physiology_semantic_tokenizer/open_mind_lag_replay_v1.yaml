@@ -1,0 +1,8 @@
+experiment_id: TK-OPEN-MIND-LAG-REPLAY-v1
+parent: direction_vendor_v5_1
+scope: Post-training replay on the registered MIND v5.1 public participant and event panel. Fixed before external fits completed. C3 primary and C4 homologous, both original initializations.
+readout: Preserve the hidden history supplied to the Hb baseline, early EEG source features and weights, native time differences and recorded targets. In one replay replace only the input to the learned lag adjustment by the training-participant-balanced mean hidden history. In a second replay use equal weight on each of the three observed early bins. In both interventions all learned parameters remain fixed.
+normalization: The held participant's waveform is scored with the parent's training SD for each optical site and color, using the original direction/session/run/person aggregation. Average the two seeds within person before the paired interval.
+metrics: Reconstruction NMSE, normalized RMS change of prediction, and absolute shift of the early EEG mixture's mean time (milliseconds), averaged over six target bins and latent channels. Positive NMSE gain means that the paired full prediction is better than the intervention.
+interval: 4000 paired participant bootstrap draws, unadjusted descriptive interval.
+interpretation: Trained dependence on state or time weighting gives a change in this model. A change in output without an error improvement is not predictive support for an individual physiological delay.
