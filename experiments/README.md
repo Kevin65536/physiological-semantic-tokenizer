@@ -13,6 +13,8 @@ The [record-level cardiac study](configs/physiology_semantic_tokenizer/open_cmx_
 
 The [same-port CMx EEG substitution](scripts/score_open_cmx_cardiac_common_mode.py) replays the common-average-removed estimate. The [Zenodo source pilot](scripts/audit_open_zenodo_autonomic.py) verifies, preselects, then reads the two registered members of the original archive.
 
+The [single-color coding experiment](scripts/fit_open_hb_color_completion.py) trains the [four-bit conditional readout](../src/foundation/hb_color_completion.py) and scores it on the [registered source and external panels](configs/physiology_semantic_tokenizer/open_hb_color_completion_v1.yaml).
+
 ## Task navigation
 
 | Task | Start here |

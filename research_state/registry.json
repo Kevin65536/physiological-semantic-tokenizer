@@ -9639,6 +9639,24 @@
       "label": "静息与冥想公开采集中前额光学与独立胸带的首记录",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/zenodo_autonomic_pilot/summary_public.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v7_protocol",
+      "label": "可见色传输与跨设备独立摘要的研究范围",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_research_v7.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v7_hb_completion",
+      "label": "已省略一个色团时的四位编码、连续回归和独立心算采集",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v7/color_completion_v1/summary.json",
+      "role": "result_summary"
+    },
+    {
+      "id": "e.open_v7_hb_history",
+      "label": "HbR 到 HbO 的相邻历史与同人远片反证",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v7/color_history_replay_v1/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22973,6 +22991,31 @@
         "mind_training_records_without_qualified_ecg": 4,
         "independent_third_source_records_audited": 1
       }
+    },
+    {
+      "state_id": "main.open_research_v7@2026-12-02.running",
+      "entity": "main.open_research_v7",
+      "label": "浓度流缺省与异设备参考下的模型迁移",
+      "track": "main",
+      "order": 296,
+      "entity_kind": "aggregate",
+      "execution": "running",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "源库与外部采集均验证 HbR 相邻历史改变四位编码并优于同人非相邻历史。外部 CMx 中两种方向的单色补全仍弱于零预测，主方向也弱于错配训练。",
+      "evidence_ids": [
+        "e.open_v7_protocol",
+        "e.open_v7_hb_completion",
+        "e.open_v7_hb_history"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.open_research_v5",
+        "main.open_research_v6"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T04:12:00+08:00",
+      "next_step": "评估源库拟合的通道集合模型能否估计独立设备整份报告的心率，并复核低标签运动想象的跨访视条件。"
     }
   ]
 }

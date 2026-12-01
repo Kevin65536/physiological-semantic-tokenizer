@@ -1,0 +1,80 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={传输单色浓度流时的隐藏形状恢复}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{3mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\p}[1]{#1\par}
+\newcommand{\pic}[2]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2mm}}
+\newcommand{\figcaption}[1]{\par{\footnotesize\color{muted}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\newcommand{\tablefit}[1]{\par\begin{center}\small #1\end{center}\par}
+\pagestyle{plain}
+\begin{document}
+\sect{光学形态与传输 · 实验设计}{发送端只有 HbO 时，四位码能保留多少 HbR 形状？}
+\p{近红外测量经双波长变换得到氧合血红蛋白（HbO）和脱氧血红蛋白（HbR）。先前的形态词表在发送端使用两条曲线。本实验模拟处理后的数据接口只导出一条浓度流，考察接收端能否借助训练中学到的双色关系，估计同一位置另一颜色的变化。}
+\labelp{发送端能看到什么}
+\p{主方向使用同一测点前后相邻的两个 6 秒 HbO 片段。每段压成 6 个连续的一秒均值，独立减去均值，再除以中心化后的均方根（RMS）。常数映射为零。接收端只得到一个 4 位整数及已知位置和方向。训练和评分使用已测 HbR 的当前六点标准化形状。反方向独立训练，由 HbR 估计 HbO。}
+\labelp{如何建立词表}
+\p{用 14 名源库参与者的 11,584 对相邻片段训练。先在源库按人三折选择线性或径向基岭回归及其正则强度，连续地估计隐藏色。预测词表把可见的 12 点与估计的 6 点拼接，聚类为 16 个词。解码器输出同一词下真实训练双色形状的加权均值，每名参与者等权。单色对照以当前可见形状代替这 6 个估计值，维度、聚类数和传输位数相同。两种词表都能从真实训练配对中学习解码均值。}
+\p{错配训练保持参与者、测点、任务条件和片段位置，跨事件替换隐藏色，重新选择回归器并训练词表。另用同位置、同阶段其他人的可见输入测试冻结模型。连续回归使用相同可见信息，直接传递六点估计。其输出没有四位码率约束。}
+\labelp{把原库与另一种仪器分开评价}
+\p{源库普通留出 4 人、3,072 对，跨设备 CMx 心算采集 20 人、4,480 对。原库同一事件有 5 段、4 个测点，每处的第一段缺少前史。CMx 每人 8 个前额测点，每处固定 29 段，保留能与原序号前一段配对的 28 段，其中 308 对的当前隐藏色为常数。两套评价数据曾用于其他问题。该实验的选择和训练只使用源库训练参与者。}
+\p{每片的误差为 6 个隐藏色标准化测量与解码输出的平方差均值，依次在同测点的片段、同事件的测点、同记录的事件、同人的记录内求平均，最后按人等权。始终输出零在非常数片上的误差恰为 1，常数片上为 0。}
+\src{open\_hb\_color\_completion\_v1.yaml。color\_completion\_v1/summary.json。}
+\newpage
+\sect{逐人实验 · 主方向}{跨设备 HbR 恢复误差高于零预测和错配训练}
+\tablefit{\begin{tabular}{lrr}\toprule
+隐藏 HbR 的形状均方误差，越低越好 & 源库 4 人 & CMx 20 人 \\ \midrule
+真实双色配对，四位预测词表 & 0.9808 & 0.9695 \\
+四位单色词表，配对均值解码 & 0.9698 & 0.9681 \\
+只见当前六秒，四位预测词表 & 0.9697 & 0.9627 \\
+错配训练，四位预测词表 & 1.0004 & 0.9327 \\
+异人可见输入，冻结真实模型 & 1.0359 & 0.9891 \\
+连续回归 & 0.9538 & 0.9656 \\
+零预测 & 1.0000 & 0.9313 \\
+\bottomrule\end{tabular}}
+\p{在 CMx，相同的四位预测词表使用正确可见流比使用异人输入改善 0.0196，按人配对 95\% 区间为 $[0.0006,0.0400]$。但真实配对训练比独立错配训练的误差高 0.0368，区间 $[0.0171,0.0545]$。前者说明模型区分输入，后者说明该区分不足以证明训练获得了可迁移的双色关系。}
+\pic{1.00}{figures/people.png}
+\figcaption{每个小圆点是一名参与者，菱形为参与者均值。横轴为参照误差减去真实配对四位码的误差，右侧有利于四位码。两图使用相同刻度。错配是重新训练，供体是冻结模型后的可见输入替换。区间按人配对重采样 4,000 次。}
+\p{完整六秒的可见 HbO 同样会失真。CMx 预测词表在可见色上的误差为 0.2585，等码率单色词表为 0.2123。每个模型实际回放源库 1,536 字节、CMx 2,240 字节，源库和 CMx 均未出现省略 HbR 后预测词表同时改善可见与隐藏形状的证据。}
+\src{color\_completion\_v1/summary.json。逐人误差、码包及拟合参数保存在对应方向的本地证据目录。}
+\newpage
+\sect{逐片核对 · 源库与 CMx}{同一词的隐藏色均值会削弱幅度，也可能预测反向}
+\pic{1.00}{figures/cases.png}
+\figcaption{上排为源库普通留出，下排为 CMx。每行依次展示首个合格片段、固定种子等概率抽样片段、按等码率单色词表的隐藏色误差选出的困难片段。横轴为当前 6 秒内的一秒箱中心，纵轴为各颜色自己的中心化 RMS 单位。黑实线为仅评分可见的实测 HbR，点线为发送端的 HbO，青实线为四位估计，紫虚线为连续估计。标题末数值为四位估计对实测 HbR 的该片形状均方误差。}
+\p{源库首例的 HbR 从正值降至负值，模型几乎全程预测近零。源库困难例的实测 HbR 由负转正，而四位输出由正转负。CMx 首例的实测首箱低至 $-2.19$，四位输出仅为 $-0.46$。随机例中实测由正转负，模型低估了幅度。困难例中实测由负转正，四位输出总体反向。}
+\labelp{反方向检验}
+\p{从 HbR 估计 HbO 时，加入可见历史后，源库误差从 0.9778 降至 0.9643，CMx 从 0.9648 降至 0.9474。CMx 的等码率单色词表为 0.9474，零预测为 0.9313。这给出了检验历史相邻性的问题，也限定了其实际价值。}
+\p{两方向均在完成整段可见数据采集后才编码。估计对象是经过六箱标准化的派生浓度形状。完整双色可用时验证过的表示保留性质，与本实验的单色补全端点分别成立。}
+\src{固定、随机和困难样例的身份、原测点和全部六箱数组保存在各方向的 cases\_local.npz。}
+
+\newpage
+\sect{历史替换实验 · HbR 估计 HbO}{前六秒确实影响单词选择，跨设备恢复仍弱于零预测}
+\p{对同一冻结编码器，始终保留当前片段的 HbR 和评分用的当前 HbO，仅替换前六秒的 HbR。两套数据的真实四位码和只用当前测量的码均逐条复现。该分析在反方向出现历史收益后提出，沿用原来的 4 名和 20 名评价人员。}
+\labelp{如何给同一目标片段选取供体}
+\p{源库从同人、同测点、同任务条件和同事件阶段的另一个事件取历史，同次记录要求至少间隔 30 秒。CMx 的 29 个片段来自一个连续的心算任务，按片段中心把 174 秒分成等长的前、中、后三段。穷举同人、同部位且与实际前片同一时段的其他片段，要求与实际前片和当前片段的起点分别相距至少 12 秒。异人对照在两库都保持测点及片段阶段；CMx 穷举其他评估参与者。}
+\tablefit{\begin{tabular}{lrr}\toprule
+隐藏 HbO 的形状均方误差，越低越好 & 源库 4 人 & CMx 20 人 \\ \midrule
+真实相邻的前六秒 & 0.96431 & 0.94738 \\
+同人、同测点的非相邻历史 & 0.98767 & 0.96806 \\
+另一人的同阶段历史 & 0.99993 & 0.97240 \\
+只用当前六秒的原四位词表 & 0.97776 & 0.96477 \\
+零预测 & 1.00000 & 0.93125 \\ \bottomrule\end{tabular}}
+\p{相对同人非相邻历史，真实前片把源库误差降低 0.02335，按人配对 95\% 区间为 $[0.01681,0.03169]$。CMx 降低 0.02068，区间为 $[0.01297,0.02811]$。当备选片段有多个时先在同一目标片段内平均误差，再按人汇总。}
+\p{同人替换后仍发出相同四位词的次数，源库为 1,109/3,072（36.1\%），CMx 为 9,381/27,040（34.7\%）。异人替换的比例分别为 1,009/3,072（32.8\%）和 24,877/85,120（29.2\%）。这些分母是替换次数，独立统计单元仍为参与者。}
+\p{两个采集都表明，对这一本反向词表，真实相邻的可见 HbR 比同人远片保留了更多与当前 HbO 有关的形状信息。在 CMx，零预测的误差仍比真前片低 0.01613。这里观察到的时间组织局限于两条光学派生测量，未涉及 EEG 或神经血管时滞。}
+\src{color\_history\_replay\_v1/summary.json。协议 open\_hb\_color\_history\_replay\_v1.yaml 固定替换条件和同一评分分母。}
+\end{document}

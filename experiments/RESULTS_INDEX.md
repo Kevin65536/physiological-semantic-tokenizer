@@ -62,6 +62,8 @@ The [record-level cardiac report](runs/physiology_semantic_tokenizer/open_resear
 
 The [pairing and source qualification supplement](runs/physiology_semantic_tokenizer/open_research/20261202_v6/report_pairing_and_source_v1/report.pdf) covers exhaustive EEG substitution and the independent Zenodo chest-strap pilot.
 
+The [single-color shape report](runs/physiology_semantic_tokenizer/open_research/20261202_v7/report_color_completion_v1/report.pdf) compares four-bit recovery of the omitted concentration trace with continuous and mispaired models, and replays nonadjacent history in two acquisitions.
+
 ## Git reading package and local archive
 
 Git keeps the linked conclusions, endpoint/comparison tables, compact run and
