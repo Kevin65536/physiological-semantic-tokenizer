@@ -1,0 +1,64 @@
+experiment_id: TK-OPEN-MIND-DIRECTION-v5
+release: {doi: '10.57760/sciencedb.34326', version: 4, license: CC-BY-NC-4.0, descriptor: '10.1038/s41597-026-07807-x'}
+source_contract: open_mind_source_v5.yaml
+source_people: {train: [1, 10, 11, 16, 17, 19, 20, 21, 23, 25, 26, 27, 28], validation: [2, 3, 12, 18, 22, 24]}
+source_runs: {train: [run-01, run-02], validation: [run-03]}
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind
+scope: Public noncommercial academic analysis of the 19 publisher-verified automatic marker participants. Two acquisition halves per physical run. Manual-marker participants, other dataset versions, protected and test samples forbidden. A fresh analysis version is required for any expanded download or changed measurement coordinate.
+labels:
+  pairs: [[4, 5], [6, 7]]
+  native: {4: left_to_right, 5: top_to_bottom, 6: upper_left_to_lower_right, 7: upper_right_to_lower_left}
+  acquisition: Both within-run pairs belong to right-arm imagery with different instructed directions. Each run has 20 trials per pair and 40 total, with ten events per direction within its pair.
+support:
+  anchor: separate_native_device_direction_marker_4_to_7
+  marker_duration_s: 10
+  pre_cue_s: [-5, -2]
+  operational_cue_s: [-2, 0]
+  early_eeg_s: [2, 5]
+  hb_history_s: [-5, 5]
+  delayed_hb_s: [5.5, 11.5]
+  utility_hb_s: [2, 5]
+  max_relative_pulse_residual_s: 0.15
+  eeg_analysis_hz: 200
+  donor_minimum_gap_s: 26
+  geometry_anchor_eeg: [C3, C4]
+  optical_sites_per_side: 4
+  maximum_midpoint_distance_m: 0.065
+  eeg_core: [FC3, FC4, C3, C4, CP3, CP4, C1, C2]
+  eeg_cue_control: [FP1, FP2, O1, O2]
+  eeg_spectral_hz: [[4, 8], [8, 13], [13, 20], [20, 31], [31, 45]]
+timing: Published ten-second EEG and fNIRS directional pulses identify the two native event origins. The two-second modeled cue interval precedes each directional pulse by protocol. Separate measured cue-start pulse is independently checked at the first trial of each half where available. Validate unique matching event codes and relative pulses within each run/half. Use native half-open samples and preserve failures. Early-to-late source cutoff precedes delayed Hb by 0.5 s on the aligned marker coordinate. Relative pulse consistency does not identify constant sensory or device latency. No full-trial or bidirectional derivative filter enters strict inputs.
+optics: Fit/score only the adapter's verified signed relative Hb index from the native three-wavelength absorbance. Keep both colors, native timing and cap template geometry. Use same-cap left and right neighborhoods near C3 and C4, report their distances, compare held increments on each side and do not assert cortical localization. Keep registered raw Hb and regularized references. Frozen MA factorized codes are a separately justified secondary only if their measurement coordinate can be connected without invalid concentration claims.
+training:
+  people_folds: 3
+  seeds: [1205, 1231]
+  epochs: [5, 10, 20, 40, 80]
+  batch: 64
+  width: 12
+  bands: 3
+  learning_rate: 0.002
+  weight_decay: 0.01
+  ridge_strengths: [0.01, 0.1, 1.0, 10.0]
+  csp_components_per_end: 2
+  csp_shrinkage: 0.10
+  max_low_label_trials_per_person_run_class: 2
+runtime: {prep_workers: 4, fit_workers: 4, numerical_threads: 1}
+mechanism:
+  primary_side: C3
+  controls: [history_ridge, history_capacity, donor_fit, donor_replay, C4_homologous, opposite_eeg_side, equal_time_weights, pre_cue_eeg_replay]
+  estimand: Development-person macro NMSE of one-second native HbO and HbR mean changes relative to the same trial's pre-cue Hb mean. Fit-only SD per site and color. Leading EEG uses only early bins and known direction, half, epoch position, and Hb history are available to every method. True response tests phase-matched, disjoint same-person/same-run/same-half/same-direction donor and the matched wrong-side comparison.
+  null: True early EEG no better than a dedicated Hb-history model with known condition or intact same-direction donors. Systemic, cue and motion alternatives remain even when inputs predict the local trace.
+utility:
+  primary: paired binary held-person and held-run BA and bounded NLL, equal mean over the two scheduled pairs within person
+  secondary: genuine four-way unconditioned classifiers with native signals, reduced-label fit, forced loss of one modality
+  references: [schedule, protocol_phase, pre_cue_eeg, cue_eeg, occipital_frontal_eeg, eeg_spectral, filter_bank_csp, hb_only, raw_fusion, eeg_trainable, fusion_trainable]
+  controls: Neither task labels nor label-selected donors enter practical inference. Keep the early native EEG and Hb deadline the same for all active methods. Practical source donors are deterministically assigned within participant, run and half without reference to the direction label, changing content while preserving the observed block.
+  chance: Known-pair binary chance BA 0.50 and log loss log(2). Compare four-way against a schedule-only prior with two equiprobable labels within the known pair, chance BA 0.50. The genuine four-way predictor has no session-pair, ordinal or class cues. Cue and frontal/occipital controls characterize prompt identity or ocular alternatives and are not motor-imagery proof.
+scoring:
+  probability_floor: 0.000001
+  bootstrap_people: 4000
+  minimum_mechanism_nmse_gain: 0.02
+  minimum_utility_ba_gain: 0.02
+  minimum_utility_nll_gain: 0.01
+  seed: 61205
+  retain: All planned cells and reasons, both native timestamps, selected donor and sensor identities, fit-only preprocessing/checkpoints, within-person pair averages, seed-level results, timing and label-donor audits, learned lag responses and fixed/random/difficult waveform examples.
