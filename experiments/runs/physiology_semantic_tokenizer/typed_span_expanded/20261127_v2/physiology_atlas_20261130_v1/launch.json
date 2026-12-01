@@ -1,0 +1,116 @@
+{
+  "working_directory": "/SSD_2/pid-mcm-physiology-atlas",
+  "evidence_revision": "e754e57d",
+  "supervisor": "systemd --user",
+  "linger": true,
+  "environment": {
+    "PYTHONPATH": ".",
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1
+  },
+  "resources": {
+    "cpu_affinity": 104,
+    "user_slice_cpu_quota": 90,
+    "physical_cores": 52,
+    "initial_available_memory_gib": 233,
+    "storage": "local NVMe",
+    "initial_free_storage_gib": 843,
+    "loader_workers_per_seed": 2,
+    "batch_events": 4,
+    "rationale": "Two GPUs replay independent seeds. Two prefetched CPU readers per GPU feed fixed native batches. Seed 17 train steady state processed about 200 windows per 0.8 s. Report export on CPU."
+  },
+  "services": [
+    {
+      "unit": "physio-atlas-pilot-1130.service",
+      "argv": [
+        ".venv/bin/python",
+        "experiments/scripts/export_span_atlas.py",
+        "--pilot",
+        "--output",
+        "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/pilot",
+        "--data-root",
+        "/SSD_2/pid-mcm-implementation"
+      ],
+      "stdout_stderr": "pilot.log",
+      "cuda_visible_devices": "GPU-130bb706-1e2e-4523-d23e-6d98c8d9854c"
+    },
+    {
+      "unit": "physio-atlas-replay-17-1130.service",
+      "argv": [
+        ".venv/bin/python",
+        "experiments/scripts/export_span_atlas.py",
+        "--seed",
+        "17",
+        "--data-root",
+        "/SSD_2/pid-mcm-implementation"
+      ],
+      "stdout_stderr": "seed_17.log",
+      "cuda_visible_devices": "GPU-130bb706-1e2e-4523-d23e-6d98c8d9854c"
+    },
+    {
+      "unit": "physio-atlas-replay-43-1130.service",
+      "argv": [
+        ".venv/bin/python",
+        "experiments/scripts/export_span_atlas.py",
+        "--seed",
+        "43",
+        "--data-root",
+        "/SSD_2/pid-mcm-implementation"
+      ],
+      "stdout_stderr": "seed_43.log",
+      "cuda_visible_devices": "GPU-55cf9000-4186-30c0-c608-8717ba93f3ca"
+    },
+    {
+      "unit": "physio-atlas-context-1130.service",
+      "argv": [
+        ".venv/bin/python",
+        "experiments/scripts/export_span_atlas.py",
+        "--context"
+      ],
+      "stdout_stderr": "context.log",
+      "cuda_visible_devices": "GPU-130bb706-1e2e-4523-d23e-6d98c8d9854c"
+    },
+    {
+      "unit": "physio-atlas-pdf-1130.service",
+      "argv": [
+        ".venv/bin/python",
+        "experiments/scripts/report_span_physiology_atlas.py"
+      ],
+      "stdout_stderr": "report.log",
+      "cuda_visible_devices": null
+    },
+    {
+      "unit": "physio-atlas-complete-1130.service",
+      "argv": [
+        ".venv/bin/python",
+        "experiments/scripts/report_span_physiology_atlas.py",
+        "--output",
+        "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/complete_report"
+      ],
+      "stdout_stderr": "complete_report.log",
+      "cuda_visible_devices": null
+    },
+    {
+      "unit": "physio-atlas-delivery-1130.service",
+      "argv": [
+        ".venv/bin/python",
+        "experiments/scripts/report_span_physiology_atlas.py",
+        "--output",
+        "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v1"
+      ],
+      "stdout_stderr": "delivery.log",
+      "cuda_visible_devices": null
+    },
+    {
+      "unit": "physio-atlas-paired-1130.service",
+      "argv": [
+        ".venv/bin/python",
+        "experiments/scripts/report_span_physiology_atlas.py",
+        "--output",
+        "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2"
+      ],
+      "stdout_stderr": "paired.log",
+      "cuda_visible_devices": null
+    }
+  ]
+}

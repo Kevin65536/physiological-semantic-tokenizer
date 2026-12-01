@@ -16,6 +16,17 @@ scientific verdicts. Its owning record is
 and access boundaries remain in the [experiment plan](../docs/EXPERIMENT_PLAN.md)
 and [data contract](../docs/DATA_CONTRACT.md).
 
+The [physiology and sequence atlas](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/REPORT.pdf)
+traces frozen EEG and Hb words back to their measured waveforms, sequence controls,
+and masked-reader scores. Its [page index](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/views.csv)
+identifies each comparison and its source. The emission ledgers for
+[seed 17](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/emissions_17.csv.gz) and
+[seed 43](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/emissions_43.csv.gz) join words to events, sites,
+and two-second slots. The [Hb motif members](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/hb_family_motif_members.csv),
+[per-person support](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/hb_family_motif_people.csv), and
+[within-window shuffle counts](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/hb_family_motif_shuffle.csv)
+support the paired-seed trajectory and order comparisons.
+
 The [three-task pattern screen](runs/physiology_semantic_tokenizer/task_pattern_expansion/20261127_v1/summary.json)
 retains the [illustrated report](runs/physiology_semantic_tokenizer/task_pattern_expansion/20261127_v1/report_v1/REPORT.pdf),
 [complete pattern catalog](runs/physiology_semantic_tokenizer/task_pattern_expansion/20261127_v1/report_v1/pattern_catalog.csv),
