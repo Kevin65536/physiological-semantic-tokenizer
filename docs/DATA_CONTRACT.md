@@ -175,6 +175,10 @@ only the selected optical signal and its sidecars for temporal morphology studie
 
 The [v6 recording-level cardiac contract](../experiments/configs/physiology_semantic_tokenizer/open_cmx_record_cardiac_v1.yaml) adds the Delsys ECG sidecar and time series for the existing public context roster. It verifies the pinned NEMAR file identities and uses each recording’s own ECG sampling rate. The independent chest lead provides only supervision and scoring. Each device summarizes its own native support for the same task recording. The public ECG file has one signal column and a relative start time. Hardware offsets between the three exports are unobserved. The [acquisition paper](https://arxiv.org/html/2603.22933v2) describes the original LabRecorder synchronization and the recording-specific time coordinates in the release.
 
+## Zenodo 17735692 public autonomic recording pilot
+
+The [raw-source pilot contract](../experiments/configs/physiology_semantic_tokenizer/open_zenodo_autonomic_pilot_v1.yaml) admits the named CC BY 4.0 original-data archive and one prespecified anonymous recording for source qualification. The [dataset release](https://zenodo.org/records/17735692) and [original acquisition thesis](https://dspace.vsb.cz/items/238c3908-c850-437b-b38c-70d62e135753) define the acquisition channels. The original Simulink export contains EEG, optical observations, an accompanying pulse series and a common exported time coordinate. A commercially reported Polar chest-strap rate is a separate recording-level reference candidate. Its timing and units require explicit checks. The co-exported pulse row has no verified independent sensor path and is excluded from target construction.
+
 ## Visual EEG channel identity finding — 2026-10-29
 
 The native `Raw_EEG_channel_reference.xls` owns the Visual EDF `A*` channel to

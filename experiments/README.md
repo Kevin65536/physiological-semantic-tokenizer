@@ -9,6 +9,8 @@ The [open research protocol](configs/physiology_semantic_tokenizer/open_research
 
 The [MIND and DLR research protocol](configs/physiology_semantic_tokenizer/open_research_v5.yaml) leads to the [device-qualified MIND fits](scripts/train_open_mind_direction.py), [same-rate optical shape comparisons](scripts/score_open_mind_shape_transfer.py), [external transfer](scripts/score_open_dlr_shape_transport.py), and [four-bit color-sign model](scripts/fit_open_hb_shape_polarity.py). The [MIND input and inference tests](../tests/test_open_mind_direction.py) and [sign-bit packet tests](../tests/test_open_hb_shape_polarity.py) exercise the relevant contracts.
 
+The [record-level cardiac study](configs/physiology_semantic_tokenizer/open_cmx_record_cardiac_v1.yaml) reuses the public MIND and CMx measurement registrations. The [CMx source intake](scripts/fetch_open_cmx_cardiac_panel.py), [per-device observation preparation](scripts/prepare_open_cmx_cardiac_records.py), [held-person fit](scripts/fit_open_cmx_cardiac_records.py) and [checkpoint replay](scripts/verify_open_cmx_cardiac_records.py) define the chest-reference analysis. The [readout tests](../tests/test_open_cmx_cardiac_readout.py) cover file and participant aggregation.
+
 ## Task navigation
 
 | Task | Start here |

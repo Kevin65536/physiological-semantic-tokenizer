@@ -54,6 +54,10 @@ reader 已去除 REFED 的硬编码 V 声明及 MATLAB EEG 缺失 `yUnit` 时的
 
 ---
 
+## Public central-autonomic recordings in meditation and rest
+
+[Zenodo 17735692](https://zenodo.org/records/17735692) releases the original measurements and a separate processed archive under CC BY 4.0. The [acquisition and processing thesis](https://dspace.vsb.cz/items/238c3908-c850-437b-b38c-70d62e135753) distinguishes the Simulink measurement rows from independently logged Polar/Sensetio heart-rate values. The [pilot contract](../experiments/configs/physiology_semantic_tokenizer/open_zenodo_autonomic_pilot_v1.yaml) defines which files may be opened for source qualification.
+
 ## CMx7-MM public native release
 
 The independent CMx7-MM acquisition uses three sessions of cognitive, motor

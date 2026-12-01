@@ -57,6 +57,9 @@ The [EEG frozen-decoder run](runs/physiology_semantic_tokenizer/eeg_frozen_decod
 
 The v5 public research reports cover [MIND direction and timing](runs/physiology_semantic_tokenizer/open_research/20261201_v5/report_mind_v1/report.pdf), [measured shape families and future-state prediction](runs/physiology_semantic_tokenizer/open_research/20261201_v5/report_mind_shape_atlas_v1/report.pdf), [fixed-rate DLR telemetry](runs/physiology_semantic_tokenizer/open_research/20261201_v5/report_dlr_packet_v1/report.pdf), and [cross-instrument transfer of the color relationship](runs/physiology_semantic_tokenizer/open_research/20261201_v5/report_shape_transport_v1/report.pdf). Each report identifies its measurement, model and score sources.
 
+
+The [record-level cardiac report](runs/physiology_semantic_tokenizer/open_research/20261202_v6/report_record_cardiac_v1/report.pdf) links the independent chest-reference checks, physical and supervised estimates, within-person task changes and source-substitution controls.
+
 ## Git reading package and local archive
 
 Git keeps the linked conclusions, endpoint/comparison tables, compact run and

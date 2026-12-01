@@ -1,0 +1,13 @@
+experiment_id: TK-OPEN-ZENODO-AUTONOMIC-PILOT-v1
+parent: open_research_v6.yaml
+release: {doi: 10.5281/zenodo.17735692, record: 17735692, license: CC-BY-4.0, metadata: https://zenodo.org/records/17735692/export/json, author_thesis: https://dspace.vsb.cz/items/238c3908-c850-437b-b38c-70d62e135753}
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/zenodo_autonomic_pilot
+root: data/Zenodo_17735692_autonomic
+asset:
+  name: original_data_and_metada.zip
+  official_url: https://zenodo.org/api/records/17735692/files/original_data_and_metada.zip/content
+  bytes: 545751208
+  md5: 3e06129daae87d25fdf7fe9a94aefc3a
+scope: Retrieve only the official raw archive. Verify size and publisher MD5 before reading member content. Enumerate the central directory without extracting unrelated files. For a technical pilot use the first anonymized participant by natural identifier and first documented rest/baseline recording with an identifiable original Simulink MAT and corresponding original Polar/Sensetio GO heart-rate CSV, or the first chronologically documented condition if no rest is present. Determine the pairing by source identifiers and documentation before reading signals. Record the selection and missingness; never select by waveform quality or heart rate. Do not read other people's waveforms, personal questionnaire fields, or the processed-data archive.
+question: Does the release contain a documented chest-strap-derived, record-level external heart-rate reference and a separately recorded optical/EEG measurement with enough native support to apply the measurement models? HR reported by the Polar strap is the candidate endpoint. It is different from raw ECG peak-derived intervals. Simulink matrix row 34 is co-exported pulse with undocumented independent transducer identity and must not supply reference labels.
+checks: Validate actual public archive identity, anonymized file membership, MAT layout and time coordinate, EEG and optical channel and unit provenance, optical native bandwidth/repeated samples or interpolation, separate Polar reference time span and stage association. Report all planned support. Do not align by comparing heart-rate signals, fit a model, evaluate held records or claim a verified shared hardware timebase. Raw data and identifying information stay local. Consult the authors' original implementation as documentation only; do not execute code from the archive.

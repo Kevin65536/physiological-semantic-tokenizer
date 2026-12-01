@@ -1,0 +1,76 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={独立胸部心电参照的系统生理估计}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{3mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\p}[1]{#1\par}
+\newcommand{\pic}[2]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2mm}}
+\newcommand{\figcaption}[1]{\par{\footnotesize\color{muted}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\newcommand{\tablefit}[1]{\par\begin{center}\small #1\end{center}\par}
+\pagestyle{plain}
+\begin{document}
+\color{ink}
+\sect{独立心率参照 · 来源核验}{两套资料都有心电列，只有胸部 ECG 建立了可评分的参考}
+\p{本研究询问：头皮 EEG 与近红外光学脉动，能否共同估计同一项任务记录的典型心率？参考只来自独立的心电导联。EEG 预测器仅接收头皮导联，光学预测器仅接收实际波长测量。心电、方向标记、设备时间和参与者编号均不进入操作性预测。}
+\labelp{MIND 的四份训练记录}
+\p{先核验预指定的训练记录，再按训练名册每隔四人抽查，总计 4 名参与者各 34 个非重叠 30 秒窗。固定 50 Hz 陷波后，用幅值与导数能量两种检测器寻找心室去极化对应的 QRS 波。要求两个检测器至少 90\% 的候选在 60 毫秒内一一匹配，并形成足够的连续 RR 间期。136 窗均未通过，其中 36 窗检测器不一致，100 窗有检测器未给出候选。固定查看的 24 段心电中均未辨认出可重复的 QRS。该来源以技术核验结案。}
+\labelp{CMx 的独立胸部参考}
+\p{CMx 使用胸前佩戴的 Delsys 心电传感器，与 32 路头皮 EEG、16 条双波长光路分别采集。第一份技术记录的原始 ECG 有 404,728 个样本，实际导出率为 1,882.45 Hz。7 个完整 30 秒窗中 6 个合格，另一个窗口的检测器一致率为 89.66\%，保留为失败。原始波形、独立检测和时间清单分别核验。}
+\tablefit{\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+正式分组 & 计划记录 & 有独立 ECG 参考 & 对应参与者\\\midrule
+训练：两次会话各两项任务 & 36 & 36 & 9/9\\
+留出：另一批人的第 3 次会话 & 16 & 12 & 6/8\\
+\bottomrule\end{tabularx}}
+\p{两个未获得参考的留出参与者共有四份文件。实际导出率约 83 或 92 Hz。初版程序对低于 100 Hz 的文件提前退出，修正后按每份文件的实际采样率重新检测：28 个完整窗中，7 窗有多个候选映射至同一原生采样点，21 窗未达 90\% 一致率。固定检查的 24 段也未发现清楚的重复 QRS。其余 48 份记录的各窗判定与标签逐项相同。}
+\p{ECG 文件只给记录相对起点，没有与另外两份导出可独立核验的公共硬件脉冲。每台仪器都在自己的时间轴上汇总。独立参考只用于同一人、会话、任务的整份记录，逐搏延迟和短窗同步不属于本比较。}
+\src{MIND v4.0.0，DOI 10.57760/sciencedb.34326。CMx7-MM ds007554 v1.0.0，CC0，DOI 10.18112/openneuro.ds007554.v1.0.0。CMx 采集说明 DOI 10.1038/s41597-026-08125-y。}
+\newpage
+\sect{跨人估计 · 12 份留出记录}{光学读出比 EEG 更准，融合未进一步降低误差}
+\p{每台仪器独立划分 30 秒非重叠窗，估计多导频谱、自相关和不同位置的一致性。按每个候选频率汇总本机有效窗的特征中位数，构成每份任务记录的输入。候选为 36 至 198 次/分，间隔 1 次/分。30 秒窗的原生频谱间隔约 2 次/分。训练读出赋予各候选心率概率，输出概率分布的中位数。训练人内按人三折选正则化。}
+\p{胸部参考取所有合格窗中干净、相邻 RR 间期的总体中位数，并用 60 除以秒数。整份记录至少需要两个合格窗。中央 60\% 的分析在每台仪器自己的中段取窗，至少需要一个合格窗。每人的误差先在同一会话内平均任务，再平均会话，最后各人等权。}
+\tablefit{\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+输入或参照 & 整份 MAE（次/分） & 中央 MAE（次/分）\\\midrule
+训练人群心率中位数 & 11.66 & 12.07 \\
+EEG 各窗物理周期估计的中位数 & 33.41 & 33.04 \\
+光学各窗物理周期估计的中位数 & 11.30 & 7.53 \\
+学习 EEG 单模态 & 12.55 & 13.01 \\
+学习光学单模态 & 8.80 & 9.17 \\
+双模态联合学习 & 8.89 & 9.09 \\
+同任务异人 EEG 与真实光学，独立训练 & 8.80 & 9.09 \\
+\bottomrule\end{tabularx}}
+\pic{1}{figures/rates.png}
+\figcaption{左图每点为一份记录，每人两项任务。横轴为胸部 ECG 参考，纵轴为原融合估计，虚线为理想一致。右图每点为一人两任务的平均绝对误差（MAE），菱形为六人均值。selected 指只在训练分折中选出的单模态读出。}
+\p{整份融合相对学习光学的 MAE 改善为 $-0.08$ 次/分，按人重采样的 95\% 区间为 $[-0.25,0]$。相对训练人群中位数改善 2.77 次/分，区间 $[-0.70,6.51]$。原融合在 12 份记录中有 3 份落在参考的 $\pm5$ 次/分以内。参考最高的困难例为 96.07 次/分，融合估计为 70。同一人的另一项任务参考也是 90 次/分以上。}
+\src{\texttt{cmx\_record\_cardiac\_v1/summary.json} 和 \texttt{verification.json}。两个支持各 90 次分组拟合。固定模型后按 6 人重采样 4,000 次，区间均未校正多重比较。}
+\newpage
+\sect{瞬态包络与谐波 · 探索性复核}{EEG 单模态误差下降，融合输出仍由光学主导}
+\p{原 EEG 方法直接在慢频带搜索周期。修订方法从 5 至 25 Hz 的头皮电压中提取短时能量包络，比较逐导与无目标空间投影的周期证据。光学方法同时检查候选基频、自相关与可观测的二次谐波。二次谐波须落在实际采样率支持的带宽内，缺少谐波时保留原基频证据。真实 EEG 是否提供信息，再用同会话同任务的异人 EEG 和各导独立循环移位分别检验。}
+\tablefit{\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+整份记录的特征 & EEG 单模态 & 光学单模态 & 融合 MAE\\\midrule
+原低频方法 & 12.55 & 8.80 & 8.89 \\
+仅替换 EEG 为瞬态包络 & 11.94 & 8.80 & 8.80 \\
+仅加入光学谐波特征 & 12.55 & 8.80 & 8.89 \\
+两种特征均替换 & 11.94 & 8.80 & 8.80 \\
+仅逐导包络，保留光学谐波 & 12.03 & 8.80 & 8.80 \\
+逐导独立循环移位，保留光学谐波 & 12.14 & 8.80 & 8.80 \\
+\bottomrule\end{tabularx}}
+\pic{1}{figures/transient.png}
+\figcaption{蓝点为每人的平均绝对误差，红菱形为等权均值，单位为次/分。左右分列整份及中央支持。各特征版本在相同参与者、记录、标签、训练机会和冻结的供体规则上比较。}
+\p{修订 EEG 的整份 MAE 从 12.55 降到 11.94 次/分，6 人中 5 人改善，平均改善 0.61，区间 $[0.33,0.86]$。修订融合与修订光学对 12/12 份记录给出的心率逐项相等。训练时用异人 EEG 的融合臂反而达到 7.28 次/分。独立移位头皮导联后，真实融合整份 MAE 仍为 8.80 次/分。}
+\p{同一人两任务之间，以“心算加 N-back 减去单独心算”计算心率变化。6 人中 5 人为正，绝对变化中位数为 1.47 次/分。修订融合的变化 MAE 为 3.46 次/分，预测无变化为 2.57 次/分。所有可评分记录均有两种仪器，缺失通道的结果来自人为遮蔽。该组结果支持对外周系统心率的文件级测量研究，可归因于正确配对 EEG 的融合收益仍缺少证据。}
+\src{\texttt{cmx\_cardiac\_transient\_v1/summary.json}。本修订复用先前 6 名留出者。文件间供体按人、会话和任务表分配，不使用 ECG 值。}
+\end{document}

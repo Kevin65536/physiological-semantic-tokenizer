@@ -1,0 +1,15 @@
+experiment_id: TK-OPEN-CMX-CARDIAC-TRANSIENT-v1
+parent: open_cmx_record_cardiac_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/cmx_cardiac_transient_v1
+parent_result_sha256: 931ba55a04e24d02e5121a214db8db749b188d28497b65c2649d16a55370388c
+parent_preparation_sha256: 538a725f19dc535326c423e47a200d90c039371a2e52928f8dd7290fd0a3e54c
+parent_records_sha256: 4b1e2d8761980c4b1812602c1a4708445e7a370b251c8a0d94c11f5e913433f4
+parent_arrays_sha256: 4e1b081dd8b28ec5544e79338635007d2bfa9b904fa5beae757eb4251eaa8c5b
+scope: Exploratory architecture revision after inspecting the initial held file-level errors. Reuse the exact parent training, validation, native clocks, 52 records, chest ECG labels, group folds, whole and central supports, scoring, and donors. No new acquisition, ECG window selection, or alternative held split.
+motivation: The first EEG branch used slow 0.42–7.5 Hz activity directly; a cardiac field in scalp measurements could instead have faster transients repeating at the heart rate. Optical rates and the scalp baselines also showed candidate frequency and harmonic ambiguities. This tests improved candidate evidence and the specific contribution of either instrument.
+eeg: Estimate periodicity in the short-time energy envelope of 5–25 Hz scalp transients, using only the local EEG window. Compare channels alone, unsupervised spatial projections, common-mode subtraction and deterministic channel-specific circular shifts that disrupt cross-channel simultaneity without changing individual spectra.
+optical: Retain the native physical optical evidence plus support from an observable second harmonic where the true sampling rate permits it. Require fundamental support; a missing second harmonic must not suppress the fundamental. No zero-upsampled high-frequency evidence.
+comparisons: Whole and middle-of-record evidence. Cross the original and proposed EEG and optical features, refit the parent readouts with identical fitting opportunities, and replay both genuine and displaced sources. The local EEG-only and optical-only versions are independent alternatives to fusion. Report the original and revised optical physical baselines even when training CV picked a different winner.
+conditions: [transient_eeg_only_change, harmonic_optical_only_change, both_revised, channel_only_envelope, independently_shifted_leads]
+support_accounting: On the named-record endpoint keep each parent's sensor availability. If a new feature fails for a formerly available instrument, use that instrument's retained original feature and record every fallback. Original missing instruments remain missing. Disclose fallback counts to distinguish a simulated perturbation from actual support loss.
+statistics: Use the original participant-averaged bpm MAE, task-change error, all failures and group bootstrap. Report effects of matched spatial/time perturbations, concentration around 48/72/96 bpm as a descriptive prompt-harmonic check, and the model's dependence on the correct participant's two modalities. These six public held participants were used to motivate the revision.

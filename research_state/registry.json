@@ -9615,6 +9615,18 @@
       "label": "CMx 模型权重、预测与逐人心率误差复算",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/cmx_record_cardiac_v1/verification.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v6_cmx_transient",
+      "label": "CMx 瞬态包络、光学谐波和同任务异人供体",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/cmx_cardiac_transient_v1/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v6_zenodo_pilot_plan",
+      "label": "静息与冥想领域的独立胸带源技术核验合同",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_zenodo_autonomic_pilot_v1.yaml",
+      "role": "protocol"
     }
   ],
   "records": [
@@ -22886,7 +22898,7 @@
       "execution": "running",
       "scientific_verdict": "unreviewed",
       "analysis_intent": "exploratory",
-      "summary": "MIND 四份训练记录未建立可信的窗口心电参考。CMx 的 Delsys ECG 提供 9 人36份训练及6人12份留出任务记录。配对融合整记录心率 MAE 为 8.89 bpm，学习光学单模态为 8.80 bpm，单用 EEG 为 12.55 bpm。未观察到配对 EEG 相对仅光学的稳定收益。",
+      "summary": "CMx 在 36 份训练及 12 份有胸部 ECG 的留出记录上完成文件级心率估计。快瞬态包络降低 EEG 单模态误差，普通修订融合与光学单模态的 12 份预测逐项相同。MIND 四份训练记录未能提供独立 ECG 参考。",
       "evidence_ids": [
         "e.open_v6_protocol",
         "e.open_v6_pilot_reference",
@@ -22896,15 +22908,17 @@
         "e.open_v6_cmx_file_cardiac_protocol",
         "e.open_v6_cmx_ecg_reference",
         "e.open_v6_cmx_cardiac_fit",
-        "e.open_v6_cmx_cardiac_replay"
+        "e.open_v6_cmx_cardiac_replay",
+        "e.open_v6_cmx_transient",
+        "e.open_v6_zenodo_pilot_plan"
       ],
       "supersedes": [],
       "depends_on": [
         "main.open_research_v5"
       ],
       "headline": false,
-      "updated_at": "2026-12-02T03:38:00+08:00",
-      "next_step": "检验头皮快瞬态的慢包络与谐波能否补足原低频周期特征，比较同等优化的单模态、同任务异人供体和强光学基线。"
+      "updated_at": "2026-12-02T03:50:00+08:00",
+      "next_step": "直接替换去头皮共模的 EEG 端口核查其特异性，同时核验另一公开数据源原始光学与独立胸带的文件级身份。"
     }
   ]
 }
