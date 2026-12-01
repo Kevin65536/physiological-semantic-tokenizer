@@ -1,0 +1,36 @@
+experiment_id: TK-OPEN-MIND-SOURCE-v5
+dataset_id: mind_mi2d
+release:
+  title: MIND A Multimodal fNIRS-EEG Dataset for Unilateral Limb Motor Imagery
+  record: https://doi.org/10.57760/sciencedb.34326
+  descriptor: https://doi.org/10.1038/s41597-026-07807-x
+  creators: Feng, Xu, Zhang, Lin, Deng, Tao, Liu, Jia, Duan and Jia
+  version: V4
+  license: CC-BY-NC-4.0
+  use: academic_noncommercial
+  archive: https://china.scidb.cn/getZipFile?dataSetId=d0f67f38c5bc4416bdcce619f33e57da&version=V4
+  archive_bytes: 74409645600
+  archive_etag: '"6a9a3f08-1153291620"'
+root: data/MIND_sciencedb34326_v4
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/input
+analysis_contract: open_mind_direction_v5.yaml
+scope:
+  status: healthy_public_automatic_markers
+  task: mi2d
+  automatic_people: [1, 2, 3, 10, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+  manually_corrected_people: [4, 5, 6, 7, 8, 9, 13, 14, 15, 29, 30]
+  source_people:
+    train: [1, 10, 11, 16, 17, 19, 20, 21, 23, 25, 26, 27, 28]
+    validation: [2, 3, 12, 18, 22, 24]
+  source_runs:
+    train: [run-01, run-02]
+    validation: [run-03]
+  split_seed: 1205
+  prohibited: [manual_marker_records, other_unspecified_runs, test, protected, full_archive]
+pilot:
+  subject: sub-01
+  run: run-01
+  include: same_record_curry_metadata_ceo_dap_rs3
+  max_compressed_bytes: 360000000
+budget: {max_compressed_bytes: 11000000000, max_extracted_bytes: 12400000000}
+output_policy: Retain exact BIDS waveform and per-record and per-subject registration files locally. Public summaries may include aggregate timing, waveform support and reproducibility checks. Do not export raw arrays, original individual timestamps, private demography, or original signal filenames containing dates.

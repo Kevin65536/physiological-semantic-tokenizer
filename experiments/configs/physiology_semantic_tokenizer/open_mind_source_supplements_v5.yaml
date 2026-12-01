@@ -1,0 +1,17 @@
+experiment_id: TK-OPEN-MIND-SOURCE-SUPPLEMENTS-v5
+primary_contract: open_mind_source_v5.yaml
+record: {split: train, subject: sub-01, run: run-01}
+vendor_optical:
+  schema: mind_mi2d_sciencedb_v4_vendor_optical_pilot_v1
+  manifest: source_vendor_optical_pilot.json
+  assets:
+    - {role: vendor_optical_txt, path: MIND_BIDS/sourcedata/sub-01/nirs/sub-01_task-mi2d_run-01.TXT, compressed_bytes: 71823632, bytes: 266644394, archive_crc32: a73bbc8c}
+    - {role: vendor_optical_csv, path: MIND_BIDS/sourcedata/sub-01/nirs/sub-01_task-mi2d_run-01.csv, compressed_bytes: 465, bytes: 2146, archive_crc32: 9e7cd065}
+curry:
+  schema: mind_mi2d_sciencedb_v4_curry_pilot_v1
+  manifest: source_curry_pilot.json
+  retain_primary_roles: [curry_ceo, curry_dap, curry_rs3]
+  assets:
+    - {role: curry_dat, path: MIND_BIDS/sourcedata/sub-01/eeg/sub-01_task-mi2d_run-01.dat, compressed_bytes: 342079400, bytes: 385406400, archive_crc32: 26c6f94f}
+purpose: Validate original vendor optical concentration or timing support and recover the original Curry nuisance channels in the same train-only recording.
+output_policy: Store original member bytes locally. Use within-record time differences and aggregate checks in evidence. The pilot covers one previously selected recording.
