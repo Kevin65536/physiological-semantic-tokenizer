@@ -1,0 +1,1538 @@
+{
+  "identity": {
+    "config": "96248b0bba82c2c2886278238d5aa4d8e6de7ba6a2ba573a97147bc9c4c23ac5",
+    "runner": "5c0e428968bee23c0193857e58e7fa4f5e2ae20d24221cf6c5411fb340aa3e7c",
+    "codec": "7029976ba4c1e8b5db0e5c37b227788e6d8a56b395f13dd74b5bf8fc968e3720"
+  },
+  "contract": {
+    "experiment_id": "TK-OPEN-CODEC-TRANSFER-v1",
+    "research_version": "TK-OPEN-RESEARCH-v4",
+    "parent": "open_hb_shape_v2.yaml",
+    "panel": "fixed_span_reader_v1.yaml",
+    "output": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_transfer",
+    "scope": {
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "test": "forbidden",
+      "protected": "forbidden",
+      "fits": "frozen_source_task_only",
+      "intent": "exploratory_new_task_prior_public_panel"
+    },
+    "transfers": {
+      "motor_imagery": {
+        "source": "mental_arithmetic",
+        "dataset": "eeg_fnirs_single_trial",
+        "sites": [
+          "AF3Fp1",
+          "AF4Fp2",
+          "FC3C3",
+          "FC4C4"
+        ],
+        "units": "relative_Hb_repo_approximation"
+      },
+      "nback": {
+        "source": "wg",
+        "dataset": "simultaneous_eeg_nirs",
+        "sites": [
+          "AFF3h",
+          "AFF4h"
+        ],
+        "units": "uM"
+      }
+    },
+    "seeds": [
+      1301,
+      1327,
+      1361
+    ],
+    "arms": [
+      "local",
+      "whole_residual",
+      "affine_residual",
+      "shape_residual",
+      "continuous"
+    ],
+    "coordinates": {
+      "event_window_s": [
+        -5,
+        25
+      ],
+      "sample_rate_hz": 10,
+      "colors": [
+        "HbO",
+        "HbR"
+      ],
+      "clip_seconds": 6
+    },
+    "evaluation": {
+      "description": "All four codecs emit 12 bits per six-second clip. Continuous input is the exact distortion floor. Restore the verified target measurement after undoing only its saved site scale and task gain, then apply the original source codec normalization unchanged. Score errors in native units and on each source's stored training scale. Average clips, sites and events within person, then paired seeds, then people. Report levels, centered trajectories, slope and local step errors.",
+      "overlap": "Report source fit and source development overlap by person and native record. Verify which transfer events were previously scored in the two public task screens. Target training rows diagnose task change on previously fitted people. Ordinary validation rows jointly change target record/task and exclude source-fit people, and retain their previously examined development identity.",
+      "families": "Match seeds by source prototypes and estimate analytical chance agreement within target person, condition, site and relative clip phase. Relate common shape-weighted families to measured target clips and the matching source-training centroid at the same sites.",
+      "case_rule": "Earliest ledger clip, fixed-seed uniform clip and largest seed-averaged local reconstruction error within each target validation panel.",
+      "case_seed": 673,
+      "bootstrap_draws": 4000,
+      "bootstrap_seed": 353
+    }
+  },
+  "inputs": {
+    "parent_summary_sha256": "1a3d5cc3ef4cdf7165616e08833ea1cddb4ab8679f66d8a3a7f7cdd38d2d1ed2",
+    "fixed_panel": {
+      "schema": "fixed_expanded_four_site_v1",
+      "parent_seed": 17,
+      "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+      "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+      "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+      "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+    },
+    "parent_checkpoints": {
+      "mental_arithmetic/1301": {
+        "receipt_sha256": "9c7866f643b311643ed3b6432a208d80b533457df8e5baf79959b4b3f11b4fc8",
+        "models_sha256": "c4b36eac958485db605538c09700e918265aedd0804ab187b0d820878ea01741"
+      },
+      "mental_arithmetic/1327": {
+        "receipt_sha256": "72e5a2937234321762d94a8085424308c1bae769009b415cf1e2b153aa7119b6",
+        "models_sha256": "ec9452b5d9e6c82d72fa903c25db53d650065af5637de8cbae0f00fb1002ecf3"
+      },
+      "mental_arithmetic/1361": {
+        "receipt_sha256": "28688cdeaa63aad004dd30e4c9cd610860a4b27338aa37de157c3e02e92d4511",
+        "models_sha256": "0466db73d068827d6d3d869c5bfc8674c32f05e8eeaa9caf5a5fc86784d20168"
+      },
+      "wg/1301": {
+        "receipt_sha256": "2648916eae1409a0afb40783041e69b5820347073365d42b681cc79a025cc5b8",
+        "models_sha256": "599363ebeb9f40356a8fbd9216cc87b77b8e7f3acd493a9f21831ea80d8093e2"
+      },
+      "wg/1327": {
+        "receipt_sha256": "761b4de022d86f0d80a5cb6487a1ec7931879f68376bef6929fa74aaf0b5cb73",
+        "models_sha256": "e9a3d7675539fbb153df7dc67c42225255f4cc2807dea509180825db06c474bd"
+      },
+      "wg/1361": {
+        "receipt_sha256": "e1d458c068b68d0cdc2824418133fd73be025ec8915c8fccd828fc2224634775",
+        "models_sha256": "deb8fcf840ee5bc2680cff304abf0f39f49ba135739d90d61e37fc2689be5a32"
+      }
+    },
+    "prior_target_screen": {
+      "motor_imagery": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/task_pattern_expansion/20261127_v1/motor_imagery/predictions.csv.gz",
+        "sha256": "bf712b7bb15ff2f8578c5e0c27120b44b16aaaeedde344c3422cd74fc77fee8c"
+      },
+      "nback": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/nback_function_screen/20261127_v1/task_predictions.csv",
+        "sha256": "521be2aed1353c7529bc6ab90073b1f13742fd0934141e7d55cf2761110ed85e"
+      }
+    }
+  },
+  "records": {
+    "train": {
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/train.npz",
+      "sha256": "d79fbbcebc7214938be4d157769168f13e019d81f27bee44033e83fcfc1dcc68",
+      "records": {
+        "eeg_fnirs_single_trial|subject_04|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 04/cnt.mat",
+              "sha256": "0cdb80cbaedbf5e790760cb2ffbda53af457285fb8e79d96599f9a121fa71556"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 04/with occular artifact/cnt.mat",
+              "sha256": "f25d9cea0fd4b631ddee5ec98883d95514d5310f3039c6b58ceea3ab443de92f"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_04|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 04/cnt.mat",
+              "sha256": "0cdb80cbaedbf5e790760cb2ffbda53af457285fb8e79d96599f9a121fa71556"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 04/with occular artifact/cnt.mat",
+              "sha256": "f25d9cea0fd4b631ddee5ec98883d95514d5310f3039c6b58ceea3ab443de92f"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_04|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 04/cnt.mat",
+              "sha256": "0cdb80cbaedbf5e790760cb2ffbda53af457285fb8e79d96599f9a121fa71556"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 04/with occular artifact/cnt.mat",
+              "sha256": "f25d9cea0fd4b631ddee5ec98883d95514d5310f3039c6b58ceea3ab443de92f"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_05|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 05/cnt.mat",
+              "sha256": "556c94b21ee80a8748106af563a55c9e4d4ed676fe1ee0394b2d452f3cf77a4e"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 05/with occular artifact/cnt.mat",
+              "sha256": "0ad747594f5c63c94442ac188b61ff1f8be657c77bc53713e5b5e388cf5eb605"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_05|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 05/cnt.mat",
+              "sha256": "556c94b21ee80a8748106af563a55c9e4d4ed676fe1ee0394b2d452f3cf77a4e"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 05/with occular artifact/cnt.mat",
+              "sha256": "0ad747594f5c63c94442ac188b61ff1f8be657c77bc53713e5b5e388cf5eb605"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_07|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 07/cnt.mat",
+              "sha256": "fdd9f50b43905e13715429b574a5391eecc3c2ee1f8e5f1cc5dbd46b05c48077"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 07/with occular artifact/cnt.mat",
+              "sha256": "0bb5fcd210ffa5569959ff57db5bf1cd888f7553502c615e35f3d6c510fe08fc"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_07|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 07/cnt.mat",
+              "sha256": "fdd9f50b43905e13715429b574a5391eecc3c2ee1f8e5f1cc5dbd46b05c48077"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 07/with occular artifact/cnt.mat",
+              "sha256": "0bb5fcd210ffa5569959ff57db5bf1cd888f7553502c615e35f3d6c510fe08fc"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_07|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 07/cnt.mat",
+              "sha256": "fdd9f50b43905e13715429b574a5391eecc3c2ee1f8e5f1cc5dbd46b05c48077"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 07/with occular artifact/cnt.mat",
+              "sha256": "0bb5fcd210ffa5569959ff57db5bf1cd888f7553502c615e35f3d6c510fe08fc"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_11|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 11/cnt.mat",
+              "sha256": "5e0c228585513c1c77be1502516e0be68134de96dd55d91c17339bc2c8116c3a"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 11/with occular artifact/cnt.mat",
+              "sha256": "5cc341b0e8a8a634041fd5ff893b0d95dcffe9673bb7a7d8a838e1a9d18a46b5"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_11|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 11/cnt.mat",
+              "sha256": "5e0c228585513c1c77be1502516e0be68134de96dd55d91c17339bc2c8116c3a"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 11/with occular artifact/cnt.mat",
+              "sha256": "5cc341b0e8a8a634041fd5ff893b0d95dcffe9673bb7a7d8a838e1a9d18a46b5"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_11|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 11/cnt.mat",
+              "sha256": "5e0c228585513c1c77be1502516e0be68134de96dd55d91c17339bc2c8116c3a"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 11/with occular artifact/cnt.mat",
+              "sha256": "5cc341b0e8a8a634041fd5ff893b0d95dcffe9673bb7a7d8a838e1a9d18a46b5"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_12|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 12/cnt.mat",
+              "sha256": "e03dc8e4fd3426d57d9da0f53c4f3fbfe6cfefaddf49cafb42fd1567d00bf93e"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 12/with occular artifact/cnt.mat",
+              "sha256": "a7cd2217a0ccd7e8a53a7a641fa0e4b5c0274a0f7c32f4e2c35f96f8e1a27223"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_15|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 15/cnt.mat",
+              "sha256": "4221011369e5e861c5b23fcce5ecb41cf07d75b93f36f79b2edca5da7ceb4895"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 15/with occular artifact/cnt.mat",
+              "sha256": "749b8c16cb57ab98aead3108c174a5bfffd7787663c33c519ec9639835789806"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_15|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 15/cnt.mat",
+              "sha256": "4221011369e5e861c5b23fcce5ecb41cf07d75b93f36f79b2edca5da7ceb4895"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 15/with occular artifact/cnt.mat",
+              "sha256": "749b8c16cb57ab98aead3108c174a5bfffd7787663c33c519ec9639835789806"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_15|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 15/cnt.mat",
+              "sha256": "4221011369e5e861c5b23fcce5ecb41cf07d75b93f36f79b2edca5da7ceb4895"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 15/with occular artifact/cnt.mat",
+              "sha256": "749b8c16cb57ab98aead3108c174a5bfffd7787663c33c519ec9639835789806"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_16|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 16/cnt.mat",
+              "sha256": "6d577c0350e3413c2a1fcb196739e5d00f92224ff4e8c8507a19333b47ccaf40"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 16/with occular artifact/cnt.mat",
+              "sha256": "903eb1e93ed0500408340c61f9dd8cc7814e436417240de030352d3e97a8d373"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_16|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 16/cnt.mat",
+              "sha256": "6d577c0350e3413c2a1fcb196739e5d00f92224ff4e8c8507a19333b47ccaf40"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 16/with occular artifact/cnt.mat",
+              "sha256": "903eb1e93ed0500408340c61f9dd8cc7814e436417240de030352d3e97a8d373"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_16|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 16/cnt.mat",
+              "sha256": "6d577c0350e3413c2a1fcb196739e5d00f92224ff4e8c8507a19333b47ccaf40"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 16/with occular artifact/cnt.mat",
+              "sha256": "903eb1e93ed0500408340c61f9dd8cc7814e436417240de030352d3e97a8d373"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_17|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 17/cnt.mat",
+              "sha256": "9c90a1f88302fdb71e3a0ee1cda601a54ada29880aaabf483ed2651dbd131af3"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 17/with occular artifact/cnt.mat",
+              "sha256": "35312756f687f4bb0dcab144a6b1b2cef68609dc4b4acdb9a53025512e9ff2cf"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_17|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 17/cnt.mat",
+              "sha256": "9c90a1f88302fdb71e3a0ee1cda601a54ada29880aaabf483ed2651dbd131af3"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 17/with occular artifact/cnt.mat",
+              "sha256": "35312756f687f4bb0dcab144a6b1b2cef68609dc4b4acdb9a53025512e9ff2cf"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_17|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 17/cnt.mat",
+              "sha256": "9c90a1f88302fdb71e3a0ee1cda601a54ada29880aaabf483ed2651dbd131af3"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 17/with occular artifact/cnt.mat",
+              "sha256": "35312756f687f4bb0dcab144a6b1b2cef68609dc4b4acdb9a53025512e9ff2cf"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_19|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 19/cnt.mat",
+              "sha256": "118c53d9e97cc1870960b5ebf5aa6768278e2c989efbec12fa05225e113f4edd"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 19/with occular artifact/cnt.mat",
+              "sha256": "1a2bce6c4d0029fae032d9f4295b78a570f67b0d1806e06e9e07f79dff690e41"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_19|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 19/cnt.mat",
+              "sha256": "118c53d9e97cc1870960b5ebf5aa6768278e2c989efbec12fa05225e113f4edd"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 19/with occular artifact/cnt.mat",
+              "sha256": "1a2bce6c4d0029fae032d9f4295b78a570f67b0d1806e06e9e07f79dff690e41"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_19|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 19/cnt.mat",
+              "sha256": "118c53d9e97cc1870960b5ebf5aa6768278e2c989efbec12fa05225e113f4edd"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 19/with occular artifact/cnt.mat",
+              "sha256": "1a2bce6c4d0029fae032d9f4295b78a570f67b0d1806e06e9e07f79dff690e41"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_20|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 20/cnt.mat",
+              "sha256": "6e2f7ac3bd0a50e5a2aaaaf7e3d7fa7631389f2e53a44fcf3fc224cf0ad8b563"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 20/with occular artifact/cnt.mat",
+              "sha256": "201f8fa602c04a0ad4bebeca62d291198669a4b91347e8aaad38ccdbe0e9906f"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_20|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 20/cnt.mat",
+              "sha256": "6e2f7ac3bd0a50e5a2aaaaf7e3d7fa7631389f2e53a44fcf3fc224cf0ad8b563"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 20/with occular artifact/cnt.mat",
+              "sha256": "201f8fa602c04a0ad4bebeca62d291198669a4b91347e8aaad38ccdbe0e9906f"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_20|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 20/cnt.mat",
+              "sha256": "6e2f7ac3bd0a50e5a2aaaaf7e3d7fa7631389f2e53a44fcf3fc224cf0ad8b563"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 20/with occular artifact/cnt.mat",
+              "sha256": "201f8fa602c04a0ad4bebeca62d291198669a4b91347e8aaad38ccdbe0e9906f"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_24|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 24/cnt.mat",
+              "sha256": "d6091931d9259acb8e13f49a40c7b27d0018bd30e61f632424457b9e96b85eb8"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 24/with occular artifact/cnt.mat",
+              "sha256": "b06b4323668030a11849dd1300d6249ea122c1a5d97b402f1fe8b1f6037b461b"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_24|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 24/cnt.mat",
+              "sha256": "d6091931d9259acb8e13f49a40c7b27d0018bd30e61f632424457b9e96b85eb8"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 24/with occular artifact/cnt.mat",
+              "sha256": "b06b4323668030a11849dd1300d6249ea122c1a5d97b402f1fe8b1f6037b461b"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_24|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 24/cnt.mat",
+              "sha256": "d6091931d9259acb8e13f49a40c7b27d0018bd30e61f632424457b9e96b85eb8"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 24/with occular artifact/cnt.mat",
+              "sha256": "b06b4323668030a11849dd1300d6249ea122c1a5d97b402f1fe8b1f6037b461b"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_27|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 27/cnt.mat",
+              "sha256": "0f84e61bd0019dc446cc71a6e4303c8be41a43e91743f0bc66dc7ea09e27a00d"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 27/with occular artifact/cnt.mat",
+              "sha256": "18d9be18039833d5ced2be05860499042ee46ca745e7c0584549e5335d67cd80"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_27|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 27/cnt.mat",
+              "sha256": "0f84e61bd0019dc446cc71a6e4303c8be41a43e91743f0bc66dc7ea09e27a00d"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 27/with occular artifact/cnt.mat",
+              "sha256": "18d9be18039833d5ced2be05860499042ee46ca745e7c0584549e5335d67cd80"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_27|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 27/cnt.mat",
+              "sha256": "0f84e61bd0019dc446cc71a6e4303c8be41a43e91743f0bc66dc7ea09e27a00d"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 27/with occular artifact/cnt.mat",
+              "sha256": "18d9be18039833d5ced2be05860499042ee46ca745e7c0584549e5335d67cd80"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_28|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 28/cnt.mat",
+              "sha256": "894eb3d479e53cc5248d0102cdcaf9e892b2dc35543fd3b18f180d4add62edf7"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 28/with occular artifact/cnt.mat",
+              "sha256": "a5b0a9256d9167ccda8e9fda6490aa61cc0a6fa00f3eaf0f1c2116b8b1ae77e5"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_28|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 28/cnt.mat",
+              "sha256": "894eb3d479e53cc5248d0102cdcaf9e892b2dc35543fd3b18f180d4add62edf7"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 28/with occular artifact/cnt.mat",
+              "sha256": "a5b0a9256d9167ccda8e9fda6490aa61cc0a6fa00f3eaf0f1c2116b8b1ae77e5"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP001|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP001-NIRS/cnt_nback.mat",
+              "sha256": "6b84a3d92cf651500218afaaa31b4c73c4c706c899a8a289cec7f78e15b92925"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP001-EEG/cnt_nback.mat",
+              "sha256": "728cde9a78f93f08309ebd4e3c6b916941d284704cec498424e94555ee8063bb"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP003|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP003-NIRS/cnt_nback.mat",
+              "sha256": "9818fe7cb979a82b3cadef05b15765e9704a7237e69f91a0aa13fe35ccdcee41"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP003-EEG/cnt_nback.mat",
+              "sha256": "dd4c89a107771543d90ad0f9ad7f2d969b2b1e2cdbe9877dd043ffc4a2bb455b"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP006|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP006-NIRS/cnt_nback.mat",
+              "sha256": "106f580a0303d1193e1faa528a2fd00b96c608a0eb9430f64478053f99ff9393"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP006-EEG/cnt_nback.mat",
+              "sha256": "7fa12ef40ea3faa51c1de1c2096c0504a3507ea643334b6d4f1ef1c8a4b7f598"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP007|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP007-NIRS/cnt_nback.mat",
+              "sha256": "f1d81dc383dc4e1eed3ac76c137714948117b11989cb4da6f12c08510f0b4615"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP007-EEG/cnt_nback.mat",
+              "sha256": "b4f284b68b6b2985b76807d199e790ce164abc0b32350a359af20e78bdb8cf68"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP008|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP008-NIRS/cnt_nback.mat",
+              "sha256": "9fbe67624f444717a8b2d00c88514593ac71a0d21c0111aac3c32b9d2ba1d272"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP008-EEG/cnt_nback.mat",
+              "sha256": "7f210bb3324fa372d983d7492e9e667059c1a5b0fda488a063d2d34107a852e4"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP009|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP009-NIRS/cnt_nback.mat",
+              "sha256": "5f71adb913394128b53e5cbf5b22acb2abfc2e7fc8da1b4032fe0eb6b673a454"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP009-EEG/cnt_nback.mat",
+              "sha256": "79c53cb2e6af7d866375ed7ffccaeaa04dd484f066d814adda78abdd70cca3ec"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP013|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP013-NIRS/cnt_nback.mat",
+              "sha256": "f3c1579d1e10f56a32efa3995b1d4152a6f9ba4d9962f529e5ae3dc1ffb43fc4"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP013-EEG/cnt_nback.mat",
+              "sha256": "41414845ce208e8d9bc8a1a1bce3fe660efaaf298f2496d977f7498a7dfbdf4d"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP015|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP015-NIRS/cnt_nback.mat",
+              "sha256": "cf9334aa6df024ce19b70277c60806c77eb057e8e4cfd8fa282a98806e6f2dd1"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP015-EEG/cnt_nback.mat",
+              "sha256": "5e12384edb66c1118b6b908fd5682d2cc81f14cc61b71a351b0a2e359d81ea24"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP016|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP016-NIRS/cnt_nback.mat",
+              "sha256": "800e6bad7bbe892ea0868cf3f464020011fafcaa6606dab78179a5f14943dd53"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP016-EEG/cnt_nback.mat",
+              "sha256": "88b4c8a0d24eb08f61ebcd4e140315197df7ed8f7ef100b5e15f7862a5dcc84a"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP018|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP018-NIRS/cnt_nback.mat",
+              "sha256": "883d1d1d652b201707f5d290bfb09d260658b71691c971f9732e19e582d7cb95"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP018-EEG/cnt_nback.mat",
+              "sha256": "a281576e1ac9972048cbde9391a19a699fc9bfc80242913d5fd375a83e6078f0"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP020|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP020-NIRS/cnt_nback.mat",
+              "sha256": "d98c5e0e67218fb05ff6b56a012a69f3a98e8e6dacbd02bfcf2f6e0d0eb81f63"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP020-EEG/cnt_nback.mat",
+              "sha256": "c2bb28095b506d26d35e769cebc33430b11263b039944aa1aab9facbf36785d0"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP022|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP022-NIRS/cnt_nback.mat",
+              "sha256": "cb3497c2c554062c6140100f897ebdecbb6487f4bd2baf77c357b560334e1b51"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP022-EEG/cnt_nback.mat",
+              "sha256": "c632743eeb7ea507df62c2e58d18096003f34437a76b1f08e1c866fc809d7836"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP023|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP023-NIRS/cnt_nback.mat",
+              "sha256": "799b0b1c02cdd029f14d9568a2f7a27feabf04eabc3d9f904e8b031df6420ab2"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP023-EEG/cnt_nback.mat",
+              "sha256": "44ebf9927afb8859c8f948c5e9ed6f844c6def2bd89013b39941f98541f11565"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP025|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP025-NIRS/cnt_nback.mat",
+              "sha256": "0224ec8e2a15ad5d231f99760e3736f544ee3fb9e2c85263b7b49d06905c2a71"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP025-EEG/cnt_nback.mat",
+              "sha256": "612669895dce781433ad0d6da6b4095bf0c23570518f9484d84e43733b3fe420"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP026|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP026-NIRS/cnt_nback.mat",
+              "sha256": "53cd43b149070274dda4d25d1951a29fcc4b76910dc49b783c8828c6ed12650b"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP026-EEG/cnt_nback.mat",
+              "sha256": "ee61d8aadc8ece6dbe01adc87865c4c56abde23ab1af507357bca61485198aa3"
+            }
+          ]
+        }
+      }
+    },
+    "validation": {
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/validation.npz",
+      "sha256": "35ab8dfc777fee40c96209f17fe7a0d68e2bb98bcac3c427de1afe4a6a92144e",
+      "records": {
+        "eeg_fnirs_single_trial|subject_02|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 02/cnt.mat",
+              "sha256": "87b932b759d8ddffb11a4a7a00abd0a94d3052f5703fffdafbc01adcd07bbf64"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 02/with occular artifact/cnt.mat",
+              "sha256": "8b045cbbad718447272a9c2f771a10663f7be08dd8abcc95f43307ec94df6af2"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_02|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 02/cnt.mat",
+              "sha256": "87b932b759d8ddffb11a4a7a00abd0a94d3052f5703fffdafbc01adcd07bbf64"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 02/with occular artifact/cnt.mat",
+              "sha256": "8b045cbbad718447272a9c2f771a10663f7be08dd8abcc95f43307ec94df6af2"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_02|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 02/cnt.mat",
+              "sha256": "87b932b759d8ddffb11a4a7a00abd0a94d3052f5703fffdafbc01adcd07bbf64"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 02/with occular artifact/cnt.mat",
+              "sha256": "8b045cbbad718447272a9c2f771a10663f7be08dd8abcc95f43307ec94df6af2"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_06|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 06/cnt.mat",
+              "sha256": "e6d64905b79ae0e71636781d3488e662c361dc414aad071389cc746995c8a079"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 06/with occular artifact/cnt.mat",
+              "sha256": "b0d0de20e703e9261d680625fd8567f033e7fa0ecf3bf0e67a6adb6c3a38253e"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_06|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 06/cnt.mat",
+              "sha256": "e6d64905b79ae0e71636781d3488e662c361dc414aad071389cc746995c8a079"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 06/with occular artifact/cnt.mat",
+              "sha256": "b0d0de20e703e9261d680625fd8567f033e7fa0ecf3bf0e67a6adb6c3a38253e"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_06|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 06/cnt.mat",
+              "sha256": "e6d64905b79ae0e71636781d3488e662c361dc414aad071389cc746995c8a079"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 06/with occular artifact/cnt.mat",
+              "sha256": "b0d0de20e703e9261d680625fd8567f033e7fa0ecf3bf0e67a6adb6c3a38253e"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_14|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 14/cnt.mat",
+              "sha256": "f1c5b45d9e865b2feec96c7364099c311c635b007b139520e997d30c8a7751df"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 14/with occular artifact/cnt.mat",
+              "sha256": "f488daf1ecb1d254fcf9a1c3ea94d70384930868a6881b7f9c79758acbedb64b"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_25|session_00": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 25/cnt.mat",
+              "sha256": "020fdb14fd603c9ec0a4cd02cd25c425a7e20de9a39c2c12e05f605b8f881665"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 25/with occular artifact/cnt.mat",
+              "sha256": "82545140153743d29522ead94eca19fbfa4c5d973c0b34384e0fca741626fd04"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_25|session_02": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 25/cnt.mat",
+              "sha256": "020fdb14fd603c9ec0a4cd02cd25c425a7e20de9a39c2c12e05f605b8f881665"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 25/with occular artifact/cnt.mat",
+              "sha256": "82545140153743d29522ead94eca19fbfa4c5d973c0b34384e0fca741626fd04"
+            }
+          ]
+        },
+        "eeg_fnirs_single_trial|subject_25|session_04": {
+          "unit": "relative_Hb_repo_approximation",
+          "channels": [
+            "AF3Fp1_HbO",
+            "AF3Fp1_HbR",
+            "AF4Fp2_HbO",
+            "AF4Fp2_HbR",
+            "FC3C3_HbO",
+            "FC3C3_HbR",
+            "FC4C4_HbO",
+            "FC4C4_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/NIRS_01-29/subject 25/cnt.mat",
+              "sha256": "020fdb14fd603c9ec0a4cd02cd25c425a7e20de9a39c2c12e05f605b8f881665"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/EEG+NIRS Single-Trial/EEG_01-29/subject 25/with occular artifact/cnt.mat",
+              "sha256": "82545140153743d29522ead94eca19fbfa4c5d973c0b34384e0fca741626fd04"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP002|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP002-NIRS/cnt_nback.mat",
+              "sha256": "545e67ab62a71f72cbb16e3108c19365b093e1d43941449ca989476f6fa56957"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP002-EEG/cnt_nback.mat",
+              "sha256": "6161f2e90d5e3297d934e3e392c35fac53ba8dd14ff920273cd412443dfac8c3"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP005|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP005-NIRS/cnt_nback.mat",
+              "sha256": "8eb31900fe47d70948ef84970c9debac2eab1788a6a4522dca9d39737be1d2fd"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP005-EEG/cnt_nback.mat",
+              "sha256": "0288333f6aab87c52ee6daea3405b7d7c8580b4c428994b9fac47f0dfc5ada8c"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP014|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP014-NIRS/cnt_nback.mat",
+              "sha256": "e829566007f6cb553fd0c6a4b369758f299a7c6a216ae86d440194b5a74f2786"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP014-EEG/cnt_nback.mat",
+              "sha256": "73af32bf2d612ae110587a3069c464d7f579914938e80838a1a75b6961e6520e"
+            }
+          ]
+        },
+        "simultaneous_eeg_nirs|VP019|cnt_nback": {
+          "unit": "uM",
+          "channels": [
+            "AFF3h_HbO",
+            "AFF3h_HbR",
+            "AFF4h_HbO",
+            "AFF4h_HbR"
+          ],
+          "source_files": [
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP019-NIRS/cnt_nback.mat",
+              "sha256": "3495a3d188478b6d7bcf462f74ee268d7ad42cdc404e0ad3cc3968f8b83b3402"
+            },
+            {
+              "path": "/SSD_2/pid-mcm-implementation/data/Simultaneous EEG&NIRS/VP019-EEG/cnt_nback.mat",
+              "sha256": "d931f3019311419f2603c4888684ec9fca0d370d691d7d6ac8e6d20014225d54"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "workers": 2,
+  "threads_per_worker": 1
+}
