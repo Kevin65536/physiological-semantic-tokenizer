@@ -1,0 +1,44 @@
+experiment_id: TK-OPEN-HB-SHAPE-v1
+research_version: TK-OPEN-RESEARCH-v4
+panel_contract: fixed_span_reader_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_shape
+scope:
+  tasks:
+    mental_arithmetic: eeg_fnirs_single_trial
+    wg: simultaneous_eeg_nirs
+  splits: [train, validation]
+  test: forbidden
+  protected: forbidden
+  intent: exploratory_reused_development
+coordinates:
+  window: [-5, 25]
+  rate_hz: 10
+  colors: [HbO, HbR]
+  sites: frozen_native_four_per_task
+  units:
+    mental_arithmetic: relative_Hb
+    wg: mmol/L
+  restore_panel_coordinate: multiply_Hb_by_saved_site_scale_divided_by_frozen_task_gain
+  fit_standardization: task_and_color_weighted_training_mean_and_SD
+arms:
+  local: {coarse: 0, local: 16, clip_bits: 12}
+  whole_residual: {coarse: 64, local: 4, clip_bits: 12}
+  affine_residual: {coarse: 64, local: 4, clip_bits: 12}
+training:
+  seeds: [1301, 1327, 1361]
+  max_iterations_per_book: 100
+  weighting: equal_subject_then_event_site_clip
+  initialization: weighted_kmeans_plus_plus
+  stopping: Lloyd convergence or common iteration cap per book
+evaluation:
+  primary: [wave_nmse, centered_nmse, slope_mse]
+  bounds: descriptive_paired_person_percentile_bootstrap
+  bootstrap_draws: 4000
+  bootstrap_seed: 353
+  ordering_backoff_count: 32
+  ordering_permutations: 8
+  case_seed: 673
+  case_choice: earliest_ledger_clip_seeded_uniform_clip_max_local_error_clip_per_task
+  seed_family_matching: Hungarian_assignment_on_training_prototypes_in_dual_color_standardized_waveform_coordinates
+  historical_comparator: contextual_fixed_SO_is_separate_with_different_bit_rate_and_target
+null: At 12 bits per 6 seconds, the two multiscale codec designs do not improve held-person centered shape or trend over three independently coded 2-second clips.
