@@ -1,0 +1,31 @@
+experiment_id: TK-OPEN-CMX-CODEC-v1
+parent_protocol_sha256: 40fd1cdf78a146250b4aef8a3ef48e7deae053bd8ddfc21893482e28d37668e3
+recorded_at: '2026-12-01T22:55:00+08:00'
+publisher_pfc_separation_mm: 35
+publisher_pfc_separation_use: device_template_geometry_only
+relative_conversion:
+  measurement: raw_positive_paired_760_850_nm_voltage
+  reference_s: [-5, 0]
+  reference_anchor: BIDS_task_start_marker
+  reference_support: before_task_start_exclusive
+  optical_density_log_base: natural
+  extinction: repository_approximate_760_850_table
+  shared_assumed_distance_cm: 3.0
+  shared_partial_pathlength_factor: 6.0
+  output_unit: relative_Hb_repo_approximation
+filter:
+  low_hz: 0.01
+  high_hz: 0.20
+  order: 3
+  type: offline_forward_backward_Butterworth
+  support: contiguous_native_both_color_valid_run
+grid:
+  rate_hz: 10
+  timestamp_origin: native_recording_zero
+  interpolation: linear_after_low_band_filter_within_same_valid_native_run_only
+  max_gap_native_steps: 1.5
+sensitivity:
+  id: relative_recipe_identity
+  trigger: shared_relative_MBLL_table_distance_and_ppf
+  mapping: identity_numeric_transform_without_external_moment_fit
+  interpretation: operational_measurement_coordinates_with_native_reference_grid_and_device_differences
