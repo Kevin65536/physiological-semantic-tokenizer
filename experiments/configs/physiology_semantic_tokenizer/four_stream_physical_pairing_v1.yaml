@@ -1,0 +1,36 @@
+experiment_id: TK-FOUR-STREAM-PHYSICAL-PAIRING-v1
+parent: experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/physical_pairing
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+shape: {sites: 4, slots: 15, seconds_per_slot: 2, start_s: -5, samples: [400, 40]}
+windows: {history_slots: [0, 6], source_slots: [2, 6], score_slots: [[6, 8], [8, 10]]}
+attributes: {eeg_bands_hz: [[1, 4], [4, 8], [8, 13], [13, 30], [30, 45]], hb_colors: [HbO, HbR]}
+resources: {threads: 4, batch: 16}
+readout: {source_coordinates: 6, projection_seed: 61201, person_folds: 3, ridge: [0.01, 0.1, 1.0, 10.0, 100.0]}
+engineering_gate: {minimum_nmse_drop: 0.02, positive_people_fraction: 0.75}
+evaluation: >
+  Offline processed-observation prediction. The input ends at +7 s in both clocks.
+  Target history spans [-5,7) s. The source block spans [-1,7) s.
+  Its raw arm uses measured attributes. For the hard-word arm zero raw samples from +7 s
+  before tokenizing, then index both frozen books only at the source slots.
+  Targets use measured [7,11) and [11,15) s. EEG uses five Hann band powers in dB and mean
+  log RMS voltage. Hb uses both four-second least-squares slopes in native cache units per second.
+  Full-record cache filters make the evaluation offline.
+primary: >
+  Differences in person-macro normalized squared error between matched cross-modal raw,
+  same-history squared expansion with equal width, and same-person same-record same-condition
+  donor fitting/evaluation. Normalize each output by its fit-partition variance and average
+  output attributes, sites, horizons and events within each person.
+secondary: >
+  Frozen hard words are a separate probe. Evaluate the time-matched source after left/right
+  swaps within both sensor pairs and paired readers with unpaired input. Report all per-output
+  physical errors, grouped out-of-fold joint gains, and reused development-subject deltas.
+null: >
+  Correct pairing does not materially improve over history-only, equal-width history expansion,
+  or disjoint donor fit at the same evaluation support.
+stopping: >
+  One grouped three-fold screen followed by fixed held-person evaluation for each task.
+  A pairing mechanism passes the engineering screen only if the same task, output modality
+  and source representation pass the capacity and donor contrasts in training folds and development.
+  No optional changes to time support or thresholds after evaluation.

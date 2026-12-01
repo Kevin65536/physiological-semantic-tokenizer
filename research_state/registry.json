@@ -1,6 +1,6 @@
 {
   "schema": "research_state_registry_v1",
-  "updated_at": "2026-11-27T16:55:50+08:00",
+  "updated_at": "2026-12-01T16:51:03+08:00",
   "tracks": [
     {
       "id": "main",
@@ -9188,6 +9188,48 @@
       "id": "e.all_channel_span_v1_people",
       "label": "双种子逐被试全通道消息开关对比",
       "path": "experiments/runs/physiology_semantic_tokenizer/all_channel_span/20261127_v1/evaluation_v1/person_seed.csv",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.four_stream_iteration_contract",
+      "label": "固定目标四流 reader 与公平对照",
+      "path": "experiments/configs/physiology_semantic_tokenizer/fixed_span_reader_v1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.four_stream_iteration_decision",
+      "label": "三轮结果与复盘决定",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/summary.json",
+      "role": "decision"
+    },
+    {
+      "id": "e.four_stream_iteration_pareto",
+      "label": "正确配对干预和逐任务读出",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/pareto.csv",
+      "role": "result_summary"
+    },
+    {
+      "id": "e.four_stream_iteration_motif",
+      "label": "固定 Hb 词序、实测轨迹与上下文对照",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/physiology/replay_v2/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.four_stream_iteration_pairing",
+      "label": "跨模态实测属性的配对检出性",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/physical_pairing/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.four_stream_iteration_subjects",
+      "label": "完整开发面板逐被试任务指标",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/downstream/repeat/people.csv",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.four_stream_iteration_identity",
+      "label": "基线词表、坐标及人群身份",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/audit/baseline_identity.csv",
       "role": "diagnostic"
     }
   ],
@@ -22168,6 +22210,39 @@
       "headline": false,
       "updated_at": "2026-11-27T16:55:50+08:00",
       "next_step": "保留双种子终点、逐事件与逐人分数及同权重关闭消息对照。"
+    },
+    {
+      "state_id": "main.four_stream_iteration_20261201@2026-12-01.completed",
+      "entity": "main.four_stream_iteration_20261201",
+      "label": "固定四流词表的生理证据与任务读出三轮复核",
+      "track": "main",
+      "order": 290,
+      "entity_kind": "aggregate",
+      "execution": "completed",
+      "scientific_verdict": "mixed",
+      "analysis_intent": "exploratory",
+      "summary": "公开开发 9 人、706 个事件。两次 reader 初始化下，心算和词生成的入围读出均优于有序 ID，原始属性仍为更强参照。两任务各 32 个实测跨模态干预格均无双初始化达标项。Hb 六秒词族轨迹在 4 人中保持 HbO 降、HbR 升，命中频数均落在保留一阶转移和驻留长度的参照内。",
+      "evidence_ids": [
+        "e.four_stream_iteration_contract",
+        "e.four_stream_iteration_decision",
+        "e.four_stream_iteration_pareto",
+        "e.four_stream_iteration_motif",
+        "e.four_stream_iteration_pairing",
+        "e.four_stream_iteration_subjects",
+        "e.four_stream_iteration_identity"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.typed_span_expanded_v2",
+        "main.all_channel_span_v1"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-01T16:51:03+08:00",
+      "next_step": "按三轮上限结项。保留两秒硬码的实测属性读出、同物理坐标参照及失败个体；下一次独立 tokenizer 复核需要独立训练父词表。",
+      "outcome_counts": {
+        "primary_task_reader_vs_id_gains_replicated": 2,
+        "primary_task_cross_modal_intervention_screens_without_replication": 2
+      }
     }
   ]
 }

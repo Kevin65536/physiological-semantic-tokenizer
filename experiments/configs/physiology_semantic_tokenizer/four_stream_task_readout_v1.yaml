@@ -1,0 +1,47 @@
+experiment_id: TK-FOUR-STREAM-TASK-READOUT-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/downstream
+parent: experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2
+reader_runs: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+random_reader_seed: 117
+projection_seed: 61201
+resources: {threads: 4, event_batch: 8}
+id_replay_min_agreement: 0.995
+labels:
+  mental_arithmetic: [BL, MA]
+  wg: [BL, WG]
+  motor_imagery: [LMI, RMI]
+  nback: [0-back session, 2-back session, 3-back session]
+tensor: {sites: 4, slots: 15, samples: [400, 40], seconds_per_slot: 2, start_s: -5}
+readout:
+  coordinates_per_branch: 4
+  ridge: [0.01, 0.1, 1, 10]
+  person_folds: 3
+  nback_held_ordinal_ranges: [[0, 8], [9, 17], [18, 26]]
+engineering_threshold:
+  paired_mean_ba_increase: 0.02
+  paired_positive_people_fraction: 0.75
+  allowed_mean_f1_decrease: 0.01
+inputs: >
+  Identical complete offline paired events and named sites from expanded-v2.
+  Train only linear probes and fold-specific standardizers. Historical and new reader inputs use the
+  same seed-17 terminal tokenizer and four exact vocabularies. Use the retained full-view token
+  assignments exactly for full-view codebook embeddings. CPU replays are recorded for agreement
+  with the retained fit; raw-masked inputs and continuous representations are evaluated on CPU.
+  Compare the output-layer inputs of
+  the masked-pretrained reader with all samples visible and with two raw temporal slots hidden.
+primary: >
+  Per-person balanced accuracy for MA and WG. Compare raw EEG/Hb attributes, continuous S/O latent,
+  exact ID via frozen codebook embeddings, and frozen reader features on an equal-width ordered grid.
+  The grid retains site and slot positions. Report macro-F1, individual predictions and deltas.
+controls: >
+  Mean over time, frozen random reader of the same architecture, single modalities, separately fitted
+  equal-weight raw late fusion, event ordinal lookup, record and device identity, first two slots,
+  n-back disjoint ordinal ranges, and an equal-time-mask representation comparison.
+null: >
+  The reader and any newly trained reader give no practical held-person benefit over the current
+  ordered IDs and conventional signal features at the declared readout budget.
+stopping: >
+  Fixed execution of all registered readouts on reused public development. No post-hoc change to
+  input support, projection size, thresholds or readout grid based on development accuracy.

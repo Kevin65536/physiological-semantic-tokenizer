@@ -1,0 +1,15 @@
+experiment_id: TK-FIXED-SPAN-READER-CONTINUATION-v1
+parent: experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_long
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+shape: {sites: 4, slots: 15, seconds_per_slot: 2, samples: [400, 40], vocabs: [8192, 8192, 1024, 1024], width: 96}
+arms: [typed, no_cross]
+continuation: {experiment: TK-FIXED-SPAN-READER-v1, step: 192}
+training: {seed: 1201, steps: 1152, batch: 8, learning_rate: 0.001, clip: 1.0, threads_per_arm: 4, checkpoint_interval: 48, report_interval: 8}
+mask: {cycle: [span, region, whole], span_slots: [3, 6], region_sites: 1, raw_before_tokenizer: true, shared_so: true}
+evaluation: {seed: 1202, experiment_stage: exploratory_development, differences_minimum_bits: 0.02, acceptable_regression_bits: 0.02}
+null: Equal-exposure trained four-path reader does not improve held-person log score relative to independently trained same-modality or pooled reader on frozen IDs.
+primary: Paired validation bits per fixed hidden ID within event and stream, then within person, before pooling persons.
+secondary: Compare retained reader, frequency, sensor-slot, nearest-visible and behavior no-cross baselines. Track target exposure and gradients, source-donor contrasts, and downstream outside this runner.
+stopping: Fixed steps and terminal public-development evaluation. Retain even with few exposures per rare word. No tokenizer unfreezing.

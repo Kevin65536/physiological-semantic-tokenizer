@@ -1,0 +1,58 @@
+{
+  "working_directory": "/SSD_2/pid-mcm-implementation",
+  "shared_resources": "../reader/resources.txt",
+  "supervisor": "systemd user manager, Linger=yes, Nice=8\u20139",
+  "jobs": {
+    "fixed-span-repeat-typed-20261201.service": {
+      "commands": [
+        "PYTHONPATH=.:experiments/scripts CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=4 .venv/bin/python -u experiments/scripts/train_fixed_span_reader.py train --repeat --arm typed",
+        "PYTHONPATH=.:experiments/scripts CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=4 .venv/bin/python -u experiments/scripts/train_fixed_span_reader.py score --repeat --arm typed"
+      ],
+      "stdout": "typed.log",
+      "cpu_quota": "400%",
+      "nice": 8,
+      "workers": 1
+    },
+    "fixed-span-repeat-no-cross-20261201.service": {
+      "commands": [
+        "PYTHONPATH=.:experiments/scripts CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=4 .venv/bin/python -u experiments/scripts/train_fixed_span_reader.py train --repeat --arm no_cross",
+        "PYTHONPATH=.:experiments/scripts CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=4 .venv/bin/python -u experiments/scripts/train_fixed_span_reader.py score --repeat --arm no_cross"
+      ],
+      "stdout": "no_cross.log",
+      "cpu_quota": "400%",
+      "nice": 8,
+      "workers": 1
+    },
+    "fixed-span-repeat-pooled-20261201.service": {
+      "commands": [
+        "PYTHONPATH=.:experiments/scripts CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=4 .venv/bin/python -u experiments/scripts/train_fixed_span_reader.py train --repeat --arm pooled",
+        "PYTHONPATH=.:experiments/scripts CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=4 .venv/bin/python -u experiments/scripts/train_fixed_span_reader.py score --repeat --arm pooled"
+      ],
+      "stdout": "pooled.log",
+      "cpu_quota": "400%",
+      "nice": 8,
+      "workers": 1
+    },
+    "fixed-span-repeat-no-cross-192-score-20261201.service": {
+      "commands": [
+        "PYTHONPATH=.:experiments/scripts CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=4 .venv/bin/python -u experiments/scripts/train_fixed_span_reader.py score --repeat --arm no_cross_192"
+      ],
+      "stdout": "no_cross_192.log",
+      "cpu_quota": "400%",
+      "nice": 9,
+      "workers": 1
+    }
+  },
+  "budget": "Three reader training trajectories. Typed and no-cross use 1152 updates, pooled uses 192. Exact common reference input and exposure order match both original initialization runs.",
+  "reader_seed": 1217,
+  "sampler_and_mask_seed": 1201,
+  "training_seconds": {
+    "typed": 116.70785890100524,
+    "no_cross": 99.25134698301554,
+    "pooled": 20.068434008862823
+  },
+  "matched_prefix_snapshot": "no_cross/checkpoint_192.pt retains the intermediate control for the pooled fit. The optimizer and mask state follow the same no-cross trajectory to 1152.",
+  "source": "source/",
+  "final_result": "summary.json",
+  "identical_exposure_to_original_initialization": true
+}

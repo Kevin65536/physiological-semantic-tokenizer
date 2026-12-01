@@ -1,0 +1,83 @@
+{
+  "config": {
+    "config": {
+      "experiment_id": "TK-FOUR-STREAM-PATHS-v1",
+      "output": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/paths",
+      "scope": {
+        "splits": [
+          "train",
+          "validation"
+        ],
+        "test": "forbidden",
+        "protected": "forbidden"
+      },
+      "models": [
+        "parent",
+        "typed",
+        "pooled",
+        "no_cross"
+      ],
+      "seed": 20261201,
+      "intervention": {
+        "source_start": [
+          4,
+          6
+        ],
+        "fragment_slots": 4,
+        "shift_slots": [
+          -2,
+          2
+        ],
+        "site_permutation": [
+          1,
+          0,
+          3,
+          2
+        ],
+        "max_rms_ratio": 2.5,
+        "max_mean_gap_in_rms": 2.5,
+        "max_edge_gap_in_rms": 4.0,
+        "taper_seconds": 0.5,
+        "donor_minimum_gap_seconds": 30
+      },
+      "evaluation": {
+        "batch": 12,
+        "train_per_person_condition": 8,
+        "development_per_person_condition": 12,
+        "paired_minimum_effect_bits": 0.01,
+        "paired_minimum_positive_person_fraction": 0.75,
+        "calibration_bins": 10,
+        "bootstrap_people_repetitions": 2000
+      },
+      "primary": "held-person correct-minus-perturbed paired target performance keeping the other three messages fixed, same-person record condition donor, same physical marker phase.",
+      "diagnostics": "real nonwrapping time offsets and sensor mismatch; actual non-null attention and lag; stagewise raw latent ID message KL NLL calibration, hard reconstructed waveform and physical attributes, frozen target-only task readout.",
+      "downstream": "labels only for same-condition diagnostic donors and the supervised training-person readout."
+    },
+    "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_long/typed/checkpoint.pt",
+    "checkpoint_sha256": "9084eecec18fd4a4ac554e534f6512d6e19edf186b753dbc6cf5441ddd45291e",
+    "panel": {
+      "schema": "fixed_expanded_four_site_v1",
+      "parent_seed": 17,
+      "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+      "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+      "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+      "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+    },
+    "train_events": 958,
+    "development_events": 362,
+    "model": "typed",
+    "threads": 2,
+    "pilot": false,
+    "continuation": true,
+    "code_sha256": "82446877b07dd337fdd3c82ee7b56b87bb7a3cd37ff97afd3d7d24843c551943",
+    "contract_sha256": "0353158dbcacddaeae93eeb25a4abd4ef045f574af2935fc862ff84c45b4aaa2"
+  },
+  "status": "completed",
+  "wall_seconds": 175.3920879329089,
+  "evaluated_people": 17,
+  "matched_path_events": 7224,
+  "nondetections": {
+    "zero_in_fragment_id_changes": 2,
+    "total": 7224
+  }
+}

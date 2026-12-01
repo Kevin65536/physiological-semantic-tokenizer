@@ -3,6 +3,12 @@
 _Design owner for independently versioned experiment protocols. Registered
 execution and scientific verdicts live in `research_state/registry.json`._
 
+## 四分支固定词表的生理与任务读出
+
+本轮沿用 expanded v2 公开训练和开发事件、每模态四个原生位置、两秒锚点及三十秒上下文。以保留的完整输入整数为评分目标。[reader 训练合同](../experiments/configs/physiology_semantic_tokenizer/fixed_span_reader_v1.yaml)固定训练曝光，对比四路径、关闭跨模态的独立训练和源序列简单池化；只在学习曲线支持时延长训练。初始化复核保留同预算对照和相同抽样。任务读出在训练人内选择正则，按开发被试配对比较。实测属性校准在每个训练折内拟合，两个已有词表分别建立读出。任务和完整波形的对应关系由[读出合同](../experiments/configs/physiology_semantic_tokenizer/four_stream_task_readout_v1.yaml)及[实测属性合同](../experiments/configs/physiology_semantic_tokenizer/four_stream_attribute_readout_v1.yaml)持有。
+
+[Hb 模式审计](../experiments/configs/physiology_semantic_tokenizer/four_stream_motif_v1.yaml)比较真实轨迹、连续导数和保留转移与驻留长度的重排，并在平移窗中复核同一物理坐标。[真实源干预](../experiments/configs/physiology_semantic_tokenizer/four_stream_paths_v1.yaml)和[实测属性预测](../experiments/configs/physiology_semantic_tokenizer/four_stream_physical_pairing_v1.yaml)分别检验模型是否实际使用配对内容、现有观察中是否可检出相应关系。评价保留数据集、任务、被试、失败格和对照身份。开发集沿用历史人群，所有结果用于探索性复盘。
+
 ## 冻结表示的统一科学终点筛查（2026-11-26）
 
 [首批合同](../experiments/configs/physiology_semantic_tokenizer/frozen_science_screen_v1.yaml)在同一严格截止的 n-back 面板上固定完整 Hb 历史。E0 分别加入原始 EEG 频带、适配输入频带、量化前表示、完整整数嵌入、整数解码频带和训练集定义的家族。未来 Hb 变化沿用 P1 的 4 个位置、两种色基和 3 个时滞；以同预算 Hb 扩容减真配对误差为主差值，同时核对真实／错配训练和评价四格。E1 比较精确 ID 和家族的词袋与连续二、三元组，使用相同训练占用的随机家族和保持一阶转移的序列对照。E4 复用 P2 真实片段替换，检查远处输出对同窗输入的敏感性。E7 在同一历史候选池上先冻结两套选择，再评价普通开发被试。行为次终点是三类 n-back 条件的概率读出。四人结果用于筛查。

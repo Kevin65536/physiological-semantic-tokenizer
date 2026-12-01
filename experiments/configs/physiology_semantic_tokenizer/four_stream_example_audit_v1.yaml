@@ -1,0 +1,12 @@
+experiment_id: TK-FOUR-STREAM-EXAMPLE-AUDIT-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/audit
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+seed: 17
+random_case_seed: 61201
+mask: span
+tasks: [mental_arithmetic, wg]
+selection: Per task, first ledger event, uniform random remaining event, then largest true-class ridge-margin deficit in the worst decile. All cases and figures are descriptive.
+null: Example trajectories and masked probabilities vary across real members of the same exact ID and across events.
+primary: Absolute-scale observation and exact-ID replay, with held-person task margin and fixed-mask token probabilities.
+secondary: G0 anchors for teacher comparisons, support and real member dispersion by exact ID, and native sensor geometry.
+stopping: Export three cases per task and retain the eligible denominator, upstream hashes and fixed controls.
