@@ -97,6 +97,7 @@ measured result exists.
 | --- | --- |
 | 四流传感器图谱及 A/B 独立未来端点 | [TK-FOUR-STREAM-ATLAS-v1](#tk-four-stream-atlas-v1) |
 | Search frozen EEG/fNIRS representations for reproducible physiological patterns | [TK-ALIGNED-MASKED-SEARCH-v2](#tk-aligned-masked-search-v2) |
+| 找到可复看的真实 token 波形、搭档及其在码本中的邻域 | [生理模式与码本结构图](#codebook-masking-visual-analysis) |
 | Finalize the base tokenizer through coverage, quantization, decoding and seed controls | [TK-BASE-v1：基础 tokenizer 定版实验组](#tk-base-v1) |
 | Arrange tokenizer training and check physiological-state acceptance item by item | [TK-STATE-v1：训练与验收安排](#tk-state-v1) |
 | Test the added value of physical structure beyond task accuracy | [Physical-model contribution and competing explanations](#物理模型独特贡献与非任务证据设计2026-11-04) |
@@ -959,6 +960,39 @@ RMS、均值与斜率，以及 HbO/HbR 的均值、SD、斜率和端点差；比
 检查与合成通过后，以冻结源码在开启 lingering 的 user-systemd 下执行；先测量
 token 导出和训练的单/双 worker 吞吐，再分配两张 GPU。运行目录保留命令、源码、
 资源测量、失败、可恢复检查点、逐被试数值及 HTML 汇总，远程终端不持有作业。
+
+<a id="codebook-masking-visual-analysis"></a>
+### 真实 token pattern、词间配对与码本结构（2026-11-27）
+
+主图使用 11 月 24 日 full-QC 四分支模型，从一个实际整数出发，沿着两条关系看生理属性。第一条固定 EEG 的 S 或 O 词，在同一电极、同一两秒片段上查另一支的实际搭档。第二条固定同一子码本，按模型赋码向量的欧氏距离找其他词，查这些词在开发人群中实际对应的频谱、波形或 Hb 变化方向。S/O 是模型的两个分量；词对共现、原空间近邻和跨设备时间关联分别使用各自的证据。
+
+| 阅读顺序 | 观察对象与判断方式 |
+| --- | --- |
+| 实际成员 | [参考图式的 EEG 成员与六列自然词对](../experiments/runs/physiology_semantic_tokenizer/dual_component_tokenizer/20261124_full_qc_retrain_v1/evaluation/codebrain_figure4_v1/figure4.png)先给三名不同开发被试的单词成员、被试等权均形和片段离散带，再给同电极固定 S 换 O、固定 O 换 S 的自然配对。频谱占比与训练模板相似性分别和同人、同电极、同幅值档、同分支/阶段/角色的其他词比较。[Hb 与 EEG 实测成员](../experiments/runs/physiology_semantic_tokenizer/dual_component_tokenizer/20261124_full_qc_retrain_v1/evaluation/physiology_tsne_v1/observed_examples.png)用训练分位选词，HbO/HbR 在同一 ID 下对照。 |
+| 搭档复现 | 在 Simultaneous 的同一电极固定一支，取另一支按训练 α 占比排序的低、中、高三个词。每点为一个电极及固定词。横轴为训练高减低的 α 占比，纵轴为开发中同两个搭档的有符号差，单位为百分点。全列出三搭档是否出现、每对最少开发被试数及完整次序是否保持。不同固定词可能共享被试或词对。 |
+| 码本内部 | 每个分支、阶段、角色频带单独计算中心的原始欧氏距离。以平均连接层次聚类固定行列顺序，左图画向量距离，中图在同一行列画实测属性绝对差，右图按原空间距离分五档画平均属性差。每个划分至少 8 个完整有限片段、2 名被试贡献才进入属性图。近邻平均差相对于同库所有不同支持词对的比值量化局部结构；同词训练/开发 Spearman 秩相关核验属性次序能否迁移。全中心最近邻表另保留低支持词。层次树只用于排序，热图区块用于定位待复查词。 |
+| 跨模态假设 | 若要检验 EEG 词是否先于某种 HbO/HbR 变化，需按同一被试、记录、双设备时间和有依据的空间配对取样，保留真实 Hb 轨迹、缺失和可用起点。将预定时滞的曲线与同记录保留慢变化的错位 EEG、仅看 Hb 自身历史的对照并列；报告逐被试方向与分母。现有[四比特词表的延迟检验](../experiments/runs/physiology_semantic_tokenizer/observation_factorization/20261120_relations_v2/REPORT.md)使用另一组词表，其结果单列。 |
+
+[静态图集生成器](../experiments/scripts/render_full_qc_word_structure.py)只消费已冻结的模型和保留的属性及词对表。图册首页直接给真实成员，随后为搭档复现、矩阵及整数 ID 反查。具体入口见[实验索引](../experiments/README.md#semantic-and-tokenizer-development)。
+
+#### 补充诊断：容量、用码与离线掩码补全
+
+需要定位容量或补全性能时使用以下工程视图。S/O 为相应运行定义的两个分量，Hb 的每个分支都保留 HbO、HbR 两个色团。
+
+**先选定图中词表。** 容量比较使用 [单级 VQ 合同](../experiments/configs/physiology_semantic_tokenizer/single_vq_capacity_v1.yaml) 的同一 QC 开发面板，按模态、维度、K、种子和 checkpoint 区分模型。[11 月 24 日真实成员图谱](../experiments/RESULTS_INDEX.md#eeg-and-fnirs-codebook-t-sne-after-window-qc--2026-11-24)对应另一组 full-QC 词典，只在该图谱自己的分支、量化阶段和词典内追踪 ID。补全及其与占用的联读使用 [TK-MASK-STATE-v1 合同](../experiments/configs/physiology_semantic_tokenizer/dual_component_masked_state_v1.yaml) 中冻结的 seed17 K128（EEG dense_long、Hb waveform）。图 1 的补全增益以及图 4 至 6 的结果均归属于实际训练过掩码模型的词表。各代之间即便 K 或整数编号相同，也分别出图。
+
+| 图页与读图问题 | 画法、指标与对照 | 数值来源与判读 |
+| --- | --- | --- |
+| 1．使用是否集中，集中在哪个库和分支？ | 行为数据集，列为 EEG-S、EEG-O、Hb-S、Hb-O。并列画训练与验证有效码数、验证最高频码占比、同一验证分支的补全增益。下钻图按训练频数排序叠画两划分的占用曲线，保留零计数码和真实 ID。设有效赋码数为 N，码 k 的比例为 pₖ=nₖ/N；活跃数为非零项数，有效码数为 exp(−Σpₖ ln pₖ)。跨 K 比较同时给出有效数/K。 | 掩码运行的 `tokens/manifest.json → token_health` 按库、划分、模态和分支保存计数，可直接制首页。占用按赋码次数计，长记录贡献更多；边栏列 N、K 和活跃数。验证零计数标作“本面板未出现”。预训练期间词表冻结，训练/验证差异描述使用分布。 |
+| 2．扩大码本后，收益落在波形还是单词属性上？ | 上排画相同维度下连续、硬码和原 K128 的开发宏 NMSE，并列同面板的重训残差参照；固定 K 的维度比较另排。下排画每支的单词条件属性增益，按库、种子列点。EEG 看 θ/α 频带与 RMS 包络，Hb 分色团看斜率与去均值形状。 | 容量运行 `evaluation/<模型>/<模态>_summary.json` 与已保留的逐属性表。NMSE 复用合同的 X/S/O 和色团汇总；属性增益为 1−MSE(背景+ID)/MSE(背景)，背景含库、原生位置及可见 RMS 分箱，先按原层级汇总两项 MSE 再作比。正值表示 ID 在这些背景之上增加信息。种子按实际完成数展示。 |
+| 3．同一个词实际对应什么片段？ | 以每个码字的训练属性为横轴、开发属性为纵轴画散点，附等值线；在相邻面板展示训练选定 ID 的真实开发成员与词内离散度。EEG 给出两秒波形与频带占比，Hb 分别给双色团的水平和斜率。优先展示训练高频、中位频数和低频有支持的词，各档用确定的 ID 打破平局，并列覆盖的片段数和被试数。 | 复用 full-QC 的 `physiology_tsne_v1/word_map.csv.gz`、成员图与 `geometry_checks.csv`；已绘例图沿用其原选择规则。属性先算被试内成员均值，再在被试间等权。区分观测 X、分量目标和解码波形；低支持词显示为灰色，沿用图谱的双划分支持规则。t-SNE 仅辅助找词，附原空间近邻保留率，跨词典比较使用实测属性坐标。 |
+| 4．哪种上下文改善哪种遮挡？ | 热图行是训练臂，列是验证遮挡（随机、连续时间块、整位置优先），按模态/分支展开；三种遮挡各画一个位置×时间的可见范围示意。只在有效且被遮挡的 ID 上计 CE=平均 −log₂ p(真实 ID)。补全增益=训练频率先验 CE−模型 CE，bit/ID，正值有利。并列先验 CE、模型 CE 与目标数，准确率只作辅助。 | `masked_subjects.csv`、各模型 `masked_rows.json` 及既有补全热图。先验按库×位置×时间槽及分支在训练组计数并加 0.5 平滑。同一位置/时槽的 S/O 一起隐藏，遮挡约一半有效位置时间单元。每位置 15 个两秒槽，ID 已经看过完整 30 秒；横轴表示离线补全条件。 |
+| 5．空间、位置身份及另一模态各带来多少增益？ | 以零为中心画配对差和区间，分别比较带位置时空与仅时间、带位置与匿名时空、联合与模态内时空；统一使用对照 CE−候选 CE。另一幅画打乱可见时间、打乱可见位置、移除另一模态后的 CE 增量；扰动后 CE−原 CE 为正表示依赖该信息。 | `paired_contrasts.csv` 与 `analysis_20261116_v3/diagnostics_subjects.csv`。前者按同被试、同种子、同遮挡配对；后者来自随机遮挡子面板，固定原隐藏目标。带位置与匿名的差同时涉及位置身份与坐标。模型间改善和模型内扰动敏感性各有自己的零线。 |
+| 6．预训练表示能读出哪些观测特征？ | 按库和特征画配对点，比较预训练、随机初始化、当前位置双 ID、无序窗口词频四种冻结读出输入。左图给绝对 NMSE，右图给双 ID 的 NMSE−预训练 NMSE。EEG 五个频带、RMS、均值、斜率分别报告，HbO/HbR 的均值、SD、斜率和端点差分别报告。 | `physiology_subjects.csv`。使用未遮挡序列、相同的测点信息和训练被试拟合的 ridge，预测对应两秒的观测 X 属性；NMSE 分母为训练特征方差。沿用每记录至多两窗、每模态至多四位置的探针面板。绝对误差和分库结果可区分小分母放大的百分比与实际退化。 |
+
+**汇总与缺失。** 补全先在窗内对有效目标求均值，再等权汇总窗口至记录、记录至被试；同被试的三个种子先平均，跨库值取库内被试均值后四库等权。用于假设比较的既有 95% 区间是库内整被试重采样 2,000 次的逐项探索区间。首页的占用和补全共同粒度止于“库×模态×分支”，占用分母是有效赋码，补全分母是隐藏目标；现有逐窗 CE 已平均多个 ID，不能据此回填逐词误差。缺文件、缺配对、零分母和未安排复现分别标明，零效应保留在零线上。
+
+补充图 1 的四库示例已接入[原掩码分析入口](../experiments/scripts/analyze_masked_state_results.py)，用 `--codebook-overview --run <已完成的 masked-state 运行> --output <新目录>` 导出 PNG 和含分母的 CSV。图 4 至 6 可从[保留的六图分析](../experiments/RESULTS_INDEX.md#frozen-contextual-token-masked-pretraining--2026-11-13)阅读；训练排序占用曲线和逐分支热图属于可展开视图。容量运行详表缺失时标记缺源，保留已登记的结果及其证据路径。
 
 ## 四库下游测量输入冻结（2026-11-04）
 

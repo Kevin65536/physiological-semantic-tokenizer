@@ -1093,6 +1093,11 @@ The [CodeBrain Figure 4 comparison](scripts/render_full_qc_codebrain_comparison.
 uses `calculate` then `render` with the same fresh `--output` directory.
 It selects waveform, spectrum and same-electrode S/O pair examples on training
 subjects and plots their observed EEG on ordinary development subjects.
+The [member and codebook structure atlas](scripts/render_full_qc_word_structure.py)
+uses `--output <fresh-export>`. It starts with actual EEG and Hb member figures,
+checks partner ordering on retained development observations, and compares native
+assignment distances with member-attribute differences in each of the 22 dictionaries.
+Its nearest-neighbor table uses emitted integer IDs within each dictionary.
 The [readout-variance audit](scripts/audit_joint_tokenizer_readout_variance.py)
 fits and selects shrinkage on separate training subjects from a retained pattern
 audit (`--source --output`). The

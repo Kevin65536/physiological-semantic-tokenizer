@@ -23,11 +23,76 @@ def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
 def macro(df, keys, metric):
     return df.groupby(keys+['dataset'])[metric].mean().groupby(keys).mean()
 
+def render_codebook_overview(run, out):
+    """Join frozen K128 assignment counts and masked scores at their common resolution."""
+    manifest = load(run / 'tokens/manifest.json')
+    health = manifest['token_health']
+    scores = pd.read_csv(run / 'masked_subjects.csv', dtype={'subject': str})
+    selected = scores[(scores.arm == 'spatial') & (scores.task == 'random')]
+    books = [('eeg', 'S'), ('eeg', 'O'), ('hb', 'S'), ('hb', 'O')]
+    rows = []
+    for dataset in DS:
+        expected_subjects = {subject for name, subject in manifest['split_subjects']['validation']
+                             if name == dataset}
+        for modality, branch in books:
+            scores_book = selected[(selected.dataset == dataset) &
+                                   (selected.modality == modality) & (selected.branch == branch)]
+            paired = scores_book.pivot(index='subject', columns='seed', values='gain_bits')
+            if (set(paired.columns) != {17, 29, 43} or set(paired.index) != expected_subjects
+                    or not np.isfinite(paired.to_numpy()).all()):
+                raise ValueError(f'Incomplete subject/seed scores for {dataset}/{modality}/{branch}')
+            row = dict(dataset=dataset, modality=modality, branch=branch, subjects=len(paired),
+                       gain_bits=paired.mean(axis=1).mean())
+            for split in ('train', 'validation'):
+                stats = health[f'{dataset}/{split}/{modality}/{branch}']
+                counts = np.asarray(stats['counts'])
+                n = counts.sum()
+                if (counts.shape != (128,) or counts.dtype.kind not in 'iu' or (counts < 0).any()
+                        or n <= 0 or n != stats['valid_IDs']):
+                    raise ValueError(f'Invalid assignment counts for {dataset}/{split}/{modality}/{branch}')
+                p = counts[counts > 0] / n
+                row.update({f'{split}_ids': int(n), f'{split}_active': len(p),
+                            f'{split}_effective': np.exp(-np.sum(p * np.log(p))),
+                            f'{split}_top1_pct': 100 * p.max()})
+            rows.append(row)
+
+    table = pd.DataFrame(rows)
+    panels = [('train_effective', 'Train effective codes', 0, 128),
+              ('validation_effective', 'Validation effective codes', 0, 128),
+              ('validation_top1_pct', 'Top validation code (%)', 0, 100),
+              ('gain_bits', 'Prior CE - model CE (bit/ID)', None, None)]
+    fig, axes = plt.subplots(1, 4, figsize=(13.2, 3.6), layout='constrained')
+    for ax, (field, title, low, high) in zip(axes, panels):
+        values = table[field].to_numpy().reshape(len(DS), len(books))
+        signed = field == 'gain_bits'
+        if signed:
+            high = max(abs(values).max(), 0.01)
+            low = -high
+        im = ax.imshow(values, cmap='RdBu' if signed else 'Blues', vmin=low, vmax=high)
+        ax.set_xticks(range(4), ['EEG-S', 'EEG-O', 'Hb-S', 'Hb-O'], rotation=30, ha='right')
+        ax.set_yticks(range(4), DL if ax is axes[0] else [])
+        ax.set_title(title, fontsize=10)
+        fig.colorbar(im, ax=ax, shrink=.72)
+        for (i, j), value in np.ndenumerate(values):
+            r, g, b, _ = im.cmap(im.norm(value))
+            ax.text(j, i, format(value, '.2f' if signed else '.1f'), ha='center', va='center',
+                    color='black' if .299*r + .587*g + .114*b > .52 else 'white')
+    fig.suptitle('Frozen K128 vocabulary and random-mask completion | spatial model', fontsize=14)
+    out.mkdir(parents=True, exist_ok=False)
+    fig.savefig(out / 'codebook_overview.png', dpi=240)
+    plt.close(fig)
+    table.to_csv(out / 'codebook_overview.csv', index=False)
+
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--run',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--run',type=Path,required=True);ap.add_argument('--output',type=Path,required=True)
+    ap.add_argument('--codebook-overview', action='store_true', help='Render the four-branch usage and completion panel from retained tables')
+    args=ap.parse_args()
     run=args.run.resolve();out=args.output.resolve()
     if out.exists():raise ValueError('fresh versioned export required')
     summary=load(run/'summary.json');assert summary['status']=='completed' and summary['completed_models']==21
+    if args.codebook_overview:
+        render_codebook_overview(run, out)
+        return
     out.mkdir(parents=True)
     a=pd.read_csv(run/'masked_subjects.csv');b=pd.read_csv(run/'physiology_subjects.csv');contr=pd.read_csv(run/'paired_contrasts.csv')
     errors=[];diags=[];history=[];budgets=[]
