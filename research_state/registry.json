@@ -9380,7 +9380,7 @@
       "id": "e.open_v4_cmx_transfer_codec",
       "label": "独立心算采集的校准后冻结主要比较",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_transfer/codec/summary.json",
-      "role": "diagnostic"
+      "role": "result_summary"
     },
     {
       "id": "e.open_v4_cmx_transfer_budget",
@@ -9416,6 +9416,18 @@
       "id": "e.open_v4_rate_allocation",
       "label": "固定六十四字节的双模态位数分配",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/rate_allocation/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_mi_lateralization",
+      "label": "运动想象眼电及左右手配对复测",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/mi_lateralization/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_factorized_utility",
+      "label": "与独立光学迁移同一分解词表的任务读出",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/factorized_utility/summary.json",
       "role": "diagnostic"
     }
   ],
@@ -22526,6 +22538,64 @@
       "headline": false,
       "updated_at": "2026-12-01T23:20:00+08:00",
       "next_step": "核验运动想象中双侧的测量与时序关系，补齐跨设备表现较好的分解词表在同源任务上的读出，再复核各主张可达到的证据层级。"
+    },
+    {
+      "state_id": "main.open_research_v4@2026-12-01.reviewed",
+      "entity": "main.open_research_v4",
+      "label": "生理表示、双模态时序和应用的开放实验",
+      "track": "main",
+      "order": 293,
+      "entity_kind": "aggregate",
+      "execution": "completed",
+      "scientific_verdict": "mixed",
+      "analysis_intent": "exploratory",
+      "summary": "本组公开实测完成。等速率、等字典大小的时间顺序对照支持双色形态保留。独立心算的普通六秒模型未通过主要形态比较，预设分解模型在二十名评估人中均改善。同词表的有序硬码任务读出保留时序效用，试次特异 EEG 收益和跨任务分类优势未获一致支持。",
+      "evidence_ids": [
+        "e.open_v4_protocol",
+        "e.open_v4_hb_shape_v2",
+        "e.open_v4_task",
+        "e.open_v4_task_gating",
+        "e.open_v4_dispersion",
+        "e.open_v4_hb_factorized",
+        "e.open_v4_codec_budget",
+        "e.open_v4_codec_transfer",
+        "e.open_v4_codec_utility",
+        "e.open_v4_lag",
+        "e.open_v4_lag_contrast_v2_1",
+        "e.open_v4_joint_representation",
+        "e.open_v4_joint_residual",
+        "e.open_v4_dispersion_tail",
+        "e.open_v4_dispersion_calibration",
+        "e.open_v4_cmx_transfer_input",
+        "e.open_v4_joint_codec",
+        "e.open_v4_shape_sequence",
+        "e.open_v4_native_coupling",
+        "e.open_v4_visual_codec",
+        "e.open_v4_visual_codec_scale",
+        "e.open_v4_visual_codec_budget",
+        "e.open_v4_cmx_transfer_codec",
+        "e.open_v4_cmx_transfer_budget",
+        "e.open_v4_cmx_context_input",
+        "e.open_v4_cmx_context_utility_v2_1",
+        "e.open_v4_cmx_context_export_header_rank",
+        "e.open_v4_cmx_repeat",
+        "e.open_v4_rate_allocation",
+        "e.open_v4_mi_lateralization",
+        "e.open_v4_factorized_utility"
+      ],
+      "supersedes": [
+        "main.open_research_v4@2026-12-01.running"
+      ],
+      "depends_on": [
+        "main.four_stream_iteration_20261201"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-01T23:25:00+08:00",
+      "next_step": "保留分解词表作为测量形态候选。更强的时序生理主张需独立、具备可核验触发及系统生理或运动对照的实测输入；两种模态的实用收益仍以同模型和强单模态基线配对检验。",
+      "outcome_counts": {
+        "cmx_primary_centered_shape_comparisons_without_replication": 1,
+        "cmx_prespecified_secondary_codecs_with_lower_centered_error_in_all_people": 2
+      }
     }
   ]
 }
