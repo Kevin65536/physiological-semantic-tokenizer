@@ -1,0 +1,6 @@
+experiment_id: TK-OPEN-MIND-SHAPE-CALIBRATION-v1
+parent_sha256: e4c954ba4ed5c96bd92b752db34c62125921b18b234680d0edaa23b4f9437213
+scope: Diagnostic on the already scored MIND cohort after all directly trained family forecasts had higher Brier loss than the exact 1/16 uniform probability reference. Same codebooks, participants, chronological opportunities, selected readout parameters and two sides.
+adjustment: For each side, seed and arm, estimate one scalar between zero and one to mix its probabilities with uniform. Minimize training-person cross-validated Brier loss for each frozen set of selected readout settings. Compute the ratio of the mean probability assigned above uniform to the true class to the mean squared departure from uniform. Clip to [0,1]. Apply it unaltered to stored held-person probabilities. The fixed donor replay uses the paired model's scalar.
+controls: [uniform, direction_prior, history, eeg, paired, donor_fit, opposite, paired_donor_replay]
+interpretation: Separate confidence magnitude from out-of-person family information. A scalar calibrated using external labels would be optimistic and is excluded. The uniform Brier loss is exactly 15/16 for every target.

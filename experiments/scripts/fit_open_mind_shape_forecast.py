@@ -1,4 +1,5 @@
 """Forecast the same learned Hb family that represents a visible future waveform."""
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 import json
@@ -185,5 +186,123 @@ def run():
         parent.atomic(OUT/"summary.json",payload)
 
 
+def calibration_terms(prob, ids):
+    delta = prob - 1/16
+    # Summing delta over the classes is zero, so dot(delta, one_hot - uniform)
+    # is just delta evaluated at the observed class.
+    linear = np.take_along_axis(delta, ids[..., None], axis=-1)[..., 0].mean(1)
+    quadratic = np.square(delta).sum(-1).mean(1)
+    return linear, quadratic
+
+
+def confidence_weight(linear, quadratic):
+    return float(np.clip(linear / quadratic, 0, 1)) if quadratic > 0 else 0.
+
+
+def calibrate():
+    spec_path = CONFIG.with_name("open_mind_shape_calibration_v1.yaml")
+    spec = yaml.safe_load(spec_path.read_text())
+    if file_sha256(OUT/"summary.json") != spec["parent_sha256"]:
+        raise ValueError("shape forecast differs from the calibration parent")
+    source = json.loads((OUT/"summary.json").read_text())
+    cfg = parent.read_config(parent.VENDOR_CONFIG)
+    pp = BASE/"direction_vendor_v5_1"
+    shape_root = BASE/"shape_transfer_v1"
+    dest = BASE/"shape_calibration_v1"
+    with owner_lock(dest):
+        if (dest/"summary.json").exists():
+            raise FileExistsError("completed calibration already exists")
+        meta = pd.read_csv(pp/"mechanism_events_local.csv")
+        prep = pp/"prepared_inputs_local.npz"
+        if file_sha256(prep) != json.loads((pp/"prepared_receipt.json").read_text())["files"][prep.name]:
+            raise ValueError("prepared input no longer matches the fit")
+        with np.load(prep,allow_pickle=False) as pack:
+            data = {k:pack[k][meta.source_trial_row] for k in ("history","eeg","pre","target")}
+        y = data.pop("target").transpose(0,2,1,3)
+        shapes, complete = unit_shapes(y.reshape(-1,6,2))
+        if not complete.all():
+            raise ValueError("missing held shape, inconsistent with calibration scope")
+        shapes = shapes.reshape(y.shape)
+        folds, fit, held = parent.partition(meta,cfg)
+        cond = parent.condition_features(meta)
+        history = np.column_stack((data["history"].reshape(len(meta),-1),cond))
+        eeg = {s:get_features(data,s,cfg) for s in parent.SIDES}
+        donor = meta.donor.to_numpy()
+
+        def one(seed):
+            inner, labels = codebooks(seed,shapes,meta,folds,fit,held,shape_root)
+            chosen = {(r["side"],r["arm"]):r for r in source["selection"] if r["seed"]==seed}
+            settings, scores, outputs = [], [], {}
+            with np.load(OUT/f"predictions_{seed}_local.npz",allow_pickle=False) as retained:
+                np.testing.assert_array_equal(retained["held"],held)
+                for si,side in enumerate(parent.SIDES):
+                    pick = slice(4*si,4*(si+1))
+                    truth = labels[:,pick]
+                    np.testing.assert_array_equal(truth[held],retained[f"{side}_truth"])
+                    for arm in spec["controls"]:
+                        raw = (np.full((len(held),4,16),1/16) if arm=="uniform"
+                               else retained[f"{side}_{arm}"])
+                        inner_arm = "paired" if arm=="paired_donor_replay" else arm
+                        if arm=="uniform":
+                            gain = 0.
+                        elif arm=="paired_donor_replay":
+                            gain = next(v["mixture"] for v in settings if v["side"]==side and v["arm"]=="paired")
+                        else:
+                            linear, quadratic = [], []
+                            for (tr,val), local in zip(folds,inner,strict=True):
+                                target = local[:,pick]
+                                if arm=="direction_prior":
+                                    prob = np.empty((len(val),4,16))
+                                    for label in parent.DIRECTIONS:
+                                        q = tr[meta.value.to_numpy()[tr]==label]
+                                        prior = np.average(np.eye(16)[target[q]],axis=0,weights=parent.participant_weights(meta,q))
+                                        prob[meta.value.to_numpy()[val]==label] = prior
+                                else:
+                                    sel = chosen[side,inner_arm]
+                                    hx = cond if arm=="eeg" else history
+                                    sx = eeg[side][donor] if arm=="donor_fit" else (eeg[parent.SIDES[1-si]] if arm=="opposite" else eeg[side])
+                                    prob,_,_ = train_readout(hx,sx,target,meta,tr,val,sel["weight"],sel["penalty"])
+                                lin, quad = calibration_terms(prob,target[val])
+                                linear.extend(parent.by_person(lin,meta,val))
+                                quadratic.extend(parent.by_person(quad,meta,val))
+                            gain = confidence_weight(np.mean(linear),np.mean(quadratic))
+                        settings.append(dict(seed=seed,side=side,arm=arm,mixture=gain))
+                        pred = 1/16 + gain*(raw-1/16)
+                        loss, acc = brier_accuracy(pred,truth[held])
+                        # For a uniform prediction report the expected accuracy under a uniform
+                        # draw; an arbitrary fixed class tie-break depends on the integer ID.
+                        if gain==0: acc = np.full(len(held),1/16)
+                        b = parent.by_person(loss,meta,held)
+                        a = parent.by_person(acc,meta,held)
+                        scores.extend(dict(seed=seed,side=side,arm=arm,subject=k,brier=b[k],accuracy=a[k]) for k in b.index)
+                        outputs[f"{side}_{arm}"] = pred
+            save_npz_atomic(dest/f"calibrated_{seed}_local.npz",**outputs)
+            return settings,scores
+        settings,scores=[],[]
+        with ThreadPoolExecutor(3) as pool:
+            for a,b in pool.map(one,source["seeds"]):
+                settings.extend(a)
+                scores.extend(b)
+        t = pd.DataFrame(scores)
+        t.to_csv(dest/"people_local.csv",index=False)
+        per = t.groupby(["side","subject","arm"])[["brier","accuracy"]].mean()
+        rng = np.random.default_rng(61205)
+        paired = []
+        for side in parent.SIDES:
+            w = per.loc[side].brier.unstack()
+            np.testing.assert_allclose(w.uniform,15/16,atol=1e-12)
+            for ref in ("uniform","history","donor_fit","paired_donor_replay"):
+                paired.append(dict(side=side,reference=ref,**parent.paired_interval(w[ref]-w.paired,4000,rng)))
+        parent.atomic(dest/"summary.json",dict(status="completed",experiment_id=spec["experiment_id"],
+            contract_sha256=file_sha256(spec_path),parent_sha256=spec["parent_sha256"],settings=settings,
+            means=per.groupby(["side","arm"]).mean().reset_index().to_dict("records"),paired=paired,
+            validation_people=int(meta.subject.iloc[held].nunique()),validation_trials=len(held)))
+
+
 if __name__=="__main__":
-    run()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--calibrate",action="store_true")
+    if parser.parse_args().calibrate:
+        calibrate()
+    else:
+        run()
