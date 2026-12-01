@@ -1,0 +1,12 @@
+experiment_id: TK-OPEN-MIND-HISTORY-RESIDUAL-v1
+parent: direction_vendor_v5_1
+input_summary_sha256: f6936d01672ff733036f0c05d8a77eada448fe378cae3447f085d51e18b40242
+scope: Exploratory reuse of the same public MIND participants, trials, clocks, hemispheres and target support after the v5.1 learned joint model lost to the reference ridge. No new input acquisition. All selection uses fitting people only.
+architecture: Freeze the well-performing history ridge prediction including known condition. On disjoint groups of fitting participants, predict both delayed Hb and early EEG features from history. Fit a multivariate linear map between their held-group residuals. At deployment add a scaled version of this residual map to the unchanged history forecast; zero exactly recovers the original fitted history.
+features: Three successive early EEG seconds and four motor electrodes on the declared side. Five log band energies per site per second, relative to the corresponding pre-cue mean log energy. Both EEG and pre-cue come from the donor in the donor arm.
+arms: ["true", same_direction_donor, opposite_side, temporal_mean]
+history_penalties: [0.01, 0.1, 1.0, 10.0]
+residual_penalties: [0.1, 1.0, 10.0]
+mixing: [0.0, 0.25, 0.5, 1.0]
+selection: Three participant-group folds inside the fitting roster. For each selection fold, fit the history penalty and residual targets using only the remaining people. The final history penalty follows the parent's participant-balanced search and tie rule. Choose residual penalty and mixing by inner held-person NMSE, ties favor smaller weight.
+scoring: Reuse the original two-color train-SD-normalized delayed Hb target and within-class, half, run and participant aggregation. C3 primary and C4 homologous. Compare against history, independently trained same-direction donor, wrong side, and early-bin-mean model. Replay the fitted true residual with a donor at inference. Bootstrap participants 4000 times. Report the 0.02 practical margin separately from realized effects.
