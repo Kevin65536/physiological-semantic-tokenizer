@@ -1,0 +1,30 @@
+experiment_id: TK-OPEN-CMX-BUDGET-v1
+design_status: prespecified_secondary_external_comparison
+primary_experiment: open_cmx_codec_v1.yaml
+source_budget: open_codec_budget_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_transfer/budget
+scope:
+  cmx_input: exact_primary_extraction_calibration_support_order_and_failure_reasons
+  source_task: mental_arithmetic
+  seeds: [1301, 1327, 1361]
+  test: forbidden
+  protected: forbidden
+  train_parameters_on_cmx: zero
+arms:
+  ordered_budget: {dictionary_coefficients: 640, shared_source_color_statistics: 4, bits_per_6s: 12}
+  permuted_budget: {dictionary_coefficients: 640, shared_source_color_statistics: 4, bits_per_6s: 12}
+  local: {dictionary_coefficients: 640, shared_source_color_statistics: 4, bits_per_6s: 12}
+evaluation:
+  branch_primary: {metric: two_color_centered_nmse, reference: permuted_budget, candidate: ordered_budget}
+  branch_secondary: {metric: two_color_centered_nmse, reference: local, candidate: ordered_budget}
+  diagnostic: [color_specific_centered_nmse, wave_nmse, level_nmse, slope_mse, native_centered_rmse]
+  outputs: [participant_scores, participant_paired_differences, assessment_ledger, hard_ids, waveform_examples, participant_effects]
+  matching: The primary CMx color calibration and registered optical active support are applied byte-identically to all arms. The same finite clip masks and failures define every arm. Retain all planned participants and positions including failed clips.
+  weighting: sample_within_clip_then_clip_within_site_then_site_within_session_then_session_within_participant_then_seed_within_participant_then_participants_equal
+  difference: reference_minus_candidate
+  uncertainty: participant_paired_percentile_bootstrap_descriptive
+  bootstrap_draws: 4000
+  bootstrap_seed: 773
+  waveform_cases: [earliest_admitted_clip, seed_673_uniform_clip, maximum_seed_mean_local_wave_nmse_clip]
+interpretation: Follow-up discrimination between ordered low-rank temporal structure and capacity on the same independent acquisition as the separate primary CMx evaluation. The original primary remains the frozen whole-residual versus local comparison. This branch cannot add an independent cohort replication of that primary.
+stopping: Score all exact primary support with frozen source models and calibration once. No CMx score drives arm, sample, metric, or transform choice.
