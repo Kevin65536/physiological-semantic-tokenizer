@@ -15,6 +15,8 @@ The [same-port CMx EEG substitution](scripts/score_open_cmx_cardiac_common_mode.
 
 The [single-color coding experiment](scripts/fit_open_hb_color_completion.py) trains the [four-bit conditional readout](../src/foundation/hb_color_completion.py) and scores it on the [registered source and external panels](configs/physiology_semantic_tokenizer/open_hb_color_completion_v1.yaml).
 
+The [cross-device rate study](scripts/fit_open_zenodo_record_transport.py) fits the registered CMx training population and evaluates a [separate recording-level Polar reference](configs/physiology_semantic_tokenizer/open_zenodo_record_transport_v1.yaml). The [replay](scripts/verify_open_zenodo_record_transport.py) verifies errors and donor statistics from retained numeric predictions.
+
 ## Task navigation
 
 | Task | Start here |

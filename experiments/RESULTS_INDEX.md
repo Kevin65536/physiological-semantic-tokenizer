@@ -64,6 +64,8 @@ The [pairing and source qualification supplement](runs/physiology_semantic_token
 
 The [single-color shape report](runs/physiology_semantic_tokenizer/open_research/20261202_v7/report_color_completion_v1/report.pdf) compares four-bit recovery of the omitted concentration trace with continuous and mispaired models, and replays nonadjacent history in two acquisitions.
 
+The [independent chest-strap transport report](runs/physiology_semantic_tokenizer/open_research/20261202_v7/report_zenodo_transport_v1/report.pdf) compares seven people across two dates, physical and learned optical estimates, and substitutions of each sensor.
+
 ## Git reading package and local archive
 
 Git keeps the linked conclusions, endpoint/comparison tables, compact run and

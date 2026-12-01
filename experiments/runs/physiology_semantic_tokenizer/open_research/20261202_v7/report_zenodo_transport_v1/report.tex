@@ -1,0 +1,53 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={前额光学与独立胸带的跨设备评价}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{3mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\p}[1]{#1\par}
+\newcommand{\pic}[2]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2mm}}
+\newcommand{\figcaption}[1]{\par{\footnotesize\color{muted}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\newcommand{\tablefit}[1]{\par\begin{center}\small #1\end{center}\par}
+\pagestyle{plain}
+\begin{document}
+\sect{系统生理 · 跨设备评价}{前额光学能估计独立胸带报告的整份典型心率}
+\p{我们先在 CMx7-MM 的 9 名参与者、36 份训练记录上估计胸电参考心率，冻结通道处理、正则强度及读出参数。再从 Zenodo 静息与冥想采集中剔除技术试点的整个人，按预定日期规则选取其余 7 人各两个不同日期。14/14 份文件均可评分。}
+\labelp{输入、参考与时钟}
+\p{源库的心率来自独立胸部心电合格 R 峰间期的中位数。外部参考是另一台 Polar 胸带经 Sensetio GO 导出的整份有效报告心率中位数。输入为同一命名记录中 g.Nautilus 的 16 个脑电与 16 个光学通道。各台设备独立计时。矩阵与胸带的时长差为 $-109.5$ 至 $+132.9$ 秒，中位数为 $+15.1$ 秒。整份设备摘要是比较单位。}
+\p{每种观测按自己的起点分成不重叠的完整 30 秒窗，以频谱、自相关和通道间一致性评价 36 至 198 次/分的候选值。两种设备的光学输入都以无顺序的派生血红蛋白通道集合处理，采用 4 Hz 低通。物理光学取各窗候选峰心率的中位数。学习模型汇总各窗的候选证据，再用按人三折选择的源库读出计算候选频率分布和中位估计。采集日期与胸带报告均不进入预测端。}
+\tablefit{\begin{tabular}{lrr}\toprule
+平均绝对误差（次/分） & 整份记录 & 同人两日期变化 \\ \midrule
+源人群中位数／变化预测为零 & 14.03 & 4.00 \\
+物理光学（逐窗频率中位数） & 6.39 & 1.21 \\
+学习型光学 & 7.00 & 2.86 \\
+学习型 EEG & 14.21 & 3.86 \\
+学习型融合 & 7.21 & 3.00 \\
+物理双模态 & 8.14 & 5.71 \\
+\bottomrule\end{tabular}}
+\p{整份误差先在每人两份记录内平均，再对 7 人等权。变化误差先求第二日减第一日的有符号变化，再计算估计与参考变化的绝对差。物理光学在 12 份记录上低估、2 份相等。融合的 14 个输出中有 11 个与学习型光学逐值相等。}
+\src{zenodo\_record\_transport\_v1/summary\_public.json。
+\href{https://zenodo.org/records/17735692}{Zenodo 17735692（CC BY 4.0）}。
+\href{https://doi.org/10.1038/s41597-026-08125-y}{CMx7-MM 数据说明}。}
+\newpage
+\sect{同一冻结读出 · 来源替换}{换掉光学使误差增加 6.44 次/分，换掉脑电几乎没有影响}
+\pic{1}{figures/donor.png}
+\figcaption{左图为 14 份记录按人平均的绝对误差，越低越好。右图点为异人替换误差减去真配对误差，向右表示原记录的输入更有用。上下三个位置分别为双端替换、仅换光学、仅换 EEG。横线为 7 人配对重采样 4,000 次的 95\% 百分位区间。}
+\p{对每份目标记录，用其他 6 人相同采集序次的输入替换，在同一冻结模型上重新预测。每种替换共 84 次，每人日先平均供体误差。换光学时误差增加 6.44 次/分，区间 $[3.73,9.51]$，7 人均恶化。只换 EEG 的变化为 $-0.036$，区间 $[-0.083,0.000]$。融合整份 MAE 比学习型光学高 0.21 次/分，比物理光学高 0.82 次/分。}
+\pic{1}{figures/rate_change.png}
+\figcaption{左图每种标记对应同一人的一个日期，共 14 份记录。右图每种标记对应一个人，共 7 人。两轴单位均为次/分，虚线为预测等于实测。重叠标记对应相同数值。}
+\p{按协议选择的首例、随机例及最大融合误差例，胸带中位数依次为 87、81、100 次/分。融合估计为 82、76、82，物理光学为 84、81、88。最困难的一例中两者均低估。对于两日期变化，物理光学的误差为 1.21 次/分，始终预测无变化为 4.00。}
+\src{外部参考的阶段边缘与光学文件没有可验证的共同锚点。波形及逐人日期表仅在本地保留。}
+\end{document}

@@ -177,7 +177,7 @@ REGISTERED_DATASETS: Dict[str, DatasetRegistration] = {
     ),
     'zenodo_17735692_autonomic': DatasetRegistration(
         dataset_id='zenodo_17735692_autonomic',
-        display_name='Zenodo 17735692 autonomic public technical pilot',
+        display_name='Zenodo 17735692 public autonomic recordings',
         default_root='data/Zenodo_17735692_autonomic',
         aliases=('Zenodo 17735692',),
         supported_modalities=('eeg', 'fnirs', 'both'),
@@ -190,13 +190,13 @@ REGISTERED_DATASETS: Dict[str, DatasetRegistration] = {
         loader_status='implemented',
         documentation=(DocumentationReference('Original release and thesis', 'docs/DATASETS_DESCRIPTION.md', 'markdown'),),
         notes=(
-            'Reads one preselected anonymous record from the verified original archive.',
+            'The pilot and record transport interfaces admit distinct, preselected records from the verified original archive.',
             'Polar reported heart rate is a separate file-level reference; software synchronization is unverified.',
         ),
         resource_kind='external_public_native_release',
         primary_loader='load_zenodo_autonomic_pilot',
         loader_contract='zenodo_17735692_autonomic_public_pilot_v1',
-        loader_interfaces=('pilot_native',),
+        loader_interfaces=('pilot_native', 'record_transport'),
     ),
     'croce_local_cache': DatasetRegistration(
         dataset_id='croce_local_cache',
