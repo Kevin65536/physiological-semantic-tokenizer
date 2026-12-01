@@ -76,6 +76,25 @@ the short distances as regressors in their hemodynamic analysis. The repo uses
 the published raw modalities and keeps their recorded stimulus codes separate
 from the release's derivative event coordinates. [Original study](https://doi.org/10.3389/fphys.2026.1893570) · [CC BY 4.0 OSF release](https://doi.org/10.17605/OSF.IO/YXRKE)
 
+## MIND ScienceDB v4 native release
+
+Feng, L., Xu, B., Zhang, H., Lin, B., Deng, Z., Tao, S., Liu, C., Jia, S.,
+Duan, L., and Jia, Z. published MIND for four directions of unilateral
+right-arm motor imagery. The protocol groups horizontal and vertical
+directions in one type of imagery session and the two diagonals in another.
+The visual arrow indicates the direction. The auditory tone is common to the
+directions. Standardized BrainVision stores 64 scalp EEG channels at 1,000 Hz.
+The original Curry training-record check verified those scalp traces, HEO, VEO,
+EKG, EMG and the hardware trigger lead. The original LABNIRS TXT at approximately
+47.62 Hz declares signed absorbance at 780, 805 and 830 nm, device-derived
+HbO/HbR and sample-level task codes for its 51 hardware pairs. The receipted
+pilot SNIRF has matching sample timestamps and 102 labeled color columns,
+with a numerical disagreement against the original TXT and a BIDS sidecar
+that describes 153 wavelength fields. The v5.1 contract uses the TXT absorbance
+and original Curry record. Dataset use is limited to noncommercial research
+under CC BY-NC 4.0 with the original attribution below.
+[Publisher article](https://doi.org/10.1038/s41597-026-07807-x) · [ScienceDB release](https://doi.org/10.57760/sciencedb.34326) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+
 ## 数据集总览
 
 | 数据集名称 | 包含的模态 | 被试数量 | 刺激素材类型 | 任务类型 | 采样率 | 标签类型 | 说明文件 |

@@ -76,6 +76,40 @@ where available. An S2 code identifies a repeated released event. The raw
 release has no verified per-event command identity or n-back label map for this
 scope.
 
+## MIND automatic-marker native release
+
+The [MIND v5.1 acquisition contract](../experiments/configs/physiology_semantic_tokenizer/open_mind_source_v5_1.yaml)
+inherits the publisher's automatic-marker roster and the original 32 public
+subject/run records under CC BY-NC 4.0. The entry
+`src.data.mind_mi2d.load_mind_vendor_record` checks those partitions, recorded
+archive roles and file digests before decoding. The optical qualification
+entry can validate the separately completed early source phase without native
+EEG waveforms. The independent training-record pilot uses its own receipts.
+
+The [pilot optical audit](../experiments/configs/physiology_semantic_tokenizer/open_mind_optical_audit_v5_1.yaml)
+found that the BIDS sidecar and pilot SNIRF declare different optical
+coordinates. The original LABNIRS TXT provides three signed absorbance
+channels per numbered pair. A fixed, samplewise projection through HbO and
+HbR extinction spectra returns `MIND_absorbance_Hb_indices`. The projection
+uses no temporal filtering, resampling or estimated pathlength. The vendor's
+processing history and absolute concentration scale are unverified. Native
+optical support uses finite observations at all three wavelengths and the
+released channel status. Exactly flat two-color records are reported as a
+quality diagnostic. Published geometry is eligible only when its numbered
+channel's source and detector agree with the hardware pair in the TXT.
+
+Curry scalp and auxiliary voltages use the declared channel calibration.
+The auxiliary controls use measured HEO, VEO, EKG and EMG where available
+and independently qualified. There are separate time axes for the Curry
+hardware pulses and the LABNIRS `Task` sample positions. BIDS supplies the
+verified event labels and nominal durations. The pilot had different optical
+event origins in TXT and BIDS despite identical event labels and waveform
+sample timestamps. Event pairing keeps each native direction time and checks
+the elapsed-time residual within each session. Consumers use declared
+half-open windows and retain failed windows. Hardware latency and the
+physiological origin of the measured associations remain unresolved.
+[Publisher data descriptor and license](DATASETS_DESCRIPTION.md#mind-sciencedb-v4-native-release)
+
 ## CMx7-MM public native release
 
 The [public acquisition contract](../experiments/configs/physiology_semantic_tokenizer/open_cmx_source_v1.yaml)

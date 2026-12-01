@@ -5,12 +5,15 @@ from pathlib import Path
 import re
 
 import numpy as np
+import pandas as pd
 
 from .mind_mi2d import DIRECTIONS
+from .unified_physiology import NativeEEGRecord
 
 
 AUX_CHANNELS = ("HEO", "VEO", "EKG", "EMG")
 TRIGGER = "Trigger"
+TRIGGER_REST_WORD = 0xFF00
 WINDOWS = {"pre_cue": (-5, -2), "cue": (-2, 0), "early": (2, 5)}
 BANDS = (
     ((0.5, 4), (4, 12), (12, 30)),
@@ -178,6 +181,65 @@ def assess_trigger(trigger, samples, codes, radius=2):
         else:
             rows.append((bool(np.any(window == code)), bool(np.any(np.diff(window) != 0))))
     return np.asarray(rows, dtype=bool)
+
+
+def verify_curry_hardware_trigger(trigger, native_events):
+    """Check the publisher's Curry marker samples against the physical register edges."""
+    values = np.asarray(trigger)
+    events = np.asarray(native_events, dtype=np.int64)
+    if values.ndim != 1 or events.ndim != 2 or events.shape[1] != 2:
+        raise ValueError("native Trigger requires a vector and sample/code event rows")
+    relevant = events[np.isin(events[:, 1], (3, *DIRECTIONS))]
+    samples, codes = relevant.T
+    if (np.count_nonzero(codes == 3) != 2 or any(np.count_nonzero(codes == n) != 10 for n in DIRECTIONS)
+            or np.any(samples < 1) or np.any(samples >= len(values))):
+        raise ValueError("Curry Trigger does not have full directional and session-anchor support")
+    if (not np.array_equal(values[samples - 1], np.full(len(samples), TRIGGER_REST_WORD))
+            or not np.array_equal(values[samples], TRIGGER_REST_WORD + codes)):
+        raise ValueError("Curry hardware Trigger word does not match a recorded marker sample")
+    return dict(hardware_trigger_idle_word=TRIGGER_REST_WORD, direction_edges_verified=len(codes) - 2,
+                session_anchor_edges_verified=2, max_hardware_trigger_residual_samples=0)
+
+
+def load_curry_scalp(paths, expected_names, brainvision_markers, channel_status):
+    """Read receipt-validated MIND scalp and nuisance channels on the Curry clock."""
+    dap, rs3, ceo, dat = (paths["eeg", f"curry_{ext}"] for ext in ("dap", "rs3", "ceo", "dat"))
+    _same_stem(dap, ceo, ".ceo")
+    _same_stem(dap, dat, ".dat")
+    spec = read_curry_spec(dap, rs3)
+    names = tuple(expected_names)
+    status = np.asarray(channel_status)
+    if (len(names) != 64 or status.shape != (64,) or not np.isin(status, ["good", "bad", "n/a"]).all()
+            or {n.casefold() for n in names} != {
+                n.casefold() for n in spec.channels if n not in (*AUX_CHANNELS, TRIGGER)
+            }):
+        raise ValueError("native Curry scalp and BIDS montage names or quality flags disagree")
+    scalp_slots = spec.slot(names)
+    if any(spec.units[j] not in ("uV", "µV", "μV") for j in scalp_slots):
+        raise ValueError("native Curry scalp groups require declared microvolts")
+    native_events = read_curry_events(ceo, spec)
+    standard_events = brainvision_markers[["sample", "value"]].to_numpy(dtype=np.int64)
+    _, _, timing = align_direction_markers(native_events, standard_events)
+    anchor = native_events[native_events[:, 1] == 3, 0]
+    standard_anchor = standard_events[standard_events[:, 1] == 3, 0]
+    if (len(anchor) != 2 or len(standard_anchor) != 2
+            or np.max(np.abs(anchor - standard_anchor - timing["curry_minus_bids_samples"])) > 1):
+        raise ValueError("native Curry and BIDS session markers disagree")
+    raw = spec.open_data(dat)
+    timing.update(verify_curry_hardware_trigger(raw[:, spec.slot([TRIGGER])[0]], native_events))
+    values = raw[:, scalp_slots]
+    aux_slots = spec.slot(AUX_CHANNELS)
+    aux_values = raw[:, aux_slots]
+    auxiliary = dict(names=AUX_CHANNELS, values=aux_values, units=tuple(spec.units[j] for j in aux_slots),
+                     sample_rate_hz=spec.sample_rate)
+    eeg = NativeEEGRecord(
+        values, spec.sample_rate, names, "uV", dat, auxiliary_values=aux_values,
+        auxiliary_channel_names=AUX_CHANNELS, channel_units=("uV",) * len(names),
+        unit_evidence="Curry amplifier group µV, CommonScale=1, CommonOffset=0", reference="publisher_parietal",
+        channel_identity=dict(raw_format="Curry", time_unit="s", time_origin_s=0.),
+    )
+    valid = np.isfinite(values) & (status != "bad")
+    return eeg, valid, pd.DataFrame(native_events, columns=["sample", "value"]), timing, auxiliary
 
 
 def channel_quality(values):

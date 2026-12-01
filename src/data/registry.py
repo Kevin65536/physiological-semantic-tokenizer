@@ -137,7 +137,8 @@ REGISTERED_DATASETS: Dict[str, DatasetRegistration] = {
         notes=(
             'Pinned ScienceDB v4 public research subset for noncommercial use.',
             'Native BrainVision and SNIRF signal interpretation uses a verified source manifest.',
-            'The v5 optical path requires signed native absorbance and checks channel declarations against the payload.',
+            'Original LABNIRS TXT absorbance and original Curry voltage supply the v5.1 measurement coordinate.',
+            'The v5 SNIRF path still checks the optical channel declarations against the payload.',
         ),
         resource_kind='external_public_native_release',
         primary_loader='load_mind_record',

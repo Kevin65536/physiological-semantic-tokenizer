@@ -17,6 +17,8 @@ from .unified_physiology import NativeEEGRecord
 DATASET = "mind_mi2d"
 SCHEMA = "mind_mi2d_sciencedb_v4_automatic_v1"
 SOURCE_CONTRACT = Path("experiments/configs/physiology_semantic_tokenizer/open_mind_source_v5.yaml")
+VENDOR_SOURCE_CONTRACT = SOURCE_CONTRACT.with_name("open_mind_source_v5_1.yaml")
+VENDOR_SCHEMA = "mind_mi2d_sciencedb_v4_native_vendor_v2"
 ARCHIVE_URL = "https://china.scidb.cn/getZipFile?dataSetId=d0f67f38c5bc4416bdcce619f33e57da&version=V4"
 LICENSE = "CC-BY-NC-4.0"
 AUTO = tuple(f"sub-{i:02d}" for i in (1, 2, 3, 10, 11, 12, *range(16, 29)))
@@ -57,6 +59,7 @@ class MindRecord:
     provenance: dict
     eeg_valid_mask: np.ndarray
     eeg_geometry: dict
+    auxiliary: dict | None = None
 
     @property
     def markers(self):
@@ -383,23 +386,72 @@ def _role_paths(subject, run):
     return result
 
 
-def _verified_paths(project, subject, run, split, *, pilot=False):
+def _vendor_payload_paths(subject, run):
+    base = f"MIND_BIDS/sourcedata/{subject}"
+    stem = f"{subject}_task-mi2d_{run}"
+    return {
+        ("eeg", f"curry_{role}"): f"{base}/eeg/{stem}.{role}" for role in ("ceo", "dap", "rs3", "dat")
+    } | {
+        ("nirs", "vendor_optical_txt"): f"{base}/nirs/{stem}.TXT",
+        ("nirs", "vendor_optical_csv"): f"{base}/nirs/{stem}.csv",
+    }
+
+
+def _vendor_role_paths(subject, run):
+    sidecars = {k: path for k, path in _role_paths(subject, run).items() if k[1] != "signal"}
+    return sidecars | _vendor_payload_paths(subject, run)
+
+
+def read_mind_vendor_design(analysis_path):
+    """Resolve the one frozen v5.1 analysis amendment over its v5 parent."""
+    amendment = yaml.safe_load(analysis_path.read_text())
+    previous = analysis_path.with_name("open_mind_direction_v5.yaml")
+    if (amendment.get("predecessor") != previous.name
+            or amendment.get("predecessor_sha256") != file_sha256(previous)
+            or amendment.get("source_contract") != VENDOR_SOURCE_CONTRACT.name
+            or amendment.get("source_schema") != VENDOR_SCHEMA):
+        raise ValueError("MIND analysis amendment does not identify its frozen original coordinate")
+    parent = yaml.safe_load(previous.read_text())
+    return parent | amendment
+
+
+def _verified_paths(project, subject, run, split, *, pilot=False, vendor=False, optical_only=False):
     if split not in ("train", "validation") or subject not in AUTO or run not in ("run-01", "run-02", "run-03"):
         raise ValueError("MIND request outside its automatic-marker public record partitions")
+    if vendor and pilot:
+        return _vendor_pilot_paths(project, subject, run, split)
     reg = get_dataset_registration(DATASET)
-    contract = project / SOURCE_CONTRACT
+    contract = project / (VENDOR_SOURCE_CONTRACT if vendor else SOURCE_CONTRACT)
     source = yaml.safe_load(contract.read_text())
+    if vendor:
+        if (source.get("predecessor") != SOURCE_CONTRACT.name or source.get("schema") != VENDOR_SCHEMA
+                or source.get("source_stages") != dict(optical_and_metadata="source_optical_v5_1.json",
+                                                     complete_native="source_manifest_v5_1.json")):
+            raise ValueError("MIND optical coordinate amendment changed its parent or stage identities")
+        original = yaml.safe_load((project / SOURCE_CONTRACT).read_text())
+        source = original | source
     root = (project / reg.default_root).resolve()
-    manifest_path = root / ("source_pilot.json" if pilot else "source_manifest.json")
+    if vendor:
+        manifest_name = "source_optical_v5_1.json" if optical_only else "source_manifest_v5_1.json"
+    else:
+        manifest_name = "source_pilot.json" if pilot else "source_manifest.json"
+    manifest_path = root / manifest_name
     receipt = json.loads(manifest_path.read_text())
     release = receipt["release"]
+    schema = VENDOR_SCHEMA if vendor else SCHEMA
+    experiment_id = "TK-OPEN-MIND-SOURCE-v5.1" if vendor else "TK-OPEN-MIND-SOURCE-v5"
+    if vendor:
+        phase = "optical_and_metadata" if optical_only else "complete_native"
+        phase_supported = receipt["acquisition"] == "native_vendor" and receipt["phase"] == phase
+    else:
+        phase_supported = receipt["acquisition"] == ("pilot" if pilot else "fetch")
     if (
-        receipt["schema"] != SCHEMA or receipt["dataset_id"] != DATASET or receipt["status"] != "completed"
+        receipt["schema"] != schema or receipt["dataset_id"] != DATASET or receipt["status"] != "completed"
         or receipt["source_contract_sha256"] != file_sha256(contract) or receipt["scope"] != source["scope"]
         or release != source["release"] or release.get("license") != LICENSE
-        or source["root"] != reg.default_root or source["experiment_id"] != "TK-OPEN-MIND-SOURCE-v5"
+        or source["root"] != reg.default_root or source["experiment_id"] != experiment_id
         or (release.get("version"), release.get("use")) != ("V4", "academic_noncommercial")
-        or receipt["acquisition"] != ("pilot" if pilot else "fetch")
+        or not phase_supported
     ):
         raise ValueError("MIND requires a completed ScienceDB v4 source receipt pinned to CC BY-NC 4.0")
     if (
@@ -410,7 +462,7 @@ def _verified_paths(project, subject, run, split, *, pilot=False):
     experiment = contract.with_name(source["analysis_contract"])
     if receipt["analysis_contract_sha256"] != file_sha256(experiment):
         raise ValueError("MIND source inputs differ from the frozen analysis contract")
-    design = yaml.safe_load(experiment.read_text())
+    design = read_mind_vendor_design(experiment) if vendor else yaml.safe_load(experiment.read_text())
     scope = source["scope"]
     if (
         scope["status"] != "healthy_public_automatic_markers" or scope["task"] != "mi2d"
@@ -436,8 +488,11 @@ def _verified_paths(project, subject, run, split, *, pilot=False):
     if (subject, run, split) not in records:
         raise ValueError("MIND requested record outside the acquired subject cohort")
     expected = {}
+    role_paths = _vendor_role_paths if vendor else _role_paths
     for person, record_run, partition in records:
-        for (port, role), path in _role_paths(person, record_run).items():
+        for (port, role), path in role_paths(person, record_run).items():
+            if optical_only and role == "curry_dat":
+                continue
             expected[path] = (person, None if role in SHARED[port] else record_run, partition, port, role)
     if pilot:
         prefix = "MIND_BIDS/sourcedata/sub-01/eeg/"
@@ -461,13 +516,15 @@ def _verified_paths(project, subject, run, split, *, pilot=False):
         ):
             raise ValueError("MIND source member identities or byte digests changed")
     paths, assets = {}, {}
-    for key, member in _role_paths(subject, run).items():
+    for key, member in role_paths(subject, run).items():
+        if optical_only and key[1] == "curry_dat":
+            continue
         path, info = root / member, lookup[member]
         if not path.is_file() or path.resolve() != path or path.stat().st_size != info["bytes"]:
             raise ValueError(f"MIND source member is absent or outside the verified path: {member}")
         paths[key], assets[key] = path, info
     for k, path in paths.items():
-        if k[1] != "signal" and file_sha256(path) != assets[k]["sha256"]:
+        if k[1] not in ("signal", "curry_dat", "vendor_optical_txt") and file_sha256(path) != assets[k]["sha256"]:
             raise ValueError(f"MIND metadata does not match the source receipt: {assets[k]['path']}")
     return paths, assets, dict(
         dataset_id=DATASET, release=release, source_manifest_sha256=file_sha256(manifest_path),
@@ -475,6 +532,45 @@ def _verified_paths(project, subject, run, split, *, pilot=False):
         marker_policy="official_automatic_dual_hardware_marker_participant_roster",
         subject=subject, run=run, split=split, files=list(assets.values()),
     )
+
+
+def _vendor_pilot_paths(project, subject, run, split):
+    paths, assets, provenance = _verified_paths(project, subject, run, split, pilot=True)
+    paths = {k: path for k, path in paths.items() if k[1] != "signal"}
+    assets = {k: row for k, row in assets.items() if k[1] != "signal"}
+    reg = get_dataset_registration(DATASET)
+    root = (project / reg.default_root).resolve()
+    scope_path = project / SOURCE_CONTRACT.with_name("open_mind_source_supplements_v5.yaml")
+    contract = yaml.safe_load(scope_path.read_text())
+    record = {"subject": subject, "run": run, "split": split}
+    expected_paths = _vendor_payload_paths(subject, run)
+    for port, supplement in (("eeg", "curry"), ("nirs", "vendor_optical")):
+        spec = contract[supplement]
+        manifest_path = root / spec["manifest"]
+        manifest = json.loads(manifest_path.read_text())
+        if (manifest["schema"] != spec["schema"] or manifest["status"] != "completed"
+                or manifest["record"] != record or manifest["dataset_id"] != DATASET
+                or manifest["release"] != provenance["release"]
+                or manifest["primary_pilot_manifest_sha256"] != provenance["source_manifest_sha256"]
+                or manifest["source_contract_sha256"] != file_sha256(scope_path)):
+            raise ValueError("MIND vendor pilot requires the exact two completed same-record supplements")
+        expected = {k: name for k, name in expected_paths.items() if k[0] == port}
+        found = {(item["modality"], item["role"]): item for item in manifest["assets"]}
+        if len(found) != len(manifest["assets"]) or found.keys() != expected.keys():
+            raise ValueError("MIND vendor pilot supplemental member roles changed")
+        for key, name in expected.items():
+            item = found[key]
+            path = root / name
+            if (item["path"] != name or any(item[k] != v for k, v in record.items())
+                    or not re.fullmatch("[0-9a-f]{64}", item["sha256"])
+                    or not path.is_file() or path.resolve() != path or path.stat().st_size != item["bytes"]):
+                raise ValueError("MIND supplemental file identity or native path changed")
+            if key[1] not in ("curry_dat", "vendor_optical_txt") and file_sha256(path) != item["sha256"]:
+                raise ValueError("MIND vendor pilot metadata differs from its exact receipt")
+            paths[key], assets[key] = path, item
+        provenance[f"{supplement}_receipt_sha256"] = file_sha256(manifest_path)
+    provenance["files"] = list(assets.values())
+    return paths, assets, provenance
 
 
 def _geometry(optical, eeg):
@@ -496,11 +592,22 @@ def _geometry(optical, eeg):
     return optical, eeg
 
 
-def _load_mind_record(project_root, subject, run, *, split, timing_bound_s, pilot):
+def _native_eeg_event_times(bids_events, markers, sample_rate_hz):
+    keys = (3, *DIRECTIONS)
+    qualified = bids_events[bids_events.value.isin(keys)].reset_index(drop=True)
+    native = markers[markers.value.isin(keys)].reset_index(drop=True)
+    if not len(native) or not np.array_equal(qualified.value, native.value):
+        raise ValueError("MIND requires exact same-order native Curry and BIDS task identities")
+    return qualified.assign(onset=native["sample"] / sample_rate_hz)
+
+
+def _load_mind_record(project_root, subject, run, *, split, timing_bound_s, pilot, vendor=False, optical_only=False,
+                      optical_max_distance_m=.065):
     """Load one receipted continuous MIND automatic-marker recording."""
     project = Path(project_root).resolve()
     require_dataset_loader(DATASET, "unified_native")
-    paths, assets, provenance = _verified_paths(project, subject, run, split, pilot=pilot)
+    paths, assets, provenance = _verified_paths(project, subject, run, split, pilot=pilot, vendor=vendor,
+                                                optical_only=optical_only)
     read = lambda port, role: json.loads(paths[port, role].read_text())
     e_meta, o_meta = read("eeg", "metadata"), read("nirs", "metadata")
     for port in ("eeg", "nirs"):
@@ -515,8 +622,8 @@ def _load_mind_record(project_root, subject, run, *, split, timing_bound_s, pilo
         or tuple(o_meta.get("Wavelengths", ())) != WAVELENGTHS
     ):
         raise ValueError("MIND signal sidecar does not describe the scoped native measurements")
-    signals = [paths["eeg", role] for role in ("header", "marker", "signal")]
-    names, rate, markers = brainvision_links(*signals)
+    header, marker = paths["eeg", "header"], paths["eeg", "marker"]
+    names, rate, markers = brainvision_links(header, marker, header.with_suffix(".eeg"))
     channel = pd.read_csv(paths["eeg", "channels"], sep="\t", dtype=str, keep_default_na=False)
     if (
         channel.name.tolist() != names or not channel.type.eq("EEG").all()
@@ -526,9 +633,9 @@ def _load_mind_record(project_root, subject, run, *, split, timing_bound_s, pilo
         raise ValueError("MIND EEG BIDS metadata disagrees with native voltage channels")
     eeg_events, nirs_events = (_strict_time_events(pd.read_csv(paths[m, "events"], sep="\t"), m) for m in ("eeg", "nirs"))
     _verify_eeg_event_markers(eeg_events, markers, rate)
-    events = match_trial_events(eeg_events, nirs_events, timing_bound_s=timing_bound_s)
-    if "task" not in events or not events.value.map(TRIAL_TYPES).eq(events.task).all() or set(events.session) != {1, 2}:
-        raise ValueError("MIND paired native directions or block grouping is not the released MI2D task")
+    if not vendor:
+        events = match_trial_events(eeg_events, nirs_events, timing_bound_s=timing_bound_s)
+        _check_mind_task(events)
     opt_plan = _nirs_plan(paths["nirs", "channels"])
     pairs = opt_plan[1]
     opt_names = tuple(dict.fromkeys([p[0] for p in pairs] + [p[1] for p in pairs]))
@@ -536,11 +643,43 @@ def _load_mind_record(project_root, subject, run, *, split, timing_bound_s, pilo
     nirs_geometry = _read_geometry(paths["nirs", "optodes"], opt_names, read("nirs", "coordsystem"), "NIRS")
     nirs_geometry["pair_ids"] = pairs
     nirs_geometry, eeg_geometry = _geometry(nirs_geometry, eeg_geometry)
-    for port in ("eeg", "nirs"):
-        if file_sha256(paths[port, "signal"]) != assets[port, "signal"]["sha256"]:
+    waveform_roles = (("eeg", "curry_dat"), ("nirs", "vendor_optical_txt")) if vendor else (("eeg", "signal"), ("nirs", "signal"))
+    for port, role in waveform_roles:
+        if optical_only and port == "eeg":
+            continue
+        if file_sha256(paths[port, role]) != assets[port, role]["sha256"]:
             raise ValueError(f"MIND verified {port} waveform byte checksum changed")
-    time, absorbance, hb, optical_valid, measurement = _read_nirs(paths["nirs", "signal"], opt_plan)
-    eeg = _raw_eeg(paths["eeg", "header"], names, rate)
+    auxiliary = None
+    if vendor:
+        from .mind_vendor_optical import read_mind_vendor_optical
+
+        (time, absorbance, hb, optical_valid, nirs_events, native_pairs,
+         pair_valid, measurement) = read_mind_vendor_optical(paths["nirs", "vendor_optical_txt"], opt_plan, nirs_events)
+        pair_valid &= np.isfinite(nirs_geometry["pair_midpoint_xyz"]).all(axis=1)
+        for field in ("pair_midpoint_xyz", "pair_midpoint_xyz_m", "pair_distance_native", "pair_distance_m"):
+            if field in nirs_geometry:
+                nirs_geometry[field][~pair_valid] = np.nan
+        nirs_geometry.update(pair_valid=pair_valid, native_pair_ids=native_pairs)
+        if optical_only:
+            events = match_trial_events(_native_eeg_event_times(eeg_events, markers, rate), nirs_events,
+                                        timing_bound_s=timing_bound_s)
+            _check_mind_task(events)
+            return _vendor_optical_summary(measurement, time, optical_valid, nirs_geometry, eeg_geometry, events,
+                                           optical_max_distance_m)
+
+        from .mind_aux import load_curry_scalp
+
+        eeg, eeg_valid, native_eeg, marker_audit, auxiliary = load_curry_scalp(paths, names, markers, channel.status.to_numpy())
+        eeg_events = _native_eeg_event_times(eeg_events, native_eeg, eeg.sample_rate_hz)
+        events = match_trial_events(eeg_events, nirs_events, timing_bound_s=timing_bound_s)
+        _check_mind_task(events)
+        provenance.update(native_curry_anchors=marker_audit, raw_optical_role="signed_vendor_absorbance_TXT")
+    else:
+        time, absorbance, hb, optical_valid, measurement = _read_nirs(paths["nirs", "signal"], opt_plan)
+        eeg = _raw_eeg(header, names, rate)
+        eeg_valid = np.isfinite(eeg.values) & channel.status.ne("bad").to_numpy()
+        provenance["raw_optical_role"] = "signed_vendor_absorbance"
+        native_pairs = pairs
     if events.eeg_onset_s.max() > (len(eeg.values) - 1) / rate or events.fnirs_onset_s.max() > time[-1]:
         raise ValueError("MIND directional markers exceed native record support")
     measurement.update(
@@ -548,16 +687,42 @@ def _load_mind_record(project_root, subject, run, *, split, timing_bound_s, pilo
         paired_three_wavelength_support=True,
         optical_artifact_review="native_status_plus_finite_samples",
     )
-    fnirs = MindOpticalRecord(time, absorbance, hb, optical_valid, tuple(f"{a}_{b}" for a, b in pairs),
-                              pairs, HB_UNIT, measurement, nirs_geometry)
-    eeg_valid = np.isfinite(eeg.values) & channel.status.ne("bad").to_numpy()
+    fnirs = MindOpticalRecord(time, absorbance, hb, optical_valid, tuple(f"{a}_{b}" for a, b in native_pairs),
+                              native_pairs, HB_UNIT, measurement, nirs_geometry)
     provenance.update(
         event_join="complete_ordered_directions_and_session_index_on_separate_clocks",
-        absolute_interdevice_offset_known=False, raw_optical_role="signed_vendor_absorbance",
-        brainvision_calibrated_unit="uV", timing_bound_s=timing_bound_s,
+        absolute_interdevice_offset_known=False, scalp_voltage_unit="uV", timing_bound_s=timing_bound_s,
     )
+    if not vendor:
+        provenance["brainvision_calibrated_unit"] = "uV"
     return MindRecord(subject, run, split, eeg, fnirs, events, eeg_events, nirs_events, provenance,
-                      eeg_valid, eeg_geometry)
+                      eeg_valid, eeg_geometry, auxiliary)
+
+
+def _check_mind_task(events):
+    if "task" not in events or not events.value.map(TRIAL_TYPES).eq(events.task).all() or set(events.session) != {1, 2}:
+        raise ValueError("MIND paired native directions or block grouping is not the released MI2D task")
+
+
+def _vendor_optical_summary(measurement, time, valid, optical, eeg, events, max_distance_m):
+    names = eeg["names"]
+    anchor = np.stack([eeg["xyz_m"][names.index(k)] for k in ("C3", "C4")])
+    midpoint = optical["pair_midpoint_xyz_m"]
+    distances = np.linalg.norm(midpoint[:, None] - anchor[None, :], axis=-1)
+    usable = optical["pair_valid"] & ~np.isin(measurement["channel_numbers"], measurement["exact_flat_two_color_channel_numbers"])
+    closest = np.where(usable[:, None], distances, np.inf).argmin(axis=1)
+    geometry_neighborhood = np.stack([(closest == k) & (distances[:, k] <= max_distance_m) & usable
+                                      for k in range(anchor.shape[0])])
+    return dict(
+        optical_samples=len(time), optical_pairs=valid.shape[1], observed_pair_time_fraction=float(valid.all(-1).mean()),
+        geometry_pairs_verified=measurement["geometry_match_count"],
+        geometry_conflict_channel_numbers=measurement["geometry_conflict_channel_numbers"],
+        exact_flat_two_color_channel_numbers=measurement["exact_flat_two_color_channel_numbers"],
+        geometry_eligible_c3_c4_counts=geometry_neighborhood.sum(axis=1).astype(int).tolist(),
+        directions=len(events), directions_within_timing_bound=int(events.timing_valid.sum()),
+        max_abs_first_referenced_native_alignment_s=float(events.relative_residual_s.abs().max()),
+        max_abs_vendor_vs_bids_marker_discrepancy_s=measurement["vendor_vs_bids_marker_max_abs_s"],
+    )
 
 
 def load_mind_record(project_root, subject, run, *, split, timing_bound_s=.25):
@@ -569,3 +734,22 @@ def load_mind_pilot_record(project_root, *, timing_bound_s=.25):
     """Smoke-test the separately receipted first training record and its native contract."""
     return _load_mind_record(project_root, "sub-01", "run-01", split="train",
                              timing_bound_s=timing_bound_s, pilot=True)
+
+
+def load_mind_vendor_record(project_root, subject, run, *, split, timing_bound_s=.25):
+    """Load the receipted v5.1 native Curry scalp/auxiliary and LABNIRS record."""
+    return _load_mind_record(project_root, subject, run, split=split, timing_bound_s=timing_bound_s,
+                             pilot=False, vendor=True)
+
+
+def load_mind_vendor_pilot_record(project_root, *, timing_bound_s=.25):
+    """Load the unchanged first training record through its two native supplements."""
+    return _load_mind_record(project_root, "sub-01", "run-01", split="train",
+                             timing_bound_s=timing_bound_s, pilot=True, vendor=True)
+
+
+def qualify_mind_vendor_optical(project_root, subject, run, *, split, pilot=False, timing_bound_s=.25,
+                                max_distance_m=.065):
+    """Audit the optical-only phase against receipted EEG markers before EEG transport."""
+    return _load_mind_record(project_root, subject, run, split=split, timing_bound_s=timing_bound_s,
+                             pilot=pilot, vendor=True, optical_only=True, optical_max_distance_m=max_distance_m)

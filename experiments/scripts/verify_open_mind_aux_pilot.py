@@ -184,13 +184,43 @@ def audit_native_pilot():
     atomic_json(summary, report)
 
 
+def audit_trigger_register():
+    """Verify the fixed register encoding on the completed independent pilot."""
+    with owner_lock(OUTPUT):
+        cfg = config()
+        paths, identity = assets(cfg)
+        prior = OUTPUT / "summary.json"
+        result = json.loads(prior.read_text())
+        if (result["status"] != "completed" or result["record"] != PILOT
+                or result["identity"]["curry_receipt_sha256"] != identity["curry_receipt_sha256"]
+                or result["identity"]["bids_receipt_sha256"] != identity["bids_receipt_sha256"]):
+            raise ValueError("the register check requires the completed same-record scalp audit")
+        spec = mind_aux.read_curry_spec(paths["dap"], paths["rs3"])
+        native_events = mind_aux.read_curry_events(paths["ceo"], spec)
+        raw = spec.open_data(paths["dat"])
+        trigger = raw[:, spec.slot([mind_aux.TRIGGER])[0]]
+        timing = mind_aux.verify_curry_hardware_trigger(trigger, native_events)
+        path = OUTPUT / "hardware_trigger.json"
+        report = dict(status="completed", record=PILOT, identity=identity, **timing,
+                      sample_rate_hz=spec.sample_rate, prior_summary_sha256=file_sha256(prior),
+                      earlier_literal_matches=int(result["trigger_code_matches"]),
+                      interpretation="digital code word with a fixed 65280 idle register")
+        if path.is_file():
+            if json.loads(path.read_text()) != report:
+                raise ValueError("retained hardware register evidence changed")
+            return
+        atomic_json(path, report)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("check", "run"))
+    parser.add_argument("command", choices=("check", "run", "trigger"))
     args = parser.parse_args()
     if args.command == "check":
         config()
         print("valid scoped native Curry pilot")
+    elif args.command == "trigger":
+        audit_trigger_register()
     else:
         run()
 
