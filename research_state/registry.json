@@ -9273,6 +9273,72 @@
       "label": "严格截止的 n-back Hb 预测区间",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion/summary.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_hb_factorized",
+      "label": "双色形态、水平与振幅的同码率分解",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_factorized/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_codec_budget",
+      "label": "训练参数与输出码率双匹配的时序对照",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_budget/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_codec_transfer",
+      "label": "冻结词表的运动想象与 n-back 迁移",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_transfer/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_codec_utility",
+      "label": "同一词表的硬码恢复与任务效用",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_utility/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_lag",
+      "label": "真实、错配和打乱时滞的补全",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/lag/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_lag_contrast_v2_1",
+      "label": "同人条件内试次差异训练",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/lag_contrast_v2_1/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_joint_representation",
+      "label": "异步遮挡的生理与低标签读出",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/joint_representation/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_joint_residual",
+      "label": "以强同模态预测为锚点的残差训练",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/joint_residual/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_dispersion_tail",
+      "label": "严格截止预测的重尾分布拟合",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_tail/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_dispersion_calibration",
+      "label": "统一自由度的逐人预测区间校准",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_calibration/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_cmx_transfer_input",
+      "label": "独立心算数据的公开文件与校验",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_transfer/input/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22343,21 +22409,32 @@
       "execution": "running",
       "scientific_verdict": "unreviewed",
       "analysis_intent": "exploratory",
-      "summary": "在公开开发人群上比较等码率双色轨迹、模态缺失任务读出和严格截止的测量误差校准，逐项保留模型身份和逐人证据。",
+      "summary": "等码率、等字典参数的双色轨迹比较定位到有序六秒形态的重建收益。逐人校准、错配供体和强同模态对照限定了时序与任务主张。",
       "evidence_ids": [
         "e.open_v4_protocol",
         "e.open_v4_hb_shape_v2",
         "e.open_v4_task",
         "e.open_v4_task_gating",
-        "e.open_v4_dispersion"
+        "e.open_v4_dispersion",
+        "e.open_v4_hb_factorized",
+        "e.open_v4_codec_budget",
+        "e.open_v4_codec_transfer",
+        "e.open_v4_codec_utility",
+        "e.open_v4_lag",
+        "e.open_v4_lag_contrast_v2_1",
+        "e.open_v4_joint_representation",
+        "e.open_v4_joint_residual",
+        "e.open_v4_dispersion_tail",
+        "e.open_v4_dispersion_calibration",
+        "e.open_v4_cmx_transfer_input"
       ],
       "supersedes": [],
       "depends_on": [
         "main.four_stream_iteration_20261201"
       ],
       "headline": false,
-      "updated_at": "2026-12-01T22:30:00+08:00",
-      "next_step": "在相同词表上检验有序读出、跨任务重放和来源错配，并按实测取舍继续建模。"
+      "updated_at": "2026-12-01T22:49:00+08:00",
+      "next_step": "按预定终点在独立心算采集上评估冻结词表，检验同一模型上的任务读出和顺序组织。"
     }
   ]
 }

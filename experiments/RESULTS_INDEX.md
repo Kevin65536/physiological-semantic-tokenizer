@@ -52,6 +52,8 @@ The [EEG input and encoder diagnostics](runs/physiology_semantic_tokenizer/eeg_e
 
 The [EEG frozen-decoder run](runs/physiology_semantic_tokenizer/eeg_frozen_decoder/20261126_v1/) keeps the launch record, per-arm training and development monitor histories, integer reconstruction scores and fixed-window waveforms under the [decoder comparison contract](configs/physiology_semantic_tokenizer/eeg_frozen_decoder_v1.yaml).
 
+[开放研究协议](configs/physiology_semantic_tokenizer/open_research_v4.yaml)串联不同问题的实测证据。[等码率与参数的时间结构对照](runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_budget/summary.json)及[跨任务词表复验](runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_transfer/summary.json)评价双色轨迹。[同词表的任务读出](runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_utility/summary.json)比较压缩后的双模态输入与原始有序读出。[时滞训练与来源替换](runs/physiology_semantic_tokenizer/open_research/20261201_v4/lag/summary.json)和[按被试校准的 n-back 区间](runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_calibration/summary.json)分别检验 EEG 对测量值与预测误差的贡献。
+
 ## Git reading package and local archive
 
 Git keeps the linked conclusions, endpoint/comparison tables, compact run and
