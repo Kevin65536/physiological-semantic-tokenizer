@@ -1,0 +1,25 @@
+experiment_id: TK-OPEN-HB-FACTORIZED-v1
+predecessor: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_shape_v2/summary.json
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_factorized
+scope: inherit_open_hb_shape_v2_public_MA_WG
+shape_components:
+  level: {vocabulary: 16, bits: 4, coordinates: paired_color_means}
+  shapes: {vocabulary: 16, bits: 4, coordinates: paired_centered_unit_rms_waveform}
+  amplitudes: {levels_per_color: 4, bits_per_clip: 4, percentiles: [25, 60, 85, 99.5]}
+  division_floor_training_percentile: 5
+  widened_top_grid_multiplier: 4.0
+controls: [local, whole_residual, shape_residual, factorized_fit_grid, factorized_wide_grid, exact_amplitude_diagnostic]
+training:
+  seeds: [1301, 1327, 1361]
+  max_iterations_per_book: 100
+  waveform_standardization: inherit_frozen_task_color_fit_SD
+  weights: equal_training_subject
+  stopping: fixed_seeds_and_iteration_cap
+evaluation:
+  baseline: factorized_fit_grid
+  primary: centered_nmse
+  secondary: [wave_nmse, level_nmse, slope_mse, excursion_conditioned_centered_nmse, normalized_shape_nmse]
+  fit_support_percentile: 99.5
+  support_bins: per_color_train_percentile_on_centered_rms
+  diagnostic_exact_amplitude: measured_amplitude_is_supplied_to_decoder_for_bottleneck_attribution_only
+null: Widening the top amplitude code does not lower held-person centered error on clips outside training amplitude support.
