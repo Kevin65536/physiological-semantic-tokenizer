@@ -1,0 +1,299 @@
+{
+  "status": "completed",
+  "experiment_id": "PST-OPEN-STRICT-DISPERSION-v1",
+  "parent": {
+    "coordinate": "strict_common",
+    "source": "replayed_exact_registered_public_native_files",
+    "stage2_contract": "experiments/configs/physiology_semantic_tokenizer/four_stream_stage2_v1.yaml",
+    "strict_contract": "experiments/configs/physiology_semantic_tokenizer/four_stream_cutoff_coordinate_v2.yaml",
+    "evidence_contract": "experiments/configs/physiology_semantic_tokenizer/four_stream_evidence_v3.yaml",
+    "panel": "experiments/runs/physiology_semantic_tokenizer/four_stream_stage2/20261126_v1/panel.csv",
+    "panel_sha256": "975e9120ed2fbab877bd7ab23392005da9edbdccf17847000534b67ca32c45fe",
+    "eeg_sites": [
+      "F1",
+      "F2",
+      "P3",
+      "P4"
+    ],
+    "hb_sites": [
+      "AFF3h",
+      "AFF4h",
+      "P3h",
+      "P4h"
+    ],
+    "hz": {
+      "eeg": 200,
+      "hb": 10
+    },
+    "units": {
+      "eeg": "uV",
+      "hb": "uM"
+    },
+    "hb_colors": [
+      "HbO",
+      "HbR"
+    ],
+    "bands_hz": [
+      [
+        1,
+        4
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        8,
+        13
+      ],
+      [
+        13,
+        30
+      ],
+      [
+        30,
+        45
+      ]
+    ],
+    "horizon_starts_s": [
+      2,
+      4,
+      6
+    ],
+    "reference_v3_people": "experiments/runs/physiology_semantic_tokenizer/four_stream_evidence/20261126_v3/a/people.csv",
+    "reference_v3_selection": "experiments/runs/physiology_semantic_tokenizer/four_stream_evidence/20261126_v3/a/selection.csv",
+    "reference_v3_h_nmse_by_subject": {
+      "VP002": 1.894458111485566,
+      "VP005": 0.7774284283073661,
+      "VP014": 1.1348750107970103,
+      "VP019": 0.8504872166214248
+    }
+  },
+  "events": {
+    "train": 309,
+    "development": 91
+  },
+  "people": {
+    "train": 15,
+    "development": 4
+  },
+  "mean_ridge": 1.0,
+  "baseline_replay_max_abs": 1.7763568394002505e-15,
+  "source": {
+    "experiments/scripts/train_open_dispersion.py": "5fa7403ef36b06c3cd0a1c38306899ccdb2b7e384f6ac2a2428fb989a98a16bb",
+    "experiments/scripts/open_strict_panel.py": "cdfb591ba83481edbd6162fbd4e438cd044092c14de369801d3a357a9725710c",
+    "experiments/configs/physiology_semantic_tokenizer/open_dispersion_v1.yaml": "befa97fc1e2cb6ffa2cf4679145ffdf183c6ebf2cbf04cfba9b578fb430c35fb",
+    "src/inference/hb_forecast_mean.py": "61f50a6763788f400781a7db4db6ce776eadb35e4421837989b27a52d5a9d5af",
+    "src/inference/hb_forecast_dispersion.py": "080acb29597d9777df19ab681ab6699aa58b00f76ce1f3aeff66db2f21ae9d86"
+  },
+  "best": {
+    "hb": 1.0,
+    "paired": 1.0,
+    "donor": 1.0,
+    "condition": 0.1,
+    "constant": 0.0
+  },
+  "scale_parameters": {
+    "constant": 24,
+    "condition": 27,
+    "hb": 51,
+    "paired": 61,
+    "donor": 61
+  },
+  "summary": {
+    "condition_aligned": {
+      "nll": 1.4759051927114983,
+      "crps": 0.6560094130255887,
+      "signed_error": -0.12941956387922032,
+      "standardized_bias": -0.10702536075234917,
+      "coverage50": 0.5180747694334651,
+      "width50": 1.6719579523342132,
+      "coverage80": 0.7958868577075099,
+      "width80": 3.1767722648353782,
+      "coverage90": 0.8750617588932806,
+      "width90": 4.077343060006168
+    },
+    "constant_aligned": {
+      "nll": 1.464767772461252,
+      "crps": 0.6528888161025328,
+      "signed_error": -0.12941956387922032,
+      "standardized_bias": -0.10644444705349852,
+      "coverage50": 0.5157485177865613,
+      "width50": 1.6644218428302877,
+      "coverage80": 0.7914196310935442,
+      "width80": 3.1624534216949693,
+      "coverage90": 0.8764822134387352,
+      "width90": 4.058965023798751
+    },
+    "donor_aligned": {
+      "nll": 1.450679692905916,
+      "crps": 0.6634671138057964,
+      "signed_error": -0.12941956387922032,
+      "standardized_bias": -0.05161484023567235,
+      "coverage50": 0.5892827733860342,
+      "width50": 2.0009671779480525,
+      "coverage80": 0.8417119565217391,
+      "width80": 3.8019000566831505,
+      "coverage90": 0.9040678524374177,
+      "width90": 4.879685894562353
+    },
+    "donor_donor": {
+      "nll": 1.450178073353272,
+      "crps": 0.663384798784042,
+      "signed_error": -0.12941956387922032,
+      "standardized_bias": -0.05007174392366079,
+      "coverage50": 0.5874711791831357,
+      "width50": 2.000554160804148,
+      "coverage80": 0.8417531291172595,
+      "width80": 3.8011153112259914,
+      "coverage90": 0.9040884387351779,
+      "width90": 4.87867868467229
+    },
+    "hb_aligned": {
+      "nll": 1.4565348580446167,
+      "crps": 0.6654966730643165,
+      "signed_error": -0.12941956387922032,
+      "standardized_bias": -0.04766702982641374,
+      "coverage50": 0.5900650527009222,
+      "width50": 2.0170162903533733,
+      "coverage80": 0.8420207509881423,
+      "width80": 3.832393870892575,
+      "coverage90": 0.9049118906455863,
+      "width90": 4.918824281382271
+    },
+    "paired_aligned": {
+      "nll": 1.4504672532629412,
+      "crps": 0.6622792224187567,
+      "signed_error": -0.12941956387922032,
+      "standardized_bias": -0.04990140092868489,
+      "coverage50": 0.5860095520421607,
+      "width50": 1.9945574533954376,
+      "coverage80": 0.8407444005270093,
+      "width80": 3.7897213800869163,
+      "coverage90": 0.9049736495388669,
+      "width90": 4.864054732376326
+    },
+    "paired_donor": {
+      "nll": 1.450616792713602,
+      "crps": 0.6623856787691123,
+      "signed_error": -0.12941956387922032,
+      "standardized_bias": -0.04991023419141047,
+      "coverage50": 0.587409420289855,
+      "width50": 1.9947776142600948,
+      "coverage80": 0.8402709156785244,
+      "width80": 3.7901396925975086,
+      "coverage90": 0.9040472661396575,
+      "width90": 4.864591630671132
+    }
+  },
+  "gains_nll": {
+    "constant_aligned_minus_hb_aligned": {
+      "mean": 0.008232914416635151,
+      "people": {
+        "VP002": 0.15942543863306247,
+        "VP005": -0.034332526699033306,
+        "VP014": -0.05147625749167162,
+        "VP019": -0.04068499677581694
+      },
+      "positive": 1,
+      "leave_one_person_out": [
+        -0.04216459365550729,
+        0.022421394788524635,
+        0.028135971719404074,
+        0.024538884814119182
+      ]
+    },
+    "condition_aligned_minus_hb_aligned": {
+      "mean": 0.019370334666881595,
+      "people": {
+        "VP002": 0.1719048905766185,
+        "VP005": -0.02671470958447464,
+        "VP014": -0.045434609748942645,
+        "VP019": -0.022274232575674846
+      },
+      "positive": 1,
+      "leave_one_person_out": [
+        -0.03147451730303071,
+        0.03473201608400034,
+        0.04097198280548967,
+        0.03325185708106707
+      ]
+    },
+    "hb_aligned_minus_paired_aligned": {
+      "mean": 0.006067604781675562,
+      "people": {
+        "VP002": 0.0054314467307499115,
+        "VP005": 0.008977697914863247,
+        "VP014": 0.010424299141821525,
+        "VP019": -0.0005630246607324363
+      },
+      "positive": 3,
+      "leave_one_person_out": [
+        0.006279657465317445,
+        0.005097573737279666,
+        0.0046153733282935745,
+        0.008277814595811561
+      ]
+    },
+    "donor_donor_minus_paired_aligned": {
+      "mean": -0.0002891799096691461,
+      "people": {
+        "VP002": 0.004458121493064793,
+        "VP005": -0.0036711353283198633,
+        "VP014": 0.0026813533530649636,
+        "VP019": -0.004625059156486477
+      },
+      "positive": 2,
+      "leave_one_person_out": [
+        -0.0018716137105804591,
+        0.0008381385632144264,
+        -0.0012793576639138493,
+        0.0011561131726032976
+      ]
+    },
+    "paired_donor_minus_paired_aligned": {
+      "mean": 0.0001495394506607628,
+      "people": {
+        "VP002": 0.00579712431001389,
+        "VP005": -0.006038174351449488,
+        "VP014": -0.00025838805095101947,
+        "VP019": 0.0010975958950296683
+      },
+      "positive": 2,
+      "leave_one_person_out": [
+        -0.0017329888357902796,
+        0.0022121107180308464,
+        0.0002855152845313569,
+        -0.00016647936412887235
+      ]
+    }
+  },
+  "cases": [
+    {
+      "selection": "first",
+      "event": "simultaneous_eeg_nirs|VP002|cnt_nback|event=00000|offset=-5|duration=30",
+      "row": 0
+    },
+    {
+      "selection": "random_remaining",
+      "event": "simultaneous_eeg_nirs|VP019|cnt_nback|event=00016|offset=-5|duration=30",
+      "row": 82
+    },
+    {
+      "selection": "largest_remaining_error",
+      "event": "simultaneous_eeg_nirs|VP002|cnt_nback|event=00003|offset=-5|duration=30",
+      "row": 3
+    }
+  ],
+  "elapsed_s": 25.151819958118722,
+  "affinity": [
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    51
+  ],
+  "head": "9e46eda87dd2808aa35070f7b24c6e82fca9ea5a"
+}

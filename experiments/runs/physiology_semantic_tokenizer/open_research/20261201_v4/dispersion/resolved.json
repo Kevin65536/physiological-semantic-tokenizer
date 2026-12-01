@@ -1,0 +1,73 @@
+{
+  "source": {
+    "experiments/scripts/train_open_dispersion.py": "5fa7403ef36b06c3cd0a1c38306899ccdb2b7e384f6ac2a2428fb989a98a16bb",
+    "experiments/scripts/open_strict_panel.py": "cdfb591ba83481edbd6162fbd4e438cd044092c14de369801d3a357a9725710c",
+    "experiments/configs/physiology_semantic_tokenizer/open_dispersion_v1.yaml": "befa97fc1e2cb6ffa2cf4679145ffdf183c6ebf2cbf04cfba9b578fb430c35fb",
+    "src/inference/hb_forecast_mean.py": "61f50a6763788f400781a7db4db6ce776eadb35e4421837989b27a52d5a9d5af",
+    "src/inference/hb_forecast_dispersion.py": "080acb29597d9777df19ab681ab6699aa58b00f76ce1f3aeff66db2f21ae9d86"
+  },
+  "config": {
+    "experiment_id": "PST-OPEN-STRICT-DISPERSION-v1",
+    "parent": "four_stream_evidence_v3.yaml",
+    "output": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion",
+    "scope": {
+      "dataset": "simultaneous_eeg_nirs",
+      "record": "cnt_nback",
+      "coordinate": "strict_common",
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "test": "forbidden",
+      "protected": "forbidden"
+    },
+    "proposal": {
+      "question": "Can a recent measured EEG state inform uncertainty in future HbO and HbR on top of optical history and n-back condition?",
+      "intervention": "Keep the strong nested Hb + condition mean fixed across all arms. Fit a positive Gaussian variance model per cell with a shared event multiplier. Fit EEG log-power level and temporal variability in addition to optical roughness and condition. All scale parameters train from scratch.",
+      "rationale": "Previous nested mean regression chose zero EEG weight. A change in conditional dispersion is a different, falsifiable relationship relevant to the reliability of the forecast.",
+      "controls": "Constant cell scales, n-back condition, Hb history plus condition, separately trained real and same-person same-record same-condition disjoint EEG donor inputs, and crossed test substitutions. Diagnostics include signed mean error, calibration and sharpness.",
+      "first_fit": "15 training participants, 3 disjoint outer selection folds, 4 previously used validation participants. Regularization chosen using strictly nested mean OOF residuals from within each outer training set. Deterministic convex optimization on CPU.",
+      "decision": "A gain in proper score compared with optical history and both matched donor controls plus subject consistency motivates replication; improved optical-only intervals motivate testing a deployable optical quality indicator. Poor calibration motivates grouped posthoc calibration on training people and a versioned distributional follow-up. Retain the original estimates."
+    },
+    "mean": {
+      "folds": 3,
+      "ridge": [
+        0.001,
+        0.01,
+        0.1,
+        1,
+        10,
+        100,
+        1000,
+        10000
+      ]
+    },
+    "dispersion": {
+      "penalties": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "arms": [
+        "constant",
+        "condition",
+        "hb",
+        "paired",
+        "donor"
+      ],
+      "intervals": [
+        0.5,
+        0.8,
+        0.9
+      ],
+      "anchor": "strict whole-Hb-history and condition linear kernel ridge, as in continuous H",
+      "hb_features": "Per site/color log temporal SD, log RMS adjacent difference, log absolute change between final and first 2 s, with 1e-8 floor; condition.",
+      "eeg_features": "Mean and temporal SD of five Hann log-band energy trajectories averaged over four EEG sites. All input windows end at or before +4 s.",
+      "endpoints": "Negative marginal Gaussian log likelihood in natural logs on µM, averaged over cells within trial, trials within person, then people. Positive contrasts favor augmented model. Secondary CRPS, per-person marginal coverage, interval width in µM and signed residual bias. Leave-one-person-out effects are descriptive.",
+      "decisions": "Favor EEG follow-up if modeling its aligned content beats the Hb-only arm, beats the independently fitted donor under matched test inputs, and benefits from correct EEG at inference, with a majority of participants for each comparison.",
+      "examples": "First lexicographic event, seeded random event among remaining, and remaining event with highest mean within-cell training-variance-standardized squared error of the common mean. Show all three horizons from paired predictions and fixed 90% marginal intervals for this event's first Hb site.",
+      "case_seed": 1201
+    }
+  }
+}
