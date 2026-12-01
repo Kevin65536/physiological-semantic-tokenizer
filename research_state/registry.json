@@ -9243,6 +9243,36 @@
       "label": "四路后续周期的执行及恢复记录",
       "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/summary.json",
       "role": "decision"
+    },
+    {
+      "id": "e.open_v4_protocol",
+      "label": "开放生理表示研究协议",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_research_v4.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v4_hb_shape_v2",
+      "label": "等码率 Hb 轨迹与形态损失",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_shape_v2/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_task",
+      "label": "有序属性上的多模态训练与模态缺失",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/task/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_task_gating",
+      "label": "依训练人折校准的门控与固定融合",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/task_gating/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v4_dispersion",
+      "label": "严格截止的 n-back Hb 预测区间",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22302,6 +22332,32 @@
       "headline": false,
       "updated_at": "2026-12-01T20:27:23+08:00",
       "next_step": "出现新的合规同步重复测量或训练人内可靠的生理、任务增量依据后，按续行记录冻结新版本并复核。"
+    },
+    {
+      "state_id": "main.open_research_v4@2026-12-01.running",
+      "entity": "main.open_research_v4",
+      "label": "生理表示、双模态时序和应用的开放实验",
+      "track": "main",
+      "order": 293,
+      "entity_kind": "aggregate",
+      "execution": "running",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "在公开开发人群上比较等码率双色轨迹、模态缺失任务读出和严格截止的测量误差校准，逐项保留模型身份和逐人证据。",
+      "evidence_ids": [
+        "e.open_v4_protocol",
+        "e.open_v4_hb_shape_v2",
+        "e.open_v4_task",
+        "e.open_v4_task_gating",
+        "e.open_v4_dispersion"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.four_stream_iteration_20261201"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-01T22:30:00+08:00",
+      "next_step": "在相同词表上检验有序读出、跨任务重放和来源错配，并按实测取舍继续建模。"
     }
   ]
 }

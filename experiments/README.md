@@ -5,6 +5,8 @@ semantic/tokenizer experiments, reporting, and retained replay.
 This page owns the entrypoint/config/test map. Execution and scientific verdicts
 come from the [project registry view](../docs/PROJECT_STATUS.md).
 
+The [open research protocol](configs/physiology_semantic_tokenizer/open_research_v4.yaml) links the versioned branch designs. The two-color trajectory codec, missing-instrument task reader and forecast-dispersion entrypoints are [Hb shape](scripts/train_open_hb_shape.py), [task reader](scripts/train_open_task_reader.py) and [strict n-back dispersion](scripts/train_open_dispersion.py). Their targeted suites are [Hb](../tests/test_open_hb_shape.py), [task](../tests/test_open_task_reader.py) and [dispersion](../tests/test_open_dispersion.py).
+
 ## Task navigation
 
 | Task | Start here |
