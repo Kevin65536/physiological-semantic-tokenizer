@@ -1,0 +1,41 @@
+experiment_id: TK-OPEN-LAG-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/lag
+panel_contract: fixed_span_reader_v1.yaml
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tasks: {mental_arithmetic: eeg_fnirs_single_trial, wg: simultaneous_eeg_nirs}
+support:
+  start_s: -5
+  stop_s: 25
+  gap_s: [3, 15]
+  sites_per_modality: 4
+  sample_rates_hz: [200, 10]
+  bin_s: 1
+  eeg_bands_hz: [[4, 8], [8, 13], [13, 30], [30, 45]]
+  eeg_offsets_s: [0, 1, 2, 4, 6, 8]
+  donor_minimum_s: 30
+arms: [paired, hb_only, scrambled, donor_fit]
+training:
+  seeds: [612011, 612043]
+  person_folds: 2
+  epochs: [6, 12, 24, 48]
+  selection_tolerance_nmse: 0.005
+  batch: 64
+  lr: 0.0015
+  weight_decay: 0.002
+  hb_width: 40
+  eeg_heads: 3
+  eeg_head_width: 6
+resources: {workers: 6, torch_threads: 1, blas_threads: 1, feature_batch: 128}
+scoring:
+  practical_margin_nmse: 0.02
+  bootstrap_people: 2000
+  seed: 61201
+  target: Offline measured HbO/HbR one-second mean level relative to the same event's visible first five seconds. Score every second and both colors at all four native positions in [3,15) s.
+  denominator: Within each task, pool fit events and hidden seconds for SD per optical position and chromophore. Average squared scaled error within person before equally averaging people. Separately report each seed, per-color, per-site and fixed/random/difficult views.
+  primary_contrasts: [hb_only, scrambled, paired_donor, donor_fit]
+  direction: Reference NMSE minus paired NMSE. Positive favors paired distributed lag.
+interventions:
+  timing: The EEG input is a one-second Hann-periodogram band energy and RMS per site. Offset zero means the same event second. Larger offsets sample one-second EEG bins earlier than the Hb bin. The per-event lag scrambling preserves the complete lag-bank feature values at every target second while removing across-event lag-index semantics. Its separately fitted model has the same dimensions and training opportunity.
+  trial: A full EEG event from the same split, task, person, record and condition is replayed at the same timestamp relative to its marker. Its EEG and Hb clock windows are each disjoint by at least 30 seconds. Donor is tested at frozen paired weights and with separate equal-budget fitting.
+  optical: Every arm receives the same ordered summaries of visible seconds and predicts a residual above interpolation from the nearest visible Hb samples. The Hb-only arm fills the same source path with six contiguous two- to four-second blocks of visible Hb. It has the exact parameter count of the EEG arms.
+interpretation: Bidirectionally filtered measurement and Hb visible on both sides support offline recovery. Fitted offsets are model response coordinates. Reused public development people support exploratory conclusions.

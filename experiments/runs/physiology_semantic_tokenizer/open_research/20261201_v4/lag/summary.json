@@ -1,0 +1,285 @@
+{
+  "status": "completed",
+  "identity": {
+    "experiment_id": "TK-OPEN-LAG-v1",
+    "panel": {
+      "schema": "fixed_expanded_four_site_v1",
+      "parent_seed": 17,
+      "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+      "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+      "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+      "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc",
+      "array_sha256": {
+        "train": "d79fbbcebc7214938be4d157769168f13e019d81f27bee44033e83fcfc1dcc68",
+        "validation": "35ab8dfc777fee40c96209f17fe7a0d68e2bb98bcac3c427de1afe4a6a92144e"
+      }
+    },
+    "config_sha256": "eebbf7aef3a044e9c56f9fdf302078b5831b7e4e7cdd526c22ccfa719aeee712",
+    "sources": {
+      "experiments/scripts/train_open_lag.py": "914bce2812b1c72eb5fc00fab27b9c9c917558a61f9534dc7ad293538053ba77",
+      "src/foundation/open_lag.py": "9add4cee725717cc2fdb6e32db333baf9325bd9a01af7cd32945f3ed70498859",
+      "experiments/scripts/train_fixed_span_reader.py": "e4f75cfbc396b6e3690f64b3b214154f8cdbde296946977514138aa1cdfd34cc"
+    },
+    "git_head": "e68ef74fd4046c3c6224c60e6e10ec7829e8ce3b"
+  },
+  "runtime": {
+    "cpu_affinity": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      14
+    ],
+    "workers": 6,
+    "numerical_threads": 1,
+    "unit": "pst-open-lag-v4-20261201",
+    "pid": 4112963,
+    "supervisor": "4112963",
+    "invocation_id": "cf07d985102c43a2b721d127df9f3a3f",
+    "python": "/SSD_2/pid-mcm-implementation/.venv/bin/python",
+    "command": [
+      "experiments/scripts/train_open_lag.py",
+      "run",
+      "--workers",
+      "6"
+    ],
+    "working_directory": "/SSD_2/pid-mcm-implementation"
+  },
+  "budget": {
+    "mental_arithmetic": {
+      "epochs": 6,
+      "mean_held_nmse": {
+        "6": 0.40319192223250866,
+        "12": 0.41603036783635616,
+        "24": 0.4548975136131048,
+        "48": 0.5054583102464676
+      },
+      "still_improving_at_cap": false
+    },
+    "wg": {
+      "epochs": 6,
+      "mean_held_nmse": {
+        "6": 0.41895396808783214,
+        "12": 0.41585699866215386,
+        "24": 0.4373870104551315,
+        "48": 0.48643313224116963
+      },
+      "still_improving_at_cap": false
+    }
+  },
+  "tasks": {
+    "mental_arithmetic": {
+      "events": 190,
+      "people": 4,
+      "effects": [
+        {
+          "reference": "linear_hb",
+          "people": 4,
+          "positive_people": 4,
+          "paired_nmse": 0.11385563015937805,
+          "reference_nmse": 0.13933151960372925,
+          "delta_nmse": 0.025475885719060898,
+          "person_bootstrap_95": [
+            0.01835157722234726,
+            0.034607090055942535
+          ],
+          "seed_delta_nmse": {
+            "612011": 0.023682935163378716,
+            "612043": 0.02726883441209793
+          }
+        },
+        {
+          "reference": "hb_only",
+          "people": 4,
+          "positive_people": 2,
+          "paired_nmse": 0.11385563015937805,
+          "reference_nmse": 0.11292899399995804,
+          "delta_nmse": -0.0009266380220651627,
+          "person_bootstrap_95": [
+            -0.0029632672667503357,
+            0.0004648938775062561
+          ],
+          "seed_delta_nmse": {
+            "612011": -0.0016705002635717392,
+            "612043": -0.0001827739179134369
+          }
+        },
+        {
+          "reference": "scrambled",
+          "people": 4,
+          "positive_people": 1,
+          "paired_nmse": 0.11385563015937805,
+          "reference_nmse": 0.11379942297935486,
+          "delta_nmse": -5.6216493248939514e-05,
+          "person_bootstrap_95": [
+            -0.00016713514924049377,
+            4.021264612674713e-05
+          ],
+          "seed_delta_nmse": {
+            "612011": -9.164772927761078e-05,
+            "612043": -2.078711986541748e-05
+          }
+        },
+        {
+          "reference": "paired_donor",
+          "people": 4,
+          "positive_people": 1,
+          "paired_nmse": 0.11385563015937805,
+          "reference_nmse": 0.11366554349660873,
+          "delta_nmse": -0.00019008666276931763,
+          "person_bootstrap_95": [
+            -0.0005563721060752869,
+            0.00023996829986572266
+          ],
+          "seed_delta_nmse": {
+            "612011": 0.0002385322004556656,
+            "612043": -0.0006187073886394501
+          }
+        },
+        {
+          "reference": "donor_fit",
+          "people": 4,
+          "positive_people": 1,
+          "paired_nmse": 0.11385563015937805,
+          "reference_nmse": 0.11337477713823318,
+          "delta_nmse": -0.0004808567464351654,
+          "person_bootstrap_95": [
+            -0.001016991212964058,
+            -3.614649176597595e-05
+          ],
+          "seed_delta_nmse": {
+            "612011": -0.00021621957421302795,
+            "612043": -0.0007454995065927505
+          }
+        },
+        {
+          "reference": "paired_scramble",
+          "people": 4,
+          "positive_people": 2,
+          "paired_nmse": 0.11385563015937805,
+          "reference_nmse": 0.11384670436382294,
+          "delta_nmse": -8.920207619667053e-06,
+          "person_bootstrap_95": [
+            -6.683170795440674e-05,
+            4.60892915725708e-05
+          ],
+          "seed_delta_nmse": {
+            "612011": 7.077865302562714e-05,
+            "612043": -8.862465620040894e-05
+          }
+        }
+      ],
+      "screen_positive": false
+    },
+    "wg": {
+      "events": 238,
+      "people": 5,
+      "effects": [
+        {
+          "reference": "linear_hb",
+          "people": 5,
+          "positive_people": 4,
+          "paired_nmse": 1.8360707759857178,
+          "reference_nmse": 1.8820968866348267,
+          "delta_nmse": 0.046025898307561874,
+          "person_bootstrap_95": [
+            0.010021112300455574,
+            0.0806589350104332
+          ],
+          "seed_delta_nmse": {
+            "612011": 0.051635466516017914,
+            "612043": 0.04041632264852524
+          }
+        },
+        {
+          "reference": "hb_only",
+          "people": 5,
+          "positive_people": 3,
+          "paired_nmse": 1.8360707759857178,
+          "reference_nmse": 1.8720289468765259,
+          "delta_nmse": 0.03595815598964691,
+          "person_bootstrap_95": [
+            -0.0008781731012277305,
+            0.10031113773584366
+          ],
+          "seed_delta_nmse": {
+            "612011": 0.04180729761719704,
+            "612043": 0.030109012499451637
+          }
+        },
+        {
+          "reference": "scrambled",
+          "people": 5,
+          "positive_people": 4,
+          "paired_nmse": 1.8360707759857178,
+          "reference_nmse": 1.8372739553451538,
+          "delta_nmse": 0.0012032747035846114,
+          "person_bootstrap_95": [
+            5.439519736682996e-05,
+            0.0032608150504529476
+          ],
+          "seed_delta_nmse": {
+            "612011": 0.0010079533094540238,
+            "612043": 0.0013984829420223832
+          }
+        },
+        {
+          "reference": "paired_donor",
+          "people": 5,
+          "positive_people": 2,
+          "paired_nmse": 1.8360707759857178,
+          "reference_nmse": 1.8360865116119385,
+          "delta_nmse": 1.5503168469876982e-05,
+          "person_bootstrap_95": [
+            -0.0015293837059289217,
+            0.0018724978435784578
+          ],
+          "seed_delta_nmse": {
+            "612011": 0.00032430290593765676,
+            "612043": -0.00029330849065445364
+          }
+        },
+        {
+          "reference": "donor_fit",
+          "people": 5,
+          "positive_people": 3,
+          "paired_nmse": 1.8360707759857178,
+          "reference_nmse": 1.83930242061615,
+          "delta_nmse": 0.003231444861739874,
+          "person_bootstrap_95": [
+            -0.00015994012937881052,
+            0.007925284095108509
+          ],
+          "seed_delta_nmse": {
+            "612011": 0.005429449491202831,
+            "612043": 0.0010334223043173552
+          }
+        },
+        {
+          "reference": "paired_scramble",
+          "people": 5,
+          "positive_people": 3,
+          "paired_nmse": 1.8360707759857178,
+          "reference_nmse": 1.8360860347747803,
+          "delta_nmse": 1.5467405319213867e-05,
+          "person_bootstrap_95": [
+            -0.00029764772625640035,
+            0.00034018754377029836
+          ],
+          "seed_delta_nmse": {
+            "612011": -0.00022933780564926565,
+            "612043": 0.00026025474653579295
+          }
+        }
+      ],
+      "screen_positive": false
+    }
+  },
+  "elapsed_seconds": 14.487349406816065
+}
