@@ -9,6 +9,8 @@ execution and scientific verdicts live in `research_state/registry.json`._
 
 独立采集迁移以 [CMx7-MM 光学来源](../experiments/configs/physiology_semantic_tokenizer/open_cmx_source_v1.yaml)、[冻结词表主比较](../experiments/configs/physiology_semantic_tokenizer/open_cmx_codec_v1.yaml)与[预设等参数次要比较](../experiments/configs/physiology_semantic_tokenizer/open_cmx_budget_v1.yaml)为准。外部校准被试与评估被试分开。另行登记的[公开任务组合](../experiments/configs/physiology_semantic_tokenizer/open_cmx_context_utility_v2.yaml)按人和同一访视内的会话分组，比较两种任务记录，并核对顺序、按键和任务开始前的信号。两项研究的研究对象、来源边界和判据分别冻结。
 
+[独立心电参考的系统生理估计](../experiments/configs/physiology_semantic_tokenizer/open_research_v6.yaml)先核验原生心电能否提供可信的窗口心率，再检验头皮脑电和光学脉动的跨人测量用途。
+
 [新采集的时序与光学对照研究](../experiments/configs/physiology_semantic_tokenizer/open_research_v5.yaml)使用同一右上肢的方向任务。原生事件表显示两个方向在小节内逐次交替。[日程序列核验](../experiments/configs/physiology_semantic_tokenizer/open_mind_schedule_replay_v1.yaml)分别评价未知和已知起始方向的条件，并核对替换脑电的实际方向。生理比较单独使用已知指令及双设备事件时间。飞行任务的短间距光学参考先核对原生通道及指令是否可配对。
 
 ## 四分支固定词表的生理与任务读出

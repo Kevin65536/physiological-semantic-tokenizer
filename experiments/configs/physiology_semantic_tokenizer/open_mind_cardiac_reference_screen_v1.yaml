@@ -1,0 +1,12 @@
+experiment_id: TK-OPEN-MIND-CARDIAC-REFERENCE-SCREEN-v1
+parent: open_research_v6.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/mind_cardiac_reference_screen_v1
+source_contract: open_mind_source_v5_1.yaml
+source_manifest_sha256: e5f7f5e4bd40d114413811e04c8e694b4649591f7c8e43500168c6fc04a75b11
+scope: Technical ECG reference survey of run-01 for every fourth person in the ordered original 13-person fitting roster (indices 0, 4, 8 and 12). Keep the existing sub-01/run-01 audit as the first record. Only the three other named training records are newly read. No validation, model training or heart-rate performance scoring.
+records: [sub-01, sub-17, sub-23, sub-28]
+run: run-01
+reuse_sub01_reference_sha256: 484042f37e019bc9bf752859f5fecacfe7930e4e4e8af4bc8ffb087118e133d0
+reference: Freeze the exact ecg_reference_v2.json source detector, including the 50 Hz notch, distinct QRS estimators, 60 ms agreement, 90% agreement threshold and separately valid continuous intervals. Report all native 30-second windows and reasons by record. No changes in thresholds from review of these participants.
+waveform_review: Preserve predetermined ECG-only examples distributed across both halves and show separately detected peaks on the raw and filtered lead. Keep raw examples local. Inspect for a repeating ventricular waveform independent of labeled event timing. Technical threshold-passing without an identifiable reference remains uncertain.
+outcome: Record whether and in which acquisitions the independent lead supports a reference, along with excluded windows and detector disagreement. The result informs feasibility of a broader training-only census; it does not authorize prediction claims or derive labels from scalp or optics.

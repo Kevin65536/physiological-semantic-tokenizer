@@ -9561,6 +9561,30 @@
       "label": "四位编码显式传输双色相关符号的跨仪器比较",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/hb_shape_polarity_v1/summary.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v6_protocol",
+      "label": "独立心电参照的双仪器系统生理估计",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_research_v6.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v6_pilot_reference",
+      "label": "首条训练记录的心电参考与仪器支持检查",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/mind_cardiac_pilot/public_summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v6_mind_reference_screen",
+      "label": "四份 MIND 训练记录的独立 ECG 波形与标签复核",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/mind_cardiac_reference_screen_v1/public_summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v6_cmx_ecg_protocol",
+      "label": "CMx 独立胸部 ECG 单记录技术合同",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_cmx_cardiac_pilot_v1.yaml",
+      "role": "protocol"
     }
   ],
   "records": [
@@ -22821,6 +22845,31 @@
         "cmx_people_better_shape_with_explicit_sign_vs_mind_joint": 19,
         "mind_people_worse_shape_when_reallocating_one_bit_to_sign": 6
       }
+    },
+    {
+      "state_id": "main.open_research_v6@2026-12-02.running",
+      "entity": "main.open_research_v6",
+      "label": "脑电与光学对独立心电参考的系统生理估计",
+      "track": "main",
+      "order": 295,
+      "entity_kind": "aggregate",
+      "execution": "running",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "MIND 四份训练记录的 136 个候选窗均未通过独立 ECG 参考核验，未做实测心率拟合。CMx 发布清单与论文确认有独立胸部心电，已限定同一公开校准记录的波形和时轴核验。",
+      "evidence_ids": [
+        "e.open_v6_protocol",
+        "e.open_v6_pilot_reference",
+        "e.open_v6_mind_reference_screen",
+        "e.open_v6_cmx_ecg_protocol"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.open_research_v5"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T03:18:00+08:00",
+      "next_step": "核验 CMx 校准记录的 Delsys ECG 导出、R 峰和共同观测机会，再决定整段或逐窗心率估计是否有独立参考。"
     }
   ]
 }

@@ -1,0 +1,17 @@
+experiment_id: TK-OPEN-CMX-CARDIAC-PILOT-v1
+parent: open_research_v6.yaml
+predecessor_source: open_cmx_source_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/cmx_cardiac_pilot
+release: {name: OpenNeuro ds007554, version: 1.0.0, license: CC0, publisher: https://doi.org/10.18112/openneuro.ds007554.v1.0.0, acquisition: https://arxiv.org/html/2603.22933v2}
+scope: One public MIND-independent technical record from the CMx v4 calibration roster, sub-001/ses-01 mentalarithmetic. Versioned expansion of the allowed asset types to one Delsys ECG sidecar and one compressed time series only. Reuse the already receipted same-record EEG/optical sources and their central registry/loader. No other physiological streams, tasks, sessions, participants, protected or test data. No classifier or HR accuracy evaluation at this stage.
+root: data/CMx7-MM_ds007554_v1.0.0
+base_url: https://data.nemar.org/on007554/v1.0.0/
+assets:
+  - path: sub-001/ses-01/beh/sub-001_ses-01_task-mentalarithmetic_recording-ECG_physio.json
+    bytes: 427
+    sha256: 443654ed9664040c79b2203b1c80d3ab4b42605d4a26a1ae8bedc63f8c39ecfd
+  - path: sub-001/ses-01/beh/sub-001_ses-01_task-mentalarithmetic_recording-ECG_physio.tsv.gz
+    bytes: 3382277
+    sha256: b058d074e9a97d886610fc039528cf0b80c5ab88d94028b730e1246d0d2f2771
+observations: Verify receipt, compressed file, actual columns, finite samples, measured sampling rate/units, elapsed length, and whether any physical common timing anchor exists in the export. Qualify the independent ECG itself with two fixed peak detectors, fixed 50 Hz line removal, 60 ms maximum difference, at least 90% agreement within nonoverlapping 30 s ECG windows, and fixed ECG-only waveform views. Record all failures. Explicitly distinguish recording-specific elapsed time, publisher acquisition synchronization and any verifiable common timeline.
+decision: A qualified ECG can support an independent file-level cardiac summary for the associated task recording even when the exact inter-device start offset is unknown. Beat-level alignment or a claim about simultaneous short-window changes requires stronger timing evidence. Do not estimate a clock shift against the target ECG.

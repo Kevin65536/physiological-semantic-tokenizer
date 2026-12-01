@@ -1,0 +1,22 @@
+experiment_id: TK-OPEN-MIND-CARDIAC-RATE-v1
+parent: open_research_v6.yaml
+source_contract: open_mind_source_v5_1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/mind_cardiac_rate_v1
+source_manifest_sha256: e5f7f5e4bd40d114413811e04c8e694b4649591f7c8e43500168c6fc04a75b11
+scope: Earlier public automatic-marker MIND train/ordinary development roster only. Training and validation people and physical acquisitions remain disjoint. No participant from either role supplies evaluation labels to model selection. This endpoint is exploratory in the previously examined cohort.
+window: Nonoverlapping 30-second windows independently on each native clock per acquisition half, from the first native direction pulse through the last direction plus its ten-second duration. Keep the two devices' valid window bounds. Extract ECG and scalp EEG on the electrical clock and original measured three-wavelength absorbance on the optical clock. The model receives no absolute clock, event identity, acquisition index or direction.
+reference: Localize ventricular QRS/R peaks using only the independently labelled original ECG column. Keep the prefit target audit, window validity and rejection reason. Formal rate fitting requires a qualified ECG reference recipe; ECG measures and validity do not enter any predictor. Only whole intervals inside the window define its rate. No clinical or beat-level timing endpoint.
+primary: Participant-balanced mean absolute error in bpm on ECG-qualified, jointly observed windows with non-overlapping same-person, same-record, same-half donor opportunities. Each person weighs equally; average windows within half, halves within run, runs within person. Compare true fusion against independently trained optical-only, scalp-only, independent fitted source donors, strong waveform-derived estimators and a fitting-population median. Report within-person centered error and RMSE separately.
+feature_contract: 36–198 bpm, one-bpm interpolation grid. Native multi-channel spectral and autocorrelation features are computed within each window. A 30-second source supports about 2 bpm native Fourier spacing. Scalp excludes the physical ECG lead and all auxiliary/trigger columns. Raw absorbance retains pulsatile bandwidth.
+training:
+  group_folds: 3
+  regularization: [0.01, 0.1, 1.0]
+  arms: [eeg, optical, fusion, quality_only, donor_eeg_fit, donor_optical_fit, eeg_common_removed, fusion_common_removed, dropout]
+  minimum_scorable_participants: {train: 6, validation: 3}
+  grid_support: A qualified held rate outside the model grid remains in scoring. Such fitting rows are retained in the ledger and excluded only from the grid likelihood training.
+  dropout: Show the full pair, EEG-only and optical-only training views at one third their original weights. Also observe each same missing-port intervention at inference. Report operational missing-modality outcomes only where real source unavailability is observed separately.
+donor: For each modality, choose a different jointly observed, nonoverlapping window in the same participant, run and half without inspecting ECG/target/quality. Prefer a half-cycle chronological shift with at least one full intervening 30-second window. Report separation and the observed distribution of target-rate differences only after assignment.
+quality: Use the bottom quartile of the fitting population's modality-only periodicity_clarity as the natural low-quality definition for held scoring; record all strata, their sample counts and participants. ECG quality governs scoring alone. A time-only training baseline is an explicitly identified negative control and is separate from waveform-based estimators.
+optical_alias_diagnostic: For the nominal 47.619 Hz optical sampler, 50 Hz interference could alias to about 142.86 bpm. Report the frequency of reference and predicted rates within 2 bpm of that line for each full-input reference and fit. Do not use any ECG labels to shift or filter a candidate frequency.
+uncertainty: Exploratory 4000-draw paired percentile bootstrap across people at frozen fitted settings; no multiplicity adjustment. Summarize observed information and whether each true source beats donor/substitution and both strong single-modality alternatives, with error magnitudes in bpm.
+resources: Bound numerical libraries to one thread per worker; choose record preparation and fitting worker counts from local pilot throughput, physical cores and memory before launch.
