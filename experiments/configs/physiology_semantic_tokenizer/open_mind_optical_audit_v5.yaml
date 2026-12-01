@@ -1,0 +1,11 @@
+experiment_id: TK-OPEN-MIND-OPTICAL-AUDIT-v5
+source_contract: open_mind_source_supplements_v5.yaml
+paired_primary: source_pilot.json
+optical_receipt: source_vendor_optical_pilot.json
+scope: {split: train, subject: sub-01, run: run-01, use: academic_noncommercial}
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/optical_audit
+wavelengths_nm: [780, 805, 830]
+comparisons: [prahl_three_wavelength, labnirs_published_reference, prahl_two_end_wavelength]
+alignment: Match the vendor TXT optical time and sample support to the same original BIDS samples and physical channel number. Require one unique contiguous offset, per-wavelength agreement and relative-time difference within 2 ms. Keep native clocks. No correlation-based alignment or color reassignment.
+scoring: Compare centered vendor HbO and HbR numeric traces to fixed transforms of native signed absorbance. Report Pearson correlation, native-number normalized squared error, signed slope, and ratio of root mean square amplitude per color over pairs. Valid support requires finite three-wavelength absorbance and both vendor colors together.
+interpretation: This is a one-record wiring and scale diagnostic. Three-wavelength indices retain a relative model coordinate. Native numbers from the vendor export do not establish absolute tissue concentration or generalization.

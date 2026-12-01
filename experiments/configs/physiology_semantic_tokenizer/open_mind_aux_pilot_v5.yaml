@@ -1,0 +1,19 @@
+experiment_id: TK-OPEN-MIND-AUX-PILOT-v5
+source: open_mind_source_supplements_v5.yaml
+analysis: open_mind_direction_v5.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/aux_pilot
+record: {subject: sub-01, run: run-01, split: train}
+channels: [HEO, VEO, EKG, EMG, Trigger]
+support: {pre_cue: [-5, -2], cue: [-2, 0], early: [2, 5]}
+purpose: >
+  Validate pilot native float payload, calibration, timestamp/trigger and auxiliary
+  quality. Preserve derived descriptors from complete windows using the native
+  EEG marker. Trigger and quality flags are source diagnostics, not classifier
+  features. Pilot data are for engineering only. No native participant dates,
+  raw auxiliary samples or local paths are written to derived artifacts.
+cohort_followup: >
+  On a matching authorized source, fit normalization separately in each training
+  person fold. Test paired directional BA for auxiliary-only, Hb-only, EEG-only
+  and EEG/Hb plus auxiliary features. Test delayed Hb NMSE for matched Hb history
+  and auxiliary past with observed or swapped EEG. Eyes, heart and muscle
+  covariates describe direct sensors with known measurement limitations.

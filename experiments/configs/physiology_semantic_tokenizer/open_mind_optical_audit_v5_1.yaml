@@ -1,0 +1,13 @@
+experiment_id: TK-OPEN-MIND-OPTICAL-AUDIT-v5.1
+source_contract: open_mind_source_supplements_v5.yaml
+paired_primary: source_pilot.json
+optical_receipt: source_vendor_optical_pilot.json
+scope: {split: train, subject: sub-01, run: run-01, use: academic_noncommercial}
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/optical_audit_v5_1
+predecessor: open_mind_optical_audit_v5.yaml
+wavelengths_nm: [780, 805, 830]
+observation: Native HDF5 presents 102 processed columns labeled HbO or HbR despite three-wave BIDS optical sidecars. Use those explicit HDF5 color types, exact source–detector pair join and the independent vendor elapsed clock as wiring evidence.
+comparisons: [released_hdf5_vs_vendor_txt, prahl_three_wavelength, labnirs_published_reference, prahl_two_end_wavelength]
+alignment: Compare full same-record samples on the two file-native optical clocks within 2 ms. Use BIDS channel number to connect vendor column identity to each HDF5 optical pair and color, without fitting a delay, changing sign, resampling or choosing the mapping by waveform correlation.
+scoring: Record sample count, exactness after stored dtype conversion, maximum numerical and clock discrepancy, finite support and native slope-sign match. Compare centered native HbO and HbR values against fixed absorbance transforms and report per-color aggregate channel correlation and amplitude-scale agreement.
+interpretation: This test establishes the recorded data coordinate on one training recording. Absolute concentration unit, vendor processing prior to export, hardware pathlength and cross-participant generalization require separate evidence.
