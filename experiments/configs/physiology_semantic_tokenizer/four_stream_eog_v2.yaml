@@ -1,0 +1,51 @@
+experiment_id: TK-FOUR-STREAM-EOG-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology_eog
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+panel: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader
+task: wg
+site_order: {eeg: [F1, F2, C3, C4], hb: [AFF3h, AFF4h, C3h, C4h], colors: [HbO, HbR]}
+target:
+  primary: VEOG
+  secondary: HEOG
+  band_hz: [0.5, 15]
+  filter: fourth-order Butterworth zero-phase full original record
+  window: [-5, 25]
+  slot_s: 2
+  rate_hz: 200
+  unit: dB relative to 1 microvolt RMS
+  floor_uv: 0.000001
+near_donor:
+  owner: four_stream_whole_eeg_v2.yaml
+  expected_people: 15
+  expected_events: 726
+fit: {outer_person_folds: 3, tuning_person_folds: 3, ridge: [0.002, 0.02, 0.2, 2.0]}
+references: [eeg_only, eeg_capacity, hb_only, hb_amplitude, donor_input, donor_fit_and_input,
+             shift_minus_3, shift_plus_3, spatial_swap, phase_template]
+gate: {minimum_nmse_gain: 0.02, positive_people_fraction: 0.75}
+resources: {math_threads: 4}
+inputs: >
+  Use the same all-visible four-position EEG and Hb windows as the frozen WG panel, preserving
+  both Hb colors and 15 nonoverlapping slots. EEG uses ordered amplitude, voltage-change and
+  five absolute power bands. For Hb use native slot mean, slope and SD in each color; the
+  first-five-second reference is unchanged. The independently recorded VEOG or HEOG is a
+  prediction label only. No blink annotation, auxiliary stream or new tokenizer target.
+controls: >
+  Paired uses the trace-normalized EEG and Hb linear kernels. EEG capacity adds a train-bandwidth
+  RBF EEG kernel instead of Hb, with the same fitted event count, trace expansion, ridge grid and
+  train person folds. Also fit EEG-only, Hb-only and EEG with the orderless Hb moments; use
+  fixed EEG and permute same-person, same-record, same-condition Hb within both clocks
+  30–120 seconds apart. Nested selection separately fits the wrong-pair model. Rotate the
+  Hb source plus or minus six seconds and mirror native left-right Hb positions. Condition
+  labels are consulted only for legal diagnostic donor matching. The no-source site phase
+  reference is an EEG-clock slot mean of observed training EOG from fit people.
+scoring: >
+  Training-person nested OOF. Normalize squared errors using the outer fitting population's
+  variance for each EOG channel and slot. Average slots/events within person then people equally.
+  Primary is VEOG and sign is reference loss minus paired loss. HEOG is a prespecified diagnostic.
+  Absolute held RMS and errors remain linked to the observed third measurement. Fail closed if
+  raw record lineage, clock support, units or either auxiliary channel is missing.
+stopping: >
+  Fit the measured raw admission panel once after alignment, synthetic complement and nuisance null
+  checks. Advance to EEG-S/O and both Hb branches, independent readers/datasets, and public
+  development only through a separate frozen phase if every VEOG contrast passes.
+interpretation: Ocular electrical activity across measurement channels and not identified neural coupling.

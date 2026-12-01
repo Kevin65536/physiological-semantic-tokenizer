@@ -1,0 +1,57 @@
+experiment_id: TK-FOUR-STREAM-WHOLE-EEG-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology_whole_eeg
+panel: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+task: wg
+support:
+  start_s: -5
+  slots: 15
+  seconds_per_slot: 2
+  eeg_sites: [F1, F2, C3, C4]
+  hb_sites: [AFF3h, AFF4h, C3h, C4h]
+  hb_colors: [HbO, HbR]
+target: {band_hz: [8, 13], statistic: Hann two-second log power, units: dB relative to one squared microvolt}
+donor:
+  match: [dataset, task, split, subject, record, condition]
+  min_seconds_each_clock: 30
+  max_seconds_each_clock: 120
+  rule: Maximum number of moved events, then minimum total average separation of the two native clocks
+nulls:
+  site_swap: [1, 0, 3, 2]
+  time_shifts_slots: [-3, 3]
+references: [phase_template, condition_template, hb_amplitude, hb_bilateral, donor_input,
+             donor_fit_and_input, shift_minus_3, shift_plus_3, mirror_hb]
+fit: {outer_person_folds: 3, tuning_person_folds: 3, ridge: [0.002, 0.02, 0.2, 2.0]}
+gate: {minimum_nmse_gain: 0.02, positive_people_fraction: 0.75, expected_people: 15, expected_events: 726}
+resources: {math_threads: 4}
+inputs: >
+  All four target EEG sites and all fifteen slots are unavailable to the model.
+  Derive measured EEG power from untouched held-out X solely for fitting and scoring labels.
+  Use only paired window HbO/HbR mean, slope and SD within each two-second slot at the same four
+  native source locations. Use the existing visible first-five-second Hb reference and cache scales.
+  Keep the complete fixed prediction grid and fit only on training participants.
+references_detail: >
+  A fit-person site-by-slot mean template uses no source. The separate privileged condition
+  template uses BL/WG labels to form fit templates and select the applicable held template.
+  The principal paired model receives no label or person identifier. Hb amplitude preserves each
+  site's color-feature moments across the 30-second source, discarding temporal order. Bilateral
+  Hb averages the two corresponding left/right sites before fitting. Use the same exact dual
+  ridge, fit events and penalty budget. Real donor testing keeps the fit and rotates whole
+  windows within the fixed legal groups. A donor-fitted model gets the same nuisance support.
+  Time shifts rotate both Hb colors jointly, preserving circular autocorrelation and at the
+  word level circular transitions and dwell. Spatial mirror substitutes left/right positions.
+scoring: >
+  Site-by-slot normalized MSE divides by corresponding outer fit-person population variance.
+  Average all 60 cells per event, then events within people, then people equally. Positive
+  reference minus paired is improvement. Subtract paired and donor events inside their matching
+  group as a scoring-only diagnostic, preserving repeated-event dependence and using people
+  as the only statistical units. Record missing near donors separately.
+prior: >
+  All-native WG whole-EEG true-source minus same-model messages-off was +0.1011/+0.0804
+  bit/ID. Four-site expanded, same-condition donor minus true was only +0.00055/+0.00131 bit/ID.
+  This screen independently scores measured EEG and addresses same-person slow-state confounding.
+stopping: >
+  Fit and score all frozen train-only folds after planted coupling and person-state-only synthetic controls.
+  Require every declared comparator to pass at once. Follow only with independently
+  preregistered learned-source and new initialization experiments if the raw signal passes.
+interpretation: Offline whole-window EEG complementation in processed measurement coordinates.

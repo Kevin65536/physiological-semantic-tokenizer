@@ -16,7 +16,7 @@ scientific verdicts. Its owning record is
 and access boundaries remain in the [experiment plan](../docs/EXPERIMENT_PLAN.md)
 and [data contract](../docs/DATA_CONTRACT.md).
 
-The [fixed-vocabulary four-stream campaign](runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/summary.json) links the round decisions, paired reader and attribute comparisons, subject-level predictions, real-source interventions and waveform audits. Its [baseline identity table](runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/audit/baseline_identity.csv) keeps the models, input coordinates and scoring populations attached to their original evidence.
+The [fixed-vocabulary four-stream campaign](runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/summary.json) links the round decisions, paired reader and attribute comparisons, subject-level predictions, real-source interventions and waveform audits. Its [baseline identity table](runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/audit/baseline_identity.csv) keeps the models, input coordinates and scoring populations attached to their original evidence. The [versioned continuation](runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/summary.json) indexes the later paired task results, physical screens, waveform and dictionary checks, retained failures and recovery details.
 
 The [physiology and sequence atlas](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/REPORT.pdf)
 traces frozen EEG and Hb words back to their measured waveforms, sequence controls,

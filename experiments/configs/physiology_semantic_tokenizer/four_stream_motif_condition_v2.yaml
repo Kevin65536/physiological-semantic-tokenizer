@@ -1,0 +1,81 @@
+experiment_id: TK-FOUR-STREAM-MOTIF-CONDITION-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology_motif_condition
+panel: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+support:
+  task: mental_arithmetic
+  dataset: eeg_fnirs_single_trial
+  hb_site: AF3Fp1
+  eeg_primary: F3
+  eeg_spatial: [F4, FCC3h]
+  seeds: [17, 43]
+  motif: [1, 3, 3]
+  start_slots: [3, 10]
+  target_offset_slots: 1
+  duration_s: 30
+  minimum_events_per_person: 2
+  selection: First eligible observed motif in each native Hb-clock chronologically nonoverlapping event, verified disjoint on both EEG and Hb clocks.
+theta:
+  hz: [4, 8]
+  baseline_slots: [0, 2]
+  direction: positive
+  unit: dB
+  definition: >-
+    Native 200 Hz EEG Hann band energy at the first state-3 two-second slot,
+    in dB minus the mean log power in the event's two strictly pre-marker
+    slots [-5,-1) seconds. Apply the same measurement to every comparison.
+phases: >-
+  Each outer fold fits condition-by-slot-by-electrode expected dB using only
+  other training people, first averaging their events within records and then
+  records and people equally. Evaluate residuals in the actual slot of every
+  measured comparator. Same-slot donor contrasts cancel this phase expectation.
+  Task labels only identify candidate/donor strata and nuisance templates.
+fit: {person_folds: 3, continuous_ridge_fraction: 0.1}
+controls:
+  methods: [matched_full_eeg_donor, earlier_6s, later_6s, transition_dwell_anchor,
+            measured_hb_trend, minus_homologous_f4, minus_remote_fcc3h]
+  donor: >-
+    Substitute a complete EEG record window from the same person, native recording,
+    task and condition at the identical marker-relative slot, at least 30 s apart
+    on both modality clocks. Average all supported substitute EEG responses.
+    The original event's entire real Hb measurement, state sequence, transition,
+    dwell and exact anchor are fixed. Donor Hb is not used.
+  time: >-
+    Substitute the measured EEG at the actual earlier/later slot by six seconds,
+    retaining complete EEG time order. Compare actual target minus alternative.
+    Each alternative's own real slot receives its train-fold phase adjustment.
+    Scoring support is common and nonwrapping.
+  transition_dwell: >-
+    Use the original Hb transition-plus-dwell sampler with 499 draws, starting
+    family, exact one-step transition counts and exact per-family run-length
+    multisets. For every surrogate with a supported motif use its first anchor;
+    evaluate the same original event's observed EEG residual at that anchor.
+    Include draws at the real anchor, so immovable paths contribute zero.
+    Report eligible draws, moveable events and the fixed full-denominator result.
+  continuous: >-
+    Fit train-person ridge on all comparable native events and candidate start
+    slots using both colors' three two-second baseline-referenced mean levels,
+    three least-squares slopes and final-minus-initial changes. Target is the
+    same F3 prescaled dB minus train-condition/slot phase template. Compare real
+    theta minus the prediction using the measured Hb of that held event/slot.
+  spatial: >-
+    Subtract the same current-source-versus-matched-EEG-donor dB difference
+    calculated at F4 and separately at remote FCC3h from the F3 difference.
+    Both directional contrasts are required for this specified local claim.
+gate: {mean_minimum_db: 0.50, positive_people_fraction: 0.75}
+endpoint: >-
+  Each control yields a positive-is-favorable dB difference. Average matching
+  donors or null draws within observed event, then events within native record,
+  and supported records within person. Finally give people equal weight. Require
+  every frozen contrast to exceed the mean engineering margin and positive-person
+  fraction independently in each codebook. Both MA and BL events enter their exact
+  condition strata. Also report the shared anchor identities and all failures.
+  The margin 0.50 dB corresponds to a 1.122 power ratio. The two codebooks share a
+  tokenizer ancestor and are not independent subjects or parent runs.
+interpretation: >-
+  This test asks whether local measured theta is associated with a fixed Hb-state
+  anchor beyond same-time, space, trend and surrogate controls. It uses bidirectional
+  30-second tokenizer support and offline processed measurements. No claims about
+  higher-order grammar, causal neurovascular lag, or cortical source location.
+resources: {workers: 2, numerical_threads: 1}
+stopping: One training-person-only admission after planted and independent-source synthetic checks. Stop on any failed control or seed.

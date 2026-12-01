@@ -1,0 +1,11 @@
+schema: single_vq_aligned_replication_v2
+experiment_id: TK-SINGLE-VQ-ALIGNED-INDEPENDENT-v2
+basis: experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_v1.yaml
+run: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/independent_aligned_parent
+seed: 43
+guardrails:
+  macro_nmse_relative_increase_max: 0.02
+  component_nmse_relative_increase_max: 0.05
+  component_correlation_drop_max: 0.01
+  minimum_train_supported_development_coverage_ratio: 0.90
+  support: {min_train_patches: 10, min_train_people: 3}

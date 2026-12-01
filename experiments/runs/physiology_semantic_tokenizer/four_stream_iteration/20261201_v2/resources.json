@@ -1,0 +1,282 @@
+{
+  "schema": "pst_four_stream_resource_snapshot_v1",
+  "measurement_local": {
+    "start": "2026-12-01T18:45:54+08:00",
+    "end": "2026-12-01T18:49:30+08:00"
+  },
+  "worktrees": [
+    {
+      "path": "/SSD_2/pid-mcm-implementation",
+      "head": "10e062c59cb5ba4b1e92474c4d8f129026530598",
+      "branch": "main",
+      "status_at_initial_check": "clean"
+    },
+    {
+      "path": "/SSD_2/pid-mcm-physiology-atlas",
+      "head": "9284bd762a802835b2c3213dd3f1d205754faf53",
+      "branch": "detached"
+    }
+  ],
+  "environment": {
+    "python": ".venv/bin/python",
+    "python_version": "3.12.4",
+    "numpy": "2.4.1",
+    "torch": "2.10.0+cu128"
+  },
+  "cpu": {
+    "model": "Intel Xeon Gold 6230R 2.10 GHz",
+    "physical_cores": 52,
+    "logical_cpus": 104,
+    "numa": {
+      "0": "0-25,52-77",
+      "1": "26-51,78-103"
+    },
+    "eligible_cpus": "0-103",
+    "user_cgroup_cpu_max": "9000000 100000",
+    "user_cpu_quota_logical_equivalent": 90,
+    "host_idle_percent_short_samples": [
+      90.64,
+      90.35
+    ],
+    "host_iowait_percent_short_samples": [
+      0,
+      0.01
+    ],
+    "memory_total_gib": 251,
+    "memory_available_gib": 209,
+    "user_memory_cgroup_max": "max"
+  },
+  "gpu": {
+    "driver": "550.107.02",
+    "model": "GeForce RTX 4090",
+    "memory_total_mib_per_card": 24564,
+    "initial_snapshots": [
+      {
+        "device_index": 0,
+        "uuid": "GPU-130bb706-1e2e-4523-d23e-6d98c8d9854c",
+        "utilization_percent": 98,
+        "memory_used_mib": 11637
+      },
+      {
+        "device_index": 1,
+        "uuid": "GPU-55cf9000-4186-30c0-c608-8717ba93f3ca",
+        "utilization_percent": 98,
+        "memory_used_mib": 22490
+      }
+    ],
+    "followup_utilization_percent_by_device": [
+      [
+        99,
+        96
+      ],
+      [
+        100,
+        97
+      ]
+    ],
+    "compute_process_count_per_card": [
+      4,
+      4
+    ],
+    "compute_ownership": "other host account, verified per PID; no user-owned project GPU job"
+  },
+  "storage": {
+    "mount": "/SSD_2",
+    "device": "/dev/nvme3n1p1",
+    "filesystem": "ext4",
+    "available_gib_approx": 840,
+    "background_device_utilization_percent": [
+      0,
+      0,
+      0
+    ],
+    "direct_bytes_per_case": 536870912,
+    "direct_mib_per_second": {
+      "write_sync_1_stream": 1648,
+      "read_1_stream": 2650,
+      "write_sync_4_streams_total": 2256,
+      "read_4_streams_total": 2197
+    },
+    "procedure": "Use a unique TemporaryDirectory under .tmp. Drive serial writes and reads for one 512 MiB file, then concurrent writes and reads for four independent 128 MiB files. Time each case from subprocess launch through completion. Temporary test files were removed after the measurement."
+  },
+  "synthetic_cpu_worker_pilots": {
+    "typed_reader": {
+      "fixture": "Canonical make_reader/score_batch, batch 8 x 4 sites x 15 positions, width 96 and EEG vocab 8192; two warm-ups followed by 12 updates cycling 3/6/15 hidden slots, random seed 512 and synthetic inputs only.",
+      "threads": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "updates_per_second": [
+        10.26,
+        16.03,
+        20.06,
+        24.28
+      ]
+    },
+    "ridge_readout": {
+      "fixture": "Existing training-only grouped probe with synthetic ordered full-width (800, 30720) features and 20 groups; first 600 rows train, last 200 evaluate; 3 folds and 4 ridge candidates; one BLAS thread per worker.",
+      "workers": [
+        1,
+        4,
+        8
+      ],
+      "jobs_per_second_total": [
+        0.35,
+        1.2,
+        2.27
+      ],
+      "compute_seconds_median": [
+        2.45,
+        2.95,
+        3.07
+      ],
+      "peak_rss_mib_worker": [
+        706,
+        706,
+        707
+      ]
+    }
+  },
+  "supervisor": {
+    "kind": "user systemd transient service",
+    "linger": true,
+    "uid": 1002,
+    "runtime_path": "/run/user/1002",
+    "probe_unit": "pst-supervisor-probe-4039810.service",
+    "probe_active_main_pid": 4039837,
+    "probe_control_group": "/user.slice/user-1002.slice/user@1002.service/app.slice/pst-supervisor-probe-4039810.service",
+    "probe_observation": "Launch shell returned while service was active/running; its 15-second command later exited with Result=success.",
+    "project_live_jobs_at_initial_check": [],
+    "reconnect": "systemctl --user show UNIT -p MainPID -p Result -p ActiveState -p SubState; journalctl --user -u UNIT --no-pager -n 40; inspect retained launch metadata and per-arm checkpoint/done files before starting another producer."
+  },
+  "retained_inputs": {
+    "old_run": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1",
+    "panel": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/panel.json",
+    "panel_sha256": "45a4f2af6e0ff9b992c53661726149455194db880af9d93122e41a3079de7126",
+    "panel_train_rows": 2471,
+    "panel_validation_rows": 706,
+    "fixed_ids": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/fixed_ids.npz",
+    "fixed_ids_sha256": "e26f343714d09f5fc201857b6cca4f0231ab4e88dec4522fb1c8b2a6832adb7e",
+    "previous_reader_checkpoints": [
+      {
+        "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/typed/checkpoint.pt",
+        "steps": 192,
+        "torch_threads": 4,
+        "bytes": 24602238,
+        "completion": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/typed/done.json"
+      },
+      {
+        "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/no_cross/checkpoint.pt",
+        "steps": 192,
+        "torch_threads": 4,
+        "bytes": 23701378,
+        "completion": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/no_cross/done.json"
+      },
+      {
+        "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/pooled/checkpoint.pt",
+        "steps": 192,
+        "torch_threads": 4,
+        "bytes": 24599026,
+        "completion": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/pooled/done.json"
+      },
+      {
+        "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_long/typed/checkpoint.pt",
+        "steps": 1152,
+        "torch_threads": 4,
+        "bytes": 24997374,
+        "completion": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_long/typed/done.json"
+      },
+      {
+        "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_long/no_cross/checkpoint.pt",
+        "steps": 1152,
+        "torch_threads": 4,
+        "bytes": 24096514,
+        "completion": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_long/no_cross/done.json"
+      },
+      {
+        "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_repeat/typed/checkpoint.pt",
+        "steps": 1152,
+        "torch_threads": 4,
+        "bytes": 25024702,
+        "completion": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_repeat/typed/done.json",
+        "reader_seed": 1217
+      },
+      {
+        "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_repeat/no_cross/checkpoint.pt",
+        "steps": 1152,
+        "torch_threads": 4,
+        "bytes": 24123906,
+        "completion": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_repeat/no_cross/done.json",
+        "reader_seed": 1217,
+        "retained_checkpoint_at_192_steps": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_repeat/no_cross/checkpoint_192.pt"
+      },
+      {
+        "checkpoint": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_repeat/pooled/checkpoint.pt",
+        "steps": 192,
+        "torch_threads": 4,
+        "bytes": 24626674,
+        "completion": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader_repeat/pooled/done.json",
+        "reader_seed": 1217
+      }
+    ],
+    "previous_expanded_checkpoints": [
+      {
+        "seed": 17,
+        "steps": 1536,
+        "training_seconds": 135.35730330599472,
+        "historical_cuda_peak_reserved_mib": 1990.0,
+        "weights": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_17/weights.pt",
+        "weights_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+        "tokens": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_17/tokens.npz",
+        "tokens_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+        "completion": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_17/done.json"
+      },
+      {
+        "seed": 43,
+        "steps": 1536,
+        "training_seconds": 133.6430542219896,
+        "historical_cuda_peak_reserved_mib": 1992.0,
+        "weights": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_43/weights.pt",
+        "weights_sha256": "9795abdc2ae1b8bb92540f3d17cca2e085e561a274e4afd2b96a9dad67eef61a",
+        "tokens": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_43/tokens.npz",
+        "tokens_sha256": "8346465a600a1e3389f57241ea76afb8763aba99ac8181fa5b7141efc254fe9f",
+        "completion": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_43/done.json"
+      }
+    ],
+    "expanded_initialization_identity_sources": [
+      "experiments/scripts/run_expanded_typed_span.py:388",
+      "experiments/scripts/run_typed_span.py:286",
+      "experiments/scripts/audit_aligned_tokenizer.py:35"
+    ],
+    "expanded_initialization_interpretation": "The two expanded weights come from separately trained joint fits sharing the same aligned tokenizer starting weights at seed 17; changing the expanded training seed initializes the reader and changes the optimization order. Treat reuse as a conditional repeat from a shared tokenizer initialization."
+  },
+  "measurement_commands": [
+    "git status --short --branch; git worktree list --porcelain; git rev-parse HEAD",
+    "id; cat /proc/self/cgroup; cat /proc/self/status | rg 'Cpus_allowed_list|Mems_allowed_list'; lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE; free -h; uptime",
+    "cat /sys/fs/cgroup/user.slice/user-1002.slice/cpu.max; mpstat -P ALL 1 2",
+    "nvidia-smi --query-gpu=index,uuid,name,driver_version,memory.total,memory.used,utilization.gpu,utilization.memory,temperature.gpu,power.draw,pci.bus_id --format=csv",
+    "nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv; nvidia-smi pmon -c 5 -d 1 -s um",
+    "findmnt -T . -o SOURCE,TARGET,FSTYPE,OPTIONS -n; df -h .; df -i .; iostat -dxm -y nvme3n1 1 3",
+    "dd if=/dev/zero of=PATH bs=8M count=64 oflag=direct conv=fdatasync status=none; dd if=PATH of=/dev/null bs=8M iflag=direct status=none",
+    "dd if=/dev/zero of=PATH bs=8M count=16 oflag=direct conv=fdatasync status=none; dd if=PATH of=/dev/null bs=8M iflag=direct status=none (per worker in each four-stream case)",
+    "loginctl show-user \"$(id -un)\" -p Linger -p State -p RuntimePath -p UID; systemctl --user list-units --type=service --state=running --no-pager --plain",
+    "systemd-run --user --unit=pst-supervisor-probe-4039810 --property=WorkingDirectory=/SSD_2/pid-mcm-implementation /usr/bin/sleep 15",
+    "systemctl --user show pst-supervisor-probe-4039810.service -p ActiveState -p SubState -p MainPID -p ControlGroup -p ExecMainStartTimestamp -p Result",
+    "sha256sum expanded/fits/joint_{17,43}/{weights.pt,tokens.npz} previous/reader/{fixed_ids.npz,panel.json} (expanded and previous resolved to retained_inputs roots)",
+    "PYTHONPATH=.:experiments/scripts OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=-1 .venv/bin/python - (synthetic exact Tensor/optimizer loop described under typed_reader)",
+    "OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python - (synthetic grouped probe in a fork ProcessPoolExecutor as described under ridge_readout)"
+  ],
+  "initial_parallel_recommendation": {
+    "device": "cpu",
+    "total_cpu_equivalent": [
+      24,
+      36
+    ],
+    "readout": "Start at 8 single-thread workers. Increase toward 12–16 only if the measured jobs/s and process memory remain favorable.",
+    "order_reader": "6–8 workers at 2 Torch threads per worker when folds are independent; up to 4 threads for an isolated arm. Keep small BLAS work single-threaded and budget the two services concurrently.",
+    "other_jobs": "Reserve CPU for shared feature materialization and physiology evaluation; feed validated immutable features from one producer, avoid duplicate exports, and bound in-flight work.",
+    "supervisor": "Pin WorkingDirectory and relevant numeric-thread environment in systemd-run. Set unit CPUQuota to the sum of effective threads, Nice=8, append stdout/stderr to the owning run, and inspect the live unit and run files before attempting recovery."
+  }
+}

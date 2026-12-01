@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 
 import matplotlib
 matplotlib.use("Agg")
@@ -197,7 +198,7 @@ def read_wave(replay, modality, kind, event, site, scales):
 
 
 def event_board(event, case, out, data, replay, meta, ids, families, scores, method, probs, limits,
-                teacher_link):
+                teacher_link, *, comparison=None):
     site = 0
     info = meta.iloc[event]
     eig = ids[event, :, site]
@@ -277,7 +278,9 @@ def event_board(event, case, out, data, replay, meta, ids, families, scores, met
     ax.set(title="Native sensor positions · selected replay site in bold", xlabel="Native x", ylabel="Native y",
            aspect="equal", xlim=(-1.12, 1.12), ylim=(-1.12, 1.12))
     ax = axes[3, 1]
-    comparison = (method, "id_ordered", "raw_ordered", "historical_reader")
+    task_probabilities = comparison is not None
+    if comparison is None:
+        comparison = (method, "id_ordered", "raw_ordered", "historical_reader")
     labels = downstream.TASKS[info.task]
     group = scores.loc[scores.id.eq(info.id) & scores.scope.eq("people")].set_index("method")
     width = .22
@@ -286,7 +289,9 @@ def event_board(event, case, out, data, replay, meta, ids, families, scores, met
         ax.barh(np.arange(len(comparison)) + (j - (len(labels) - 1) / 2) * width, value, height=width,
                 color=COLORS[j], label=label + (" (true)" if label == info.condition else ""))
     ax.set(yticks=range(len(comparison)), yticklabels=tuple(x.replace("_", " ") for x in comparison),
-           title="Full-window held-person task readout", xlabel="Uncalibrated ridge score", xlim=limits["ridge"])
+           title="Full-window held-person task readout",
+           xlabel="Task softmax probability" if task_probabilities else "Uncalibrated ridge score",
+           xlim=(0, 1) if task_probabilities else limits["ridge"])
     ax.axvline(0, color="#888888", lw=.6)
     ax.legend(fontsize=8)
     for ax in [axes[0, 0], axes[0, 1], axes[1, 0], axes[2, 0], axes[2, 1]]:
@@ -456,14 +461,325 @@ def audit(stage, method, tasks):
     (output / "resolved.yaml").write_text(CONFIG.read_text())
 
 
+def _scores_with_probabilities(predictions, labels, method):
+    columns = [f"score_{label}" for label in labels]
+    predictions = predictions.loc[predictions.method.eq(method)].copy()
+    logits = torch.as_tensor(predictions[columns].to_numpy())
+    predictions.loc[:, columns] = logits.softmax(dim=-1).numpy()
+    predictions["method"] = predictions.scope.replace({"people": "paired"}).str.removeprefix("source_")
+    predictions["scope"] = "people"
+    return predictions
+
+
+@torch.inference_mode()
+def ordered_path_case(model, panel, data, parent, grid, event, predictions, spec, labels):
+    import train_four_stream_ordered_tasks as ordered
+    from evaluate_four_stream_paths import encode_source
+
+    meta, ids, xy, books, _ = panel
+    ix = np.array([event])
+    row = meta.iloc[event]
+    y = labels.index(row.condition)
+    fixed_codes = ordered.vectors(books, ids[ix])
+    available = predictions.loc[predictions.id.eq(row.id)].set_index("scope", verify_integrity=True)
+    [grid_row] = np.flatnonzero(grid["indices"] == event)
+    masked_targets = [fixed.select_grid(grid, [grid_row], modality, CFG["mask"]) for modality in range(2)]
+    traces, metrics = {}, []
+    span = {}
+    donor = None
+    path_names = (("Hb-S → EEG-S", "Hb-O → EEG-S", "Hb-S → EEG-O", "Hb-O → EEG-O"),
+                  ("EEG-S → Hb-S", "EEG-S → Hb-O", "EEG-O → Hb-S", "EEG-O → Hb-O"))
+
+    for control in ordered.SOURCES:
+        if control == "mismatch" and row.donor < 0:
+            metrics.append(dict(control=control, status="no_registered_donor", id=row.id))
+            continue
+        changed_ids, geometry, donor_rows = ordered.source_batch(panel, ix, control, spec)
+        vectors = ordered.vectors(books, changed_ids)
+        use_cross = control != "no_message"
+        scores, paths = model(fixed_codes, xy[ix], source_codes=vectors, source_xy=geometry,
+                              use_cross=use_cross, inspect=True)
+        fused = scores.mean(1)[0]
+        scope = "people" if control == "paired" else f"source_{control}"
+        recorded = available.loc[scope]
+        expected = recorded[[f"score_{label}" for label in labels]].to_numpy(dtype=float)
+        np.testing.assert_allclose(fused.numpy(), expected, atol=2e-5, rtol=2e-5)
+        if labels[int(fused.argmax())] != recorded.prediction:
+            raise ValueError("terminal task classification failed replay")
+        prefix = f"{control}__"
+        traces[prefix + "source_ids"] = changed_ids[0]
+        traces[prefix + "modality_logits"] = scores[0].numpy()
+        traces[prefix + "fused_logits"] = fused.numpy()
+        traces[prefix + "source_event"] = np.asarray(meta.id.iloc[donor_rows[0]])
+        task_prob = scores[0].softmax(-1)[:, y].numpy()
+        fused_prob = float(fused.softmax(-1)[y])
+        if control == "mismatch":
+            donor = int(donor_rows[0])
+        for modality in range(2):
+            source = 1 - modality
+            target_ix, hidden, target_ids = masked_targets[modality]
+            np.testing.assert_array_equal(target_ix, ix)
+            np.testing.assert_array_equal(meta.id.iloc[target_ix], [row.id])
+            target = fixed.code_vectors(books[modality], target_ids)
+            logits = model.reader(vectors[source], target, xy[ix], hidden, modality,
+                                  (0, 1) if use_cross else (), "joint", source_xy=geometry[:, source])
+            decode_ids = {}
+            bits = []
+            for branch, (name, logit) in enumerate(zip("SO", logits, strict=True)):
+                b = 2 * modality + branch
+                truth = torch.as_tensor(ids[event, b].astype(np.int64))
+                probs = logit[0].softmax(-1)
+                p_true = probs.gather(-1, truth[..., None]).squeeze(-1)
+                p_max, top = probs.max(-1)
+                hide = hidden[0]
+                bits.append(float(-p_true[hide].log2().mean()))
+                decode_ids[name] = torch.where(hide, top, torch.as_tensor(target_ids[0, branch].astype(np.int64)))
+                traces[prefix + f"branch{b}_mask"] = hide.numpy()
+                traces[prefix + f"branch{b}_true_id_probability"] = p_true.numpy()
+                traces[prefix + f"branch{b}_completed_id"] = decode_ids[name].numpy()
+                if control == "paired":
+                    span[b] = (hide.numpy(), p_true.numpy(), p_max.numpy(), top.numpy())
+            net = parent.nets[modality]
+            completed = net.decode_ids(decode_ids)["sum"].reshape(4, 15, -1).numpy()[0]
+            scale = data["scale"][event, modality, 0].item()
+            if modality:
+                scale /= data["gains"][row.task]
+            target_x = fixed.observed_view(data["raw"][modality][ix], torch.zeros_like(hidden), modality,
+                                           data["gain"])[0, 0].numpy() * scale
+            traces[f"observed_target{modality}"] = target_x
+            traces[prefix + f"estimated_target{modality}"] = completed * scale
+            replay_error = (completed * scale - target_x)[hidden[0, 0].numpy()]
+            branch_changes = (changed_ids[0, 2 * source:2 * source + 2] !=
+                              ids[event, 2 * source:2 * source + 2])
+            pair_prefix = f"paired__target{modality}"
+            for path, path_name in enumerate(path_names[modality]):
+                weight_key = f"target{modality}_path{path}_weight"
+                message_key = f"target{modality}_path{path}_message"
+                if use_cross:
+                    weight, message = (value[0].numpy() for value in paths[modality][path])
+                    traces[prefix + weight_key] = weight
+                    tv = float(np.abs(weight - traces["paired__" + weight_key]).sum(-1).mean() / 2)
+                    abstention = float(weight[..., -1].mean())
+                else:
+                    message = np.zeros_like(traces["paired__" + message_key])
+                    tv = abstention = None
+                traces[prefix + message_key] = message
+                metrics.append(dict(
+                    id=row.id, source_id=meta.id.iloc[donor_rows[0]], control=control, status="complete",
+                    target=("EEG", "Hb")[modality], path=path_name,
+                    changed_source_s_fraction=branch_changes[0].mean(),
+                    changed_source_o_fraction=branch_changes[1].mean(),
+                    abs_attention_tv=tv, mean_abstention=abstention,
+                    message_delta_rms=float(np.square(message - traces["paired__" + message_key]).mean() ** 0.5),
+                    task_true_class_probability=float(task_prob[modality]),
+                    fused_true_class_probability=fused_prob, fused_class=recorded.prediction,
+                    masked_mean_bits_s=bits[0], masked_mean_bits_o=bits[1],
+                    masked_wave_rmse=float(np.square(replay_error).mean() ** 0.5),
+                    masked_hbo_rmse=float(np.square(replay_error[..., 0::2]).mean() ** 0.5) if modality else None,
+                    masked_hbr_rmse=float(np.square(replay_error[..., 1::2]).mean() ** 0.5) if modality else None,
+                ))
+
+    if donor is not None:
+        for modality, net in enumerate(parent.nets):
+            pair = np.array([event, donor])
+            source_input = fixed.observed_view(data["raw"][modality][pair],
+                                               torch.zeros(2, 4, 15, dtype=torch.bool), modality, data["gain"])
+            _, cpu_ids, latents = encode_source(net, source_input)
+            scales = data["scale"][pair, modality].numpy()
+            if modality:
+                scales = scales / data["gains"][row.task]
+            native = source_input.numpy() * scales[..., None, None]
+            traces[f"donor_measured_source{modality}"] = native
+            traces[f"donor_continuous_source{modality}"] = latents.numpy()
+            traces[f"donor_cpu_id_agreement{modality}"] = np.asarray(
+                (cpu_ids.numpy() == ids[pair, 2 * modality:2 * modality + 2].transpose(0, 2, 3, 1)).mean())
+            for item in metrics:
+                if item["control"] == "mismatch" and item["target"] != ("EEG", "Hb")[modality]:
+                    item["native_source_rms"] = float(np.square(native[1] - native[0]).mean() ** 0.5)
+                    item["latent_source_rms"] = float((latents[1] - latents[0]).square().mean().sqrt())
+    return span, metrics, traces, donor
+
+
+def ordered_path_board(path, row, case, seed, donor, labels, traces, metrics):
+    import train_four_stream_ordered_tasks as ordered
+
+    fig, axes = plt.subplots(4, 2, figsize=(11.5, 11.0), layout="constrained")
+    show = [(c, s) for c, s in zip(ordered.SOURCES, ("Paired", "Messages off", "Time", "Site", "Donor"),
+                                   strict=True) if f"{c}__fused_logits" in traces]
+    for m, (modality, unit, fs, colors) in enumerate(zip(("EEG", "Hb"),
+            ("µV", "µM" if row.dataset == "simultaneous_eeg_nirs" else "Relative Hb"), (200, 10),
+            (("#202c3d",), ("#9c3131", "#22588c")), strict=True)):
+        ax = axes[0, m]
+        x = traces[f"observed_target{m}"].reshape(-1, len(colors))
+        t = -5 + np.arange(len(x)) / fs
+        for color, v, name in zip(colors, x.T, ("EEG",) if m == 0 else ("HbO", "HbR"), strict=True):
+            ax.plot(t, v, color=color, label=f"Paired {name}", lw=.8)
+        if donor is not None:
+            replacement = traces[f"donor_measured_source{m}"][1, 0].reshape(x.shape)
+            for color, v, name in zip(colors, replacement.T, ("EEG",) if m == 0 else ("HbO", "HbR"), strict=True):
+                ax.plot(t, v, color=color, label=f"Donor {name}", lw=.75, ls="--", alpha=.7)
+        name = fixed.expanded.CFG["sites"][row.task][m][0]
+        ax.set(title=f"Measured {modality} source at {name}", ylabel=unit, xlim=(-5, 25))
+        ax.legend(ncols=2, fontsize=7)
+
+        ax = axes[1, m]
+        base = traces["paired__source_ids"][2*m:2*m+2]
+        controls = (("rotate_time", "Time", "#5a3d8d"), ("rotate_site", "Site", "#176957"),
+                    ("mismatch", "Donor", "#a55725"))
+        for control, label, color in controls:
+            k = f"{control}__source_ids"
+            if k in traces:
+                changed = (traces[k][2*m:2*m+2] != base).mean(1)
+                for b, branch in enumerate("SO"):
+                    ax.step(CENTERS, changed[b], where="mid", color=color, ls="-" if b == 0 else ":",
+                            label=f"{label} {branch}")
+        ax.set(title=f"{modality} source IDs changed across four sites", ylabel="Fraction", ylim=(-.05, 1.06))
+        ax.legend(ncols=3, fontsize=7, loc="lower right")
+
+        ax = axes[2, m]
+        target = 1 - m
+        metric = [r for r in metrics if r.get("target") == ("EEG", "Hb")[target] and r["control"] == "paired"]
+        if donor is not None:
+            for i, record in enumerate(metric):
+                key = f"target{target}_path{i}_message"
+                d = traces["mismatch__" + key] - traces["paired__" + key]
+                ax.plot(CENTERS, np.square(d).mean((0, 2)) ** .5, ".-", label=record["path"])
+            ax.legend(ncols=2, fontsize=7)
+        else:
+            ax.text(.5, .5, "No registered disjoint donor", ha="center", transform=ax.transAxes)
+        ax.set(title=f"Donor effect on gated messages from {modality}", ylabel="Message RMS change")
+        for ax in axes[:3, m]:
+            ax.axvline(0, color="#80848b", lw=.8, ls=":")
+            ax.set(xlim=(-5, 25), xlabel="Event-relative time (s)")
+
+    y = labels.index(row.condition)
+    task = [[*torch.as_tensor(traces[f"{c}__modality_logits"]).softmax(-1).numpy()[:, y],
+             float(torch.as_tensor(traces[f"{c}__fused_logits"]).softmax(-1)[y])] for c, _ in show]
+    ax = axes[3, 0]
+    for series, name, marker in zip(np.asarray(task).T, ("EEG state", "Hb state", "Fused"), ("o", "s", "D"), strict=True):
+        ax.plot(range(len(show)), series, marker=marker, label=name)
+    ax.set(title=f"Actual full-window readout · observed class {row.condition}", ylabel="Task softmax probability",
+           xticks=range(len(show)), xticklabels=[v for _, v in show], ylim=(0, 1))
+    ax.legend(fontsize=7, ncols=3)
+
+    ax = axes[3, 1]
+    for name, marker in (("EEG", "o"), ("Hb", "s")):
+        rows = {r["control"]: (r["masked_mean_bits_s"] + r["masked_mean_bits_o"]) / 2
+                for r in metrics if r.get("target") == name}
+        ax.plot(range(len(show)), [rows[k] - rows["paired"] for k, _ in show], marker=marker, label=name)
+    ax.axhline(0, color="#80848b", lw=.8)
+    ax.set(title="Auxiliary masked completion · relative to paired", ylabel="Hidden-ID cost change (bit/ID)",
+           xticks=range(len(show)), xticklabels=[v for _, v in show])
+    ax.legend(fontsize=7)
+    fig.suptitle(f"{row.task.replace('_', ' ').title()} · {case} · {row.subject}/{row.record}/event {row.event} · seed {seed}\n"
+                 "Full target inputs held fixed for task replay · time and site controls intervene on exact IDs")
+    fig.savefig(path, dpi=190)
+    plt.close(fig)
+
+
+def audit_ordered(config, tasks, seeds):
+    import train_four_stream_ordered_tasks as ordered
+    from run_dual_component_tokenizer import owner_lock
+    from src.utils.io import save_npz_atomic
+
+    cfg = ordered.read_config(config)
+    model_run = ROOT / cfg["output"]
+    output = model_run.parent / "audit"
+    tasks = tasks or list(cfg["labels"])
+    seeds = seeds or list(cfg["seeds"])
+    if set(tasks) - set(cfg["labels"]) or set(seeds) - set(cfg["seeds"]):
+        raise ValueError("audit task or reader seed outside the frozen design")
+    with owner_lock(output):
+        started = time.monotonic()
+        panel = ordered.load_panel(str(config))
+        _, fixed_ids, _, books, identity = panel
+        data = fixed.load_panel()
+        meta, ids, families = roster(cfg["parent_seed"])
+        np.testing.assert_array_equal(meta.id, data["m"].id)
+        np.testing.assert_array_equal(meta.id, panel[0].id)
+        np.testing.assert_array_equal(ids, fixed_ids)
+        grid = fixed.load_eval_grid(json.dumps(identity, sort_keys=True))
+        parent = fixed.load_parent(cfg["parent_seed"])
+        replay = DEFAULT / "replay" / f"seed_{cfg['parent_seed']}"
+        with np.load(replay / "books.npz", allow_pickle=False) as lookup:
+            for j, book in enumerate(books[0] + books[1]):
+                np.testing.assert_array_equal(lookup[str(j)], book)
+        replay_status = json.loads((replay / "complete.json").read_text())
+        if replay_status["pilot"] or replay_status["seed"] != cfg["parent_seed"] or replay_status["seed_events"] != len(meta):
+            raise ValueError("incomplete retained waveform replay")
+        teacher = pd.read_csv(replay / "teacher.csv")
+        arm = "pretrained_cross"
+        expected = [output / task / f"seed_{seed}" / "summary.json" for task in cfg["labels"] for seed in cfg["seeds"]]
+        for task in tasks:
+            labels = cfg["labels"][task]
+            for seed in seeds:
+                fit = ordered.artifact(model_run, task, arm, seed)
+                destination = output / task / f"seed_{seed}"
+                terminal = destination / "summary.json"
+                prediction_file = fit / "predictions.csv.gz"
+                checkpoint = fit / "checkpoint.pt"
+                fit_record = fit / "done.json"
+                provenance = dict(checkpoint_sha256=file_sha256(checkpoint), predictions_sha256=file_sha256(prediction_file),
+                                  fit_record_sha256=file_sha256(fit_record), config_sha256=file_sha256(config))
+                if terminal.is_file():
+                    retained = json.loads(terminal.read_text())
+                    if retained["status"] != "completed" or retained["source_identity"] != provenance:
+                        raise ValueError(f"completed audit source changed for {task}/seed {seed}")
+                    continue
+                destination.mkdir(parents=True, exist_ok=True)
+                model = ordered.load_task_checkpoint(checkpoint, config)
+                saved = pd.read_csv(prediction_file)
+                cases = choose_cases(saved, meta, arm, task, np.random.default_rng(CFG["random_case_seed"]))
+                audit_rows = _scores_with_probabilities(saved, labels, arm)
+                paths = [ordered_path_case(model, panel, data, parent, grid, e, saved[saved.method.eq(arm)],
+                                           cfg["source_controls"], labels) for _, e, *_ in cases]
+                probs = {case[1]: trace[0] for case, trace in zip(cases, paths, strict=True)}
+                limits = common_limits(cases, replay, probs, audit_rows, meta, "paired")
+                entries = []
+                for (case, e, margin, cutoff, eligible), (span, rows, trace, donor) in zip(cases, paths, strict=True):
+                    info = meta.iloc[e]
+                    prefix = destination / case
+                    anchor = teacher_board(teacher, replay, prefix.with_name(case + "_teacher.png"), task, info.subject, 0)
+                    comparison = tuple(source for source in ordered.SOURCES if f"{source}__fused_logits" in trace)
+                    measures = event_board(e, case, prefix.with_suffix(".png"), data, replay, meta, ids, families,
+                                           audit_rows, "paired", span, limits, anchor, comparison=comparison)
+                    members = prefix.with_name(case + "_members.png")
+                    support = member_card(e, members, replay, meta, ids)
+                    path_figure = prefix.with_name(case + "_paths.png")
+                    ordered_path_board(path_figure, info, case, seed, donor, labels, trace, rows)
+                    path_table = path_figure.with_suffix(".csv")
+                    pd.DataFrame(rows).to_csv(path_table, index=False)
+                    save_npz_atomic(path_figure.with_suffix(".npz"), **trace)
+                    entries.append(dict(case=case, id=info.id, subject=info.subject, record=info.record,
+                                        event=int(info.event), truth=info.condition, true_logit_margin=margin,
+                                        p10_margin=cutoff, cases_eligible=eligible, metrics=measures,
+                                        donor=None if donor is None else meta.id.iloc[donor],
+                                        teacher=anchor, teacher_support="Separate same-person G0 anchor if available",
+                                        waveform=path_str(prefix.with_suffix(".png")), path_figure=path_str(path_figure),
+                                        path_metrics=path_str(path_table), members=path_str(members), member_support=support))
+                write_json(terminal, dict(status="completed", task=task, reader_seed=seed, arm=arm, panel=identity,
+                                          source_identity=provenance, checkpoint=path_str(checkpoint),
+                                          source_probabilities="Exact frozen IDs for task replay, CPU diagnostic latents only for real donor",
+                                          cases=entries))
+                print(f"audited {task}/seed {seed}: {len(entries)} cases", flush=True)
+        completed = [path_str(run) for run in expected if run.is_file()]
+        write_json(output / "summary.json", dict(status="completed" if len(completed) == len(expected) else "partial",
+                   selected_runs=completed,
+                   seconds=time.monotonic() - started, parent=identity, code_sha256=file_sha256(__file__)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", choices=("historical", "candidate", "long", "repeat"), default="candidate")
     parser.add_argument("--method", default="pooled_reader")
     parser.add_argument("--task", choices=CFG["tasks"], action="append")
     parser.add_argument("--baseline-only", action="store_true")
+    parser.add_argument("--ordered-config", type=lambda value: ROOT / value)
+    parser.add_argument("--ordered-seed", type=int, action="append")
     args = parser.parse_args()
-    if args.baseline_only:
+    if args.ordered_config:
+        audit_ordered(args.ordered_config, args.task, args.ordered_seed)
+    elif args.baseline_only:
         OUT.mkdir(parents=True, exist_ok=True)
         baseline_index()
     else:

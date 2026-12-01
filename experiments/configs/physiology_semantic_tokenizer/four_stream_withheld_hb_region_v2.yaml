@@ -1,0 +1,53 @@
+experiment_id: TK-FOUR-STREAM-WITHHELD-HB-REGION-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology_withheld_region
+original_response: experiments/configs/physiology_semantic_tokenizer/four_stream_session_response_v2.yaml
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+support: {people: 11, person_records: 32, events: 574, window_seconds: 30, slot_seconds: 2, hb_rate_hz: 10}
+target:
+  left: [AF7Fp1, AF3AFz, FpzFp1]
+  right: [AF8Fp2, AF4AFz, FpzFp2]
+  middle: FpzAFz
+  primary: equal_weight_seven_pair_mean
+  secondary: left_mean_minus_right_mean
+  technical: FpzAFz
+  unit: relative_Hb_repo_approximation
+  measurement: >-
+    Keep A6's original event IDs, two native clocks, four input Hb and EEG positions,
+    [-5,+25) s windows, ordinary downstream whole-sample QC, trial-pair and half
+    assignment. Take native processed HbO and HbR separately from each withheld
+    optical pair. Use the first two slots as each pair's measured reference and score
+    [+7,+15) s in four 2-second slot means. Average seven pairs equally in native
+    units by color and slot, then compute paired MA minus BL within each complete
+    block and average blocks equally within half. Inputs use the four original
+    positions. Targets outside those positions are unavailable to any fitted arm
+    at prediction and may be used only as training labels or held outcomes.
+  topology: >-
+    Six of the seven pairs share a source or detector with the fixed Hb inputs.
+    FpzAFz shares neither with all four inputs, and contributes to the primary mean.
+    Its single-pair technical replay measures distinct optical hardware support.
+    Sites, colors and halves do not add independent biological samples. Whole-record
+    bandpass and common systemic signals remain in the offline measurement coordinate.
+reliability:
+  gate: {minimum_nmse_reduction: 0.02, positive_people_fraction: 0.75}
+  endpoint: >-
+    Compare the measured same-record opposite-half response with all available
+    same-person wrong-session opposite-half responses. Standardize each output
+    position, color and slot by the other-participant fitting response SD. Average
+    donor squared errors, four slots, both colors and half directions, then records
+    within person and people equally. Score the original two single-pair A6 outcomes
+    on the identical cohort and split as a per-site comparator. Require the primary
+    seven-pair gap and its gain over the old two-site gap each to meet the frozen gate.
+  controls: >-
+    Report identical support and native-unit errors for OOF cohort template,
+    Hb same-record opposite half, Hb from other records, both and fixed quadratic
+    Hb capacity using only the four fixed Hb inputs. Use A6 participant and session
+    ordinal cross-fitting and the same fitting budget for each output. Report
+    same-record raw and OOF capacity-Hb residual specificity and FpzAFz separately.
+crossmodal:
+  rule: >-
+    Advance only when the preregistered reliability gate passes. Retain the A6 full
+    set of wrong-record, wrong-person, time-shift, central-source, Hb-only and
+    EEG-only comparators and engineering margins. H_person and hemispheric
+    comparisons are secondary. A result confined to shared-optode targets stays
+    a regional sensor-response result. Reused training people remain exploratory.
+  development_access: forbidden

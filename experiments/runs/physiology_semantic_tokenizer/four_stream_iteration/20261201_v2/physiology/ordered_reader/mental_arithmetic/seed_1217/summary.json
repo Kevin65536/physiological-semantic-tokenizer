@@ -1,0 +1,223 @@
+{
+  "status": "completed",
+  "task": "mental_arithmetic",
+  "seed": 1217,
+  "source_contract": {
+    "config": {
+      "experiment_id": "TK-FOUR-STREAM-MASKED-PHYSIOLOGY-v2",
+      "output": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology",
+      "scope": {
+        "splits": [
+          "train",
+          "validation"
+        ],
+        "test": "forbidden",
+        "protected": "forbidden"
+      },
+      "parent_seed": 17,
+      "tasks": {
+        "primary": "mental_arithmetic",
+        "transfer": "wg",
+        "stress": "motor_imagery"
+      },
+      "support": {
+        "start_s": -5,
+        "slots": 15,
+        "slot_seconds": 2,
+        "sites": 4,
+        "hidden_hb_slots": [
+          4,
+          10
+        ]
+      },
+      "references": [
+        "linear_visible_hb",
+        "hb_only",
+        "equal_width_hb",
+        "donor_input",
+        "donor_fit_and_input",
+        "circular_minus_3",
+        "circular_plus_3",
+        "spatial_swap"
+      ],
+      "interventions": {
+        "circular_slots": [
+          -3,
+          3
+        ],
+        "source_site_permutation": [
+          1,
+          0,
+          3,
+          2
+        ],
+        "disjoint_donor_seconds": 30
+      },
+      "probe": {
+        "outer_person_folds": 3,
+        "inner_person_folds": 3,
+        "pca_per_eeg_branch": 12,
+        "ridge_fraction": [
+          0.001,
+          0.01,
+          0.1,
+          1.0
+        ],
+        "representations": [
+          "raw",
+          "latent",
+          "id"
+        ]
+      },
+      "thresholds": {
+        "paired_nmse_reduction": 0.02,
+        "positive_people_fraction": 0.75,
+        "mask_bits_per_id_reduction": 0.02,
+        "intervention_bits_per_id_reduction": 0.01,
+        "independent_initializations": 2
+      },
+      "resources": {
+        "torch_threads": 1,
+        "blas_threads": 1,
+        "workers": 6,
+        "batch": 16
+      },
+      "scoring": "The offline target is both native Hb colors' least-squares slope over each of six fixed two-second slots in [+3,+15) s. Both colors at all four sites are hidden before target preprocessing, tokenization or reading. The first five seconds used as the Hb reference are visible. Target input contains the remaining Hb before and after the gap. EEG source spans 30 seconds. Trial labels are used only to choose an existing disjoint same-person, same-record and same-condition donor. Reference-minus-paired mean squared error divides by the squared training-fit SD per site and color, pooled across fit events and hidden slots. Average within person across events, sites, slots and colors, then across people. Report every comparison separately in each fitted initialization, including each circular shift's signed difference. Also show HbO and HbR individually and by site.",
+      "controls": "Linear Hb interpolation uses the nearest visible samples on both sides. The Hb-only head fits its residual from ordered raw Hb mean, slope and SD on visible slots. Its equal-width expansion uses training-standardized quadratic terms of those same visible features. Donor input and donor fitting/input retain an intact EEG sequence from a ledger-matched event with both clocks at least 30 s away. Rotate both source branches jointly by -3/+3 slots before the reader. This preserves circular autocorrelation, IDs, circular transitions and dwell lengths. It introduces a sequence wrap and does not preserve finite-window end effects. Swap left/right source positions at fixed target coordinates as a spatial control. An additional independently fitted same-budget no-cross reader bypasses all EEG messages. A spatial swap can be insensitive to distributed or global EEG signals.",
+      "gate": "Use MA as the primary endpoint, WG as transfer, and MI as a stress diagnostic. Require every applicable control to pass the measured-observation threshold and positive-person fraction on the same evaluable people. For model use, also compare true-ID CE to same-budget no-cross and to each source intervention. The raw/latent/ID training-Fold probes are admission diagnostics. A promoted candidate must pass the fixed physical and ID endpoints in each initialization and then replicate using an independently trained tokenizer parent and a valid independent record or participant design. Existing public development replay remains exploratory.",
+      "interpretation": "The inputs are processed measurements with full-record filters and bidirectional 30-second context. The outcome describes offline held-sample complementation at selected native sensor pairs. The support does not establish causal lag or cortical localization."
+    },
+    "config_sha256": "fc0862edca6913f4b4ef0629297bccd25c696c7bf198fee4d227bdc210812ce0",
+    "source_sha256": "f35c82ebd53550fff53246b5f7c9504b9ea65ab37c9f458430df9710c05c969a",
+    "panel": {
+      "schema": "fixed_expanded_four_site_v1",
+      "parent_seed": 17,
+      "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+      "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+      "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+      "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+    }
+  },
+  "empirical_reference": {
+    "resolved": {
+      "config": {
+        "experiment_id": "TK-FOUR-STREAM-MASKED-PHYSIOLOGY-v2",
+        "output": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology",
+        "scope": {
+          "splits": [
+            "train",
+            "validation"
+          ],
+          "test": "forbidden",
+          "protected": "forbidden"
+        },
+        "parent_seed": 17,
+        "tasks": {
+          "primary": "mental_arithmetic",
+          "transfer": "wg",
+          "stress": "motor_imagery"
+        },
+        "support": {
+          "start_s": -5,
+          "slots": 15,
+          "slot_seconds": 2,
+          "sites": 4,
+          "hidden_hb_slots": [
+            4,
+            10
+          ]
+        },
+        "references": [
+          "linear_visible_hb",
+          "hb_only",
+          "equal_width_hb",
+          "donor_input",
+          "donor_fit_and_input",
+          "circular_minus_3",
+          "circular_plus_3",
+          "spatial_swap"
+        ],
+        "interventions": {
+          "circular_slots": [
+            -3,
+            3
+          ],
+          "source_site_permutation": [
+            1,
+            0,
+            3,
+            2
+          ],
+          "disjoint_donor_seconds": 30
+        },
+        "probe": {
+          "outer_person_folds": 3,
+          "inner_person_folds": 3,
+          "pca_per_eeg_branch": 12,
+          "ridge_fraction": [
+            0.001,
+            0.01,
+            0.1,
+            1.0
+          ],
+          "representations": [
+            "raw",
+            "latent",
+            "id"
+          ]
+        },
+        "thresholds": {
+          "paired_nmse_reduction": 0.02,
+          "positive_people_fraction": 0.75,
+          "mask_bits_per_id_reduction": 0.02,
+          "intervention_bits_per_id_reduction": 0.01,
+          "independent_initializations": 2
+        },
+        "resources": {
+          "torch_threads": 1,
+          "blas_threads": 1,
+          "workers": 6,
+          "batch": 16
+        },
+        "scoring": "The offline target is both native Hb colors' least-squares slope over each of six fixed two-second slots in [+3,+15) s. Both colors at all four sites are hidden before target preprocessing, tokenization or reading. The first five seconds used as the Hb reference are visible. Target input contains the remaining Hb before and after the gap. EEG source spans 30 seconds. Trial labels are used only to choose an existing disjoint same-person, same-record and same-condition donor. Reference-minus-paired mean squared error divides by the squared training-fit SD per site and color, pooled across fit events and hidden slots. Average within person across events, sites, slots and colors, then across people. Report every comparison separately in each fitted initialization, including each circular shift's signed difference. Also show HbO and HbR individually and by site.",
+        "controls": "Linear Hb interpolation uses the nearest visible samples on both sides. The Hb-only head fits its residual from ordered raw Hb mean, slope and SD on visible slots. Its equal-width expansion uses training-standardized quadratic terms of those same visible features. Donor input and donor fitting/input retain an intact EEG sequence from a ledger-matched event with both clocks at least 30 s away. Rotate both source branches jointly by -3/+3 slots before the reader. This preserves circular autocorrelation, IDs, circular transitions and dwell lengths. It introduces a sequence wrap and does not preserve finite-window end effects. Swap left/right source positions at fixed target coordinates as a spatial control. An additional independently fitted same-budget no-cross reader bypasses all EEG messages. A spatial swap can be insensitive to distributed or global EEG signals.",
+        "gate": "Use MA as the primary endpoint, WG as transfer, and MI as a stress diagnostic. Require every applicable control to pass the measured-observation threshold and positive-person fraction on the same evaluable people. For model use, also compare true-ID CE to same-budget no-cross and to each source intervention. The raw/latent/ID training-Fold probes are admission diagnostics. A promoted candidate must pass the fixed physical and ID endpoints in each initialization and then replicate using an independently trained tokenizer parent and a valid independent record or participant design. Existing public development replay remains exploratory.",
+        "interpretation": "The inputs are processed measurements with full-record filters and bidirectional 30-second context. The outcome describes offline held-sample complementation at selected native sensor pairs. The support does not establish causal lag or cortical localization."
+      },
+      "config_sha256": "fc0862edca6913f4b4ef0629297bccd25c696c7bf198fee4d227bdc210812ce0",
+      "source_sha256": "981610fe10dc923e4ad8db6051295249b84884f7993867d51774409231aeb748",
+      "panel": {
+        "schema": "fixed_expanded_four_site_v1",
+        "parent_seed": 17,
+        "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+        "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+        "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+        "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+      }
+    },
+    "predictions_sha256": "d8923afad4a40f468b871af3e2e797d9648be08c30dd628fd3ee70c1d957a917"
+  },
+  "training_contract_sha256": "9b73198ce98619d21a023069d3baeddb19d36d24cc7b4ae7f0d4b45ce5e16aae",
+  "assessment_sha256": "eca6d93d18dba42c7c6f14468b2df352291fe0ea305e274f5309c4e476db2650",
+  "checkpoints": [
+    {
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/ordered_training/mental_arithmetic/pretrained_cross/seed_1217/checkpoint.pt",
+      "sha256": "191abd7ab8c7f3f4872a3778e33ef039bf85a01b57f8ea33470b51fadfa43ec4"
+    },
+    {
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/ordered_training/mental_arithmetic/pretrained_no_cross/seed_1217/checkpoint.pt",
+      "sha256": "185e41cc856542b79a48167f1ad99901bf6706e5a5e18e3ff37392894087c9eb"
+    }
+  ],
+  "events": 190,
+  "people": 4,
+  "measured_endpoints": [
+    {
+      "task": "mental_arithmetic",
+      "representation": "ordered_1217",
+      "validation": false
+    }
+  ],
+  "id_endpoints_pass": false,
+  "wall_seconds": 10.944719766965136
+}

@@ -1,0 +1,57 @@
+experiment_id: TK-FOUR-STREAM-MASKED-PHYSIOLOGY-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+tasks: {primary: mental_arithmetic, transfer: wg, stress: motor_imagery}
+support: {start_s: -5, slots: 15, slot_seconds: 2, sites: 4, hidden_hb_slots: [4, 10]}
+references:
+  - linear_visible_hb
+  - hb_only
+  - equal_width_hb
+  - donor_input
+  - donor_fit_and_input
+  - circular_minus_3
+  - circular_plus_3
+  - spatial_swap
+interventions: {circular_slots: [-3, 3], source_site_permutation: [1, 0, 3, 2], disjoint_donor_seconds: 30}
+probe: {outer_person_folds: 3, inner_person_folds: 3, pca_per_eeg_branch: 12, ridge_fraction: [0.001, 0.01, 0.1, 1.0], representations: [raw, latent, id]}
+thresholds: {paired_nmse_reduction: 0.02, positive_people_fraction: 0.75, mask_bits_per_id_reduction: 0.02, intervention_bits_per_id_reduction: 0.01, independent_initializations: 2}
+resources: {torch_threads: 1, blas_threads: 1, workers: 6, batch: 16}
+scoring: >-
+  The offline target is both native Hb colors' least-squares slope over each of six
+  fixed two-second slots in [+3,+15) s. Both colors at all four sites are hidden
+  before target preprocessing, tokenization or reading. The first five seconds
+  used as the Hb reference are visible. Target input contains the remaining Hb
+  before and after the gap. EEG source spans 30 seconds. Trial labels are used
+  only to choose an existing disjoint same-person, same-record and same-condition
+  donor. Reference-minus-paired mean squared error divides by the squared
+  training-fit SD per site and color, pooled across fit events and hidden slots.
+  Average within person across events, sites, slots and colors, then across people.
+  Report every comparison separately in each fitted initialization, including each
+  circular shift's signed difference. Also show HbO and HbR individually and by site.
+controls: >-
+  Linear Hb interpolation uses the nearest visible samples on both sides. The
+  Hb-only head fits its residual from ordered raw Hb mean, slope and SD on visible
+  slots. Its equal-width expansion uses training-standardized quadratic terms of
+  those same visible features. Donor input and donor fitting/input retain an intact
+  EEG sequence from a ledger-matched event with both clocks at least 30 s away.
+  Rotate both source branches jointly by -3/+3 slots before the reader. This
+  preserves circular autocorrelation, IDs, circular transitions and dwell lengths.
+  It introduces a sequence wrap and does not preserve finite-window end effects.
+  Swap left/right source positions at fixed target coordinates as a spatial control.
+  An additional independently fitted same-budget no-cross reader bypasses all EEG
+  messages. A spatial swap can be insensitive to distributed or global EEG signals.
+gate: >-
+  Use MA as the primary endpoint, WG as transfer, and MI as a stress diagnostic.
+  Require every applicable control to pass the measured-observation threshold and
+  positive-person fraction on the same evaluable people. For model use, also compare
+  true-ID CE to same-budget no-cross and to each source intervention. The raw/latent/ID
+  training-Fold probes are admission diagnostics. A promoted candidate must pass
+  the fixed physical and ID endpoints in each initialization and then replicate
+  using an independently trained tokenizer parent and a valid independent record
+  or participant design. Existing public development replay remains exploratory.
+interpretation: >-
+  The inputs are processed measurements with full-record filters and bidirectional
+  30-second context. The outcome describes offline held-sample complementation at
+  selected native sensor pairs. The support does not establish causal lag or cortical
+  localization.

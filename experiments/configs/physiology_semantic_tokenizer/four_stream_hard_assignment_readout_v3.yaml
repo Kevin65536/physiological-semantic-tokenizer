@@ -1,0 +1,21 @@
+experiment_id: TK-FOUR-STREAM-HARD-ASSIGNMENT-READOUT-v3
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+shortlist: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/eeg_s_shortlist
+block_contract: experiments/configs/physiology_semantic_tokenizer/four_stream_block_readout_v2.yaml
+arrays: [zero, shortlist_seed_1201, shortlist_seed_1217]
+geometry: {sites: 4, slots: 15, seconds_per_slot: 2, streams: [EEG-S, EEG-O, Hb-S, Hb-O]}
+design: >-
+  Evaluate MA and WG only after both shortlist calibrations pass the training-person attribute and
+  representation screen. Require exact identity for zero-weight codes and all three unchanged
+  streams. Apply each true hard EEG-S sequence to the two already trained task-specific readers
+  and their matching no-cross readers. Score exact IDs with the same ordered input and ridge grid.
+  Zero weight replays the completed ordered probes on its verified identical inputs. Refit the
+  ordered task probe for each learned assignment with precisely the prior training-person selection
+  and full 4-site, 15-slot coordinates. No supervised path or tokenizer refit occurs here.
+primary: >-
+  For every calibration and reader seed compare the new weighted crossed-reader predictions
+  against the same-budget original zero assignment, the calibrated no-cross arm and all
+  previously specified fair references. At least one same task must pass all preregistered gain
+  criteria at every calibration and reader seed. The companion task must satisfy both
+  noninferiority margins at each combination. Direct IDs are a separate diagnostic.
+replication: The calibration and reader seeds repeat a single frozen tokenizer parent.

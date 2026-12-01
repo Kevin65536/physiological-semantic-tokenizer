@@ -1,0 +1,61 @@
+experiment_id: TK-FOUR-STREAM-BLOCK-READOUT-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/block_readout
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tensor: {sites: 4, slots: 15, samples: [400, 40], seconds_per_slot: 2, start_s: -5}
+inputs:
+  ledger: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/downstream/repeat/events.csv
+  previous: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/downstream/repeat/predictions.csv.gz
+  representations: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/readout
+  ordered_training: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/ordered_training/predictions.csv.gz
+readout:
+  person_folds: 3
+  hb_eeg_ratio: [1, 0.25, 0.5, 2, 4]
+  ridge: [0.01, 0.1, 1, 10]
+  score_atol: 0.00005
+resources: {threads_per_task: 4, tasks_in_parallel: 2}
+engineering_threshold:
+  paired_mean_ba_increase: 0.02
+  paired_positive_people_fraction: 0.75
+  allowed_mean_f1_decrease: 0.01
+  allowed_other_task_mean_ba_decrease: 0.01
+tasks:
+  mental_arithmetic:
+    seeds:
+      1201: {candidate: typed_long_reader, no_cross: no_cross_long_reader, random: typed_seed_1201_random, random_no_cross: no_cross_seed_1201_random}
+      1217: {candidate: typed_repeat_reader, no_cross: no_cross_repeat_reader, random: typed_seed_1217_random, random_no_cross: no_cross_seed_1217_random}
+  wg:
+    seeds:
+      1201: {candidate: pooled_reader, no_cross: no_cross_reader, random: pooled_seed_1201_random, random_no_cross: no_cross_seed_1201_random}
+      1217: {candidate: pooled_repeat_reader, no_cross: no_cross_repeat_short_reader, random: pooled_seed_1217_random, random_no_cross: no_cross_seed_1217_random}
+design: >-
+  Keep the complete ordered native site-by-slot coordinates. For each modality, standardize
+  every input coordinate on fitting participants. Use both S and O at their retained widths.
+  Divide each linear modality kernel by its training mean diagonal. Combine the resulting kernels
+  as (K_EEG + r K_Hb)/(1+r). This is one relative group penalty. Equal weight is r=1. A lower
+  Hb weight increases relative group shrinkage of Hb coefficients. This manipulation tests the
+  utility of groups for supervised readout on this panel.
+selection: >-
+  In the same three training-person folds as the completed capacity screen, select one ridge
+  penalty separately for the equal and weighted probes. Select the weighted Hb/EEG ratio and
+  ridge jointly by mean balanced accuracy with people equally weighted. The prespecified list order
+  resolves exact ties. Fit the selected setting to all training people. Score the held people once.
+  Joint and late-fusion tunable controls use the same five ratio and four penalty options.
+  Single-modality normalization cancels an overall positive weight, so only the four ridge values
+  differ in that control. Late fusion averages separately fitted EEG and Hb scores at their
+  selected relative weight and shared ridge. Retain the original late-fusion baseline as well.
+primary: >-
+  The supervised weighted probe on the two actual masked reader initializations per task:
+  MA typed at 1152 pretraining steps and WG pooled at 192 steps. Use the existing same-step
+  no-cross reader at each seed. Evaluate the single-factor equal-weight comparison and the
+  full prespecified fair reference set. At least one same task must clear the BA, positive-person,
+  and macro-F1 thresholds against each reference at both seeds. The companion task must be
+  noninferior against each reference on both seeds. The statistical unit is a held person.
+references: >-
+  Retain literal ordered raw, single modality, and late-fusion controls, historical reader,
+  matched short or long same-budget no-cross, frozen random crossed and no-cross same-architecture
+  readers, and both of the already fitted supervised fresh architecture controls. Compare the
+  new train-selected relative weights for raw, historical, latent, ID, matched no-cross and frozen
+  random readers, with corresponding unimodal and late-fusion comparators on pure-modality inputs.
+  The completed capacity screen's train-selected baselines remain. IDs and latents share one fixed
+  tokenizer parent. Pooling and weight selection provide task-level results on reused development.
+stopping: One fixed public development screen at both task and seed cells.

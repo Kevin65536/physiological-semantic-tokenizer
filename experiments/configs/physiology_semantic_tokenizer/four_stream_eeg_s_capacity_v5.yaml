@@ -1,0 +1,57 @@
+experiment_id: TK-FOUR-STREAM-EEG-S-CAPACITY-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/eeg_s_capacity
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+fit_support: [mental_arithmetic, wg, nback]
+interface: {sites: 4, slots: 15, seconds_per_slot: 2, eeg_samples: 400, latent_dimension: 128}
+book:
+  sizes: [8192, 16384]
+  seeds: [1201, 1217]
+  lloyd_passes: 8
+  chunk_patches: 1024
+  threads_per_arm: 4
+  independent_initializations: two fitting seeds on a shared frozen tokenizer ancestor
+  update: exact unweighted Euclidean assignment and centroid means from the same complete training blocks. Keep empty centers at their previous positions and report them.
+  initialization: same seeded ordering of unique train vectors within each seed. Larger K uses a longer prefix of the same sequence.
+  wave_input: Original four native EEG sites and complete physical 30-second G0 v3 training-score windows; retain nonoverlapping physical 2-second site patches.
+primary: >
+  Screen the single-factor K contrast on identical training support. Keep original EEG branch encoders,
+  X/S/O teacher coordinates, voltage decoder, EEG-O and both Hb branches fixed. Only the single EEG-S
+  set of prototypes changes. Both sizes refit from scratch in the frozen latent coordinates with
+  the same training people and passes. Also retain the unmodified expanded dictionary as an external
+  reference for shifts caused by refitting alone.
+screen:
+  subject_folds: 3
+  grouping: Keep the same three GroupKFold person groups for both codebook seeds; split on person across both datasets.
+  ma_id_alpha_nmse_reduction_each_fit: 0.02
+  positive_people_fraction_each_fit: 0.75
+  wg_allowed_alpha_nmse_increase: 0.01
+  criterion: >
+    On held training people, compare decoded v3 X, S, O and their energy cross term, measured alpha
+    retention with separately fitted same-budget S/O hard vector ridge readouts, and train-supported
+    weighted ID coverage. Require paired physiological-attribute gain over both the restored smaller
+    book and original book on MA at both seeded fits, and accompanying WG noninferiority. A fold
+    profile trains all book and probe parameters on its fitting people. Stop this route before public
+    development if the training screen does not satisfy the prespecified joint engineering check.
+guardrails:
+  macro_nmse_relative_increase_max: 0.02
+  component_nmse_relative_increase_max: 0.05
+  component_correlation_drop_max: 0.01
+  minimum_train_supported_development_coverage_ratio: 0.90
+  support: {min_train_patches: 10, min_train_people: 3}
+development:
+  tasks: [mental_arithmetic, wg]
+  target: >
+    If eligible, refit both declared sizes on identical full training support and evaluate once
+    on the immutable panels. The held people make no model, size, budget or normalization choices.
+    Preserve all four branch IDs and waveform decoding on the same scopes. Retain per-person errors
+    and task predictions, remap codeword families using only training emissions and measured traces.
+  task_comparison: >
+    Paired full ordered hard-vector ridge and equally budgeted trained readers, including original
+    ordered raw, single modality, late fusion, no cross and fresh matched architecture. Where a word
+    prediction head is needed, refit separately on each new vocabulary with matched mask exposure and
+    reader seeds. Old word targets and CE are invalid for new S identities; within-vocabulary
+    NLL-minus-own token-frequency controls can be shown with entropy and support. Inspect measured
+    attributes, voltage and paired downstream scores together in physical coordinates.
+null: Larger fixed-encoder EEG-S vocabulary provides no stable hard-attribute benefit within waveform/coverage margin.
+stage: prepared method check and synthetic only while awaiting the seventh-round decision

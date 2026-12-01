@@ -1,0 +1,51 @@
+experiment_id: TK-FOUR-STREAM-EEG-S-SHORTLIST-v4
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/eeg_s_shortlist
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+tasks: [mental_arithmetic, wg]
+interface: {sites: 4, slots: 15, seconds_per_slot: 2, eeg_samples: 400, hb_samples: 40}
+selection:
+  shortlist: 8
+  weights: [0.0, 0.15, 0.4, 0.8]
+  bands_hz: [[1, 4], [4, 8], [8, 13], [13, 30], [30, 45]]
+  folds: 3
+  fold_seeds: [1201, 1217]
+  ridge: 0.01
+  alpha_nmse_gain: 0.02
+  positive_people_fraction: 0.75
+  wg_nmse_tolerance: 0.01
+resources: {threads: 4, site_batch: 32}
+guardrails:
+  macro_nmse_relative_increase_max: 0.02
+  component_nmse_relative_increase_max: 0.05
+  component_correlation_drop_max: 0.01
+  minimum_train_supported_development_coverage_ratio: 0.90
+  support: {min_train_patches: 10, min_train_people: 3}
+primary: >
+  For each of two independently shuffled three-fold training-person assignments, fit one
+  linear S+O codebook-vector head to standardized five-band dB EEG X. For a visible patch,
+  add weight times the mean squared measured-to-predicted five-band discrepancy to the
+  squared latent distance above its nearest code, scaled by the training median difference
+  between the eighth and first candidate. Only S is reassigned and the ordinary 0 rule exactly
+  replays the original view assignment. Fit a second fold-local spectral head to the selected
+  IDs for each arm to score alpha on that fold's held training people. Score original-unit
+  and train variance normalized alpha error, S/O and X waveforms, occupancy and support.
+training_gate: >
+  The same nonzero weight must reduce MA held-training-person alpha NMSE by at least 0.02,
+  benefit at least 75% of people, and satisfy the waveform and code coverage guardrails in each
+  fold arrangement. WG alpha means may deteriorate by no more than 0.01 and must meet the same
+  waveform and code guardrails. Equal-person score averages are used. Select the passing weight
+  with largest worse-seed MA alpha benefit, ties going to smaller weight. If no arm qualifies,
+  record training OOF outcomes and end this route without accessing development arrays.
+validation: >
+  Each arrangement deploys the equal-cost average of its three train-fold selectors. Score both
+  calibrations on the unchanged public task and on the admitted G0 validation anchors. In the
+  retained full panel, preserve exact old O/Hb integers and keep the old S if its CPU replay
+  assignment disagrees. Independently compare replays and write the count and position of
+  disagreements. The deployed masked input always removes hidden waveforms before encoding
+  all four streams. Hidden EEG slots keep their masked-view nearest ID without local frequency cost.
+limits: >
+  The fixed encoder, decoder, four codebooks and one-ID interface retain their original shapes.
+  Measured frequency guides visible-input assignment only. S retains its original teacher voltage
+  scoring and O retains the original remaining voltage scoring. The spectral attribute measures
+  compression fidelity in the same EEG X; the endpoint is not a cross-modal physiological finding.

@@ -1,0 +1,410 @@
+{
+  "status": "blocked",
+  "experiment_id": "TK-FOUR-STREAM-CONTINUATION-v2",
+  "base_head": "10e062c59cb5ba4b1e92474c4d8f129026530598",
+  "frozen_contract": "experiments/configs/physiology_semantic_tokenizer/four_stream_continuation_v2.yaml",
+  "frozen_contract_sha256": "1f67040df437fa06c534485db19b041397cb4a4ef0dd37dcffcc9bfe9d5927fd",
+  "frozen_at_local": "2026-12-01T18:50:46+08:00",
+  "resources": "resources.json",
+  "prior_run": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1",
+  "joint_endpoint_satisfied": false,
+  "continuation": {
+    "state": "research_blocked",
+    "parent_initializations_independently_repeated": 0,
+    "carry_forward": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/summary.json",
+    "prior_completed_rounds": 3,
+    "prior_main_configurations": 10,
+    "next_action": "Verify the provided input in its owning data contract and freeze a fresh version and fair controls. Check available training people, shared time support, actual target and wrong-source opportunities before a new measured fit. If a candidate qualifies, use the independently initialized EEG+Hb parent refit and relearn the expanded vocabulary/reader on allowed training participants.",
+    "active_units": [],
+    "inspection": "Use per-round supervisor and checkpoint records and query actual units. A listed launch reflects the last in-session observation.",
+    "updated_at": "2026-12-01T20:27:23+08:00",
+    "joint_goal_complete": false,
+    "reason": "The authorized cohorts and measured contrasts currently lack a replicable cross-modal training signal and a fair, deployable MA/WG improvement. Independent review found no remaining intervention justified by the existing evidence. No budget ceiling or queue failure was used as the stop condition.",
+    "resource_account": "resource_usage.csv",
+    "resume_conditions": [
+      "A new permitted independent/repeated synchronous measurement panel or independently grounded physiological endpoint with registered event identity, compatible fixed four streams, paired/donor and autocorrelation controls. For repeated-record designs verify measured reliability before model training.",
+      "Alternatively, independent train-only evidence that an observable feature or revised code recovers an identifiable loss and gives fair, person-paired task benefit on MA/WG. Keep local gains separate from joint success."
+    ],
+    "resume_status_command": ".venv/bin/python experiments/scripts/project_state.py show --format agent",
+    "parent_refit_reference": "fixed_parent/summary.json",
+    "local_evidence_root": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2"
+  },
+  "rounds": [
+    {
+      "round": 4,
+      "main_arms": [
+        "pretrained_cross",
+        "pretrained_no_cross",
+        "fresh_cross",
+        "fresh_no_cross"
+      ],
+      "scope": "train and reused public validation",
+      "status": "completed",
+      "execution_owners": {
+        "reader": "ordered_training/",
+        "capacity": "readout/",
+        "physiology": "physiology/",
+        "attributes": "attribute_bridge/"
+      },
+      "evidence": [
+        "fixed_parent/summary.json",
+        "readout/summary.json",
+        "ordered_training/summary.json",
+        "downstream_adjudication/summary.json",
+        "physiology/probe/summary.json",
+        "audit/summary.json",
+        "attribute_bridge/mental_arithmetic/summary.json",
+        "attribute_bridge/wg/summary.json",
+        "physiology/ordered_reader/mental_arithmetic/seed_1201/summary.json",
+        "physiology/ordered_reader/mental_arithmetic/seed_1217/summary.json",
+        "physiology/ordered_reader/wg/seed_1201/summary.json",
+        "physiology/ordered_reader/wg/seed_1217/summary.json"
+      ],
+      "retained_failure": "ordered_training/failed.json",
+      "decision": "Dimension restriction accounted for some lost task accuracy; the supervised path/head route failed on both tasks and measured Hb gap filling. Alpha-band error increased at quantization in all nine MA and WG development participants. Advance a single EEG hard-code attribute term under the original waveform constraints, and test modality weighting in the full ordered readout. No pairing loss."
+    },
+    {
+      "round": 5,
+      "status": "completed",
+      "main_arms": [
+        "eeg_waveform_matched",
+        "eeg_hard_attribute_anchor",
+        "ordered_modality_kernel_weight"
+      ],
+      "matched_controls": [
+        "unchanged_parent",
+        "equal_weight_ordered_kernel"
+      ],
+      "diagnostics": [
+        "WG Hb-to-EEG measured alpha gap screen on train OOF; only promote a supported row"
+      ],
+      "configurations": [
+        "four_stream_eeg_hard_attributes_v3.yaml",
+        "four_stream_reverse_physiology_v2.yaml",
+        "four_stream_block_readout_v2.yaml"
+      ],
+      "resume": {
+        "encoder": "eeg_hard_attributes",
+        "physical_direction": "check reverse physiology contract output",
+        "task": "block_readout"
+      },
+      "evidence": [
+        "eeg_hard_attributes/evaluation/mental_arithmetic/summary.json",
+        "eeg_hard_attributes/evaluation/wg/summary.json",
+        "block_readout/summary.json",
+        "physiology_reverse/summary.json"
+      ],
+      "decision": "Paired EEG endpoint-preserving adaptation improved the continuous alpha readout but missed the frozen hard-ID threshold. Task B and the WG reverse-direction train screen both failed. Stop expanding modality weights and encoder auxiliary-loss weights."
+    },
+    {
+      "round": 6,
+      "status": "completed",
+      "main_arms": [
+        "eeg_s_shortlist_assignment",
+        "unchanged_assignment"
+      ],
+      "diagnostics": [
+        "WG local central EEG beta missing-sensor screen against spatial and donor nulls on training people"
+      ],
+      "promotion": "Fit the alpha/C screen only on training-person folds, then test a selected assignment on public development only if the frozen train gate passes.",
+      "configurations": [
+        "four_stream_local_outage_v2.yaml",
+        "four_stream_eeg_s_shortlist_v4.yaml",
+        "four_stream_hard_assignment_readout_v3.yaml"
+      ],
+      "screened_weights": [
+        0.0,
+        0.15,
+        0.4,
+        0.8
+      ],
+      "evidence": [
+        "eeg_s_shortlist/training/summary.json",
+        "eeg_s_shortlist/downstream/summary.json",
+        "physiology_local_outage/summary.json"
+      ],
+      "decision": "Retain the limited train-fold attribute improvement. No weight passed both subject partitions and the unchanged reference, and no supervised downstream export was admitted. The single-central-site outage signal did not beat remaining EEG or local donor controls."
+    },
+    {
+      "round": 7,
+      "status": "completed",
+      "main_arms": [
+        "task_gradient_cross",
+        "task_gradient_no_cross",
+        "stop_gradient_cross",
+        "stop_gradient_no_cross"
+      ],
+      "hypothesis": "Compare actual task supervision across the discrete interface to an identical stop-gradient system. Both keep v3 waveform and measured attribute constraints. Separately identify whole-EEG real-signal complementation versus closely matched donor content.",
+      "evidence": [
+        "label_gradient/summary.json",
+        "label_gradient/paired_scores.csv",
+        "physiology_whole_eeg/summary.json",
+        "physiology_eog/summary.json"
+      ],
+      "configurations": [
+        "four_stream_whole_eeg_v2.yaml",
+        "four_stream_label_gradient_v5.yaml",
+        "four_stream_eog_v2.yaml"
+      ],
+      "supervisor": "label_gradient/supervisor.txt",
+      "checkpoint_root": "label_gradient/",
+      "resources": "resource_usage.csv",
+      "resume_command": "Inspect label_gradient/supervisor.txt and systemctl --user show tk-four-stream-label-gradient-v5.service first. Resume the matching config/arm/seed from its existing checkpoint using experiments/scripts/train_four_stream_label_gradient.py.",
+      "decision": "Passing task gradients through the hard lookup changed EEG assignments and preserved registered waveform and codebook controls. It did not consistently outperform stop-gradient or conventional task references. Both the whole-EEG and independent native EOG train screens failed real-source controls. Stop enlarging these routes."
+    },
+    {
+      "round": 8,
+      "status": "completed",
+      "main_arms": [
+        "matched_EEG_S_K8192",
+        "matched_EEG_S_K16384",
+        "integer_decoded_Hb_task_block"
+      ],
+      "matched_controls": [
+        "untouched_parent",
+        "same_EEG_and_full_Hb"
+      ],
+      "diagnostics": [
+        "independent_half_session_MA_minus_BL_response"
+      ],
+      "configurations": [
+        "four_stream_eeg_s_capacity_v5.yaml",
+        "four_stream_decoded_hb_v2.yaml",
+        "four_stream_session_response_v2.yaml"
+      ],
+      "hypothesis": "Separate quantizer capacity from encoder training, and evaluate Hb through its nonlinear two-chromophore decoder. Distinguish within-record trial filling from a stable, separate-half record-level task response.",
+      "evidence": [
+        "eeg_s_capacity/screen/summary.json",
+        "decoded_hb_readout/summary.json",
+        "physiology_session_response/summary.json"
+      ],
+      "decision": "Stop enlarging the fixed-latent S dictionary: both seeds lost supported-token coverage, measured alpha precision and reconstruction versus the original parent. The physical Hb decoder improved WG over additive attribute lookup only, below the full representations and raw. Independent-half task responses failed the record and subject tests."
+    },
+    {
+      "round": 9,
+      "status": "completed",
+      "main_arms": [
+        "crossfitted_modal_score_interaction"
+      ],
+      "matched_controls": [
+        "ordered_additive",
+        "calibrated_late",
+        "nonlinear_unimodal_additive",
+        "same_budget_raw"
+      ],
+      "hypothesis": "Test whether cross-validated modality score interactions improve internal WG balanced accuracy beyond all additive and complexity-matched inputs, while preserving MA. Avoid a new development replay unless every predetermined held-person test passes.",
+      "diagnostics": [
+        "MA four-site native-neighbor benefit for single missing EEG position vs all-visible and matched wrong graph"
+      ],
+      "configurations": [
+        "four_stream_interaction_v2.yaml",
+        "four_stream_native_geometry_v2.yaml"
+      ],
+      "evidence": [
+        "native_geometry/summary.json",
+        "interaction_train_only/summary.json"
+      ],
+      "decision": "No validation admission. Although the two modality classifiers make different errors, the OOF score interaction does not reliably predict the correct one. Genuine near electrodes predict measured spatial variation better than a fixed wrong graph, but neither raw nor hard inputs meet every baseline, and hard-code spatial advantage over the wrong graph is below the threshold."
+    },
+    {
+      "round": 10,
+      "status": "completed",
+      "configurations": [
+        "four_stream_decoder_alpha_v6.yaml",
+        "four_stream_motif_condition_v2.yaml"
+      ],
+      "main_arms": [
+        "decoder_waveform_control",
+        "decoder_measured_summed_voltage_alpha_loss"
+      ],
+      "diagnostics": [
+        "measured frontal EEG theta response conditional on the frozen Hb motif; fixed intact Hb sequence during EEG substitution"
+      ],
+      "hypothesis": "Directly change voltage synthesis from existing immutable codes under matched waveform training. Compare centered measured alpha recovery against train-only spectral calibration. Independently test a conditional EEG response at an already established Hb phenotype without requiring donor Hb to repeat the same state.",
+      "evidence": [
+        "decoder_alpha/summary.json",
+        "decoder_alpha/paired_scores.csv",
+        "physiology_motif_condition/summary.json",
+        "physiology_motif_condition/contrasts.csv"
+      ],
+      "decision": "Stop direct final-layer alpha-loss adaptation and the prespecified positive F3 theta increment at the frozen Hb motif. Both assignment filters had plenty of true-EEG donors after keeping the target Hb fixed. The failed dispersion and local-ranking controls matter for any successor."
+    },
+    {
+      "round": 11,
+      "status": "completed",
+      "diagnostics": [
+        "four fixed model inputs per modality; only the scoring target changes to seven native, held-out prefrontal Hb measurements plus an optode-disjoint technical check at FpzAFz"
+      ],
+      "configurations": [
+        "four_stream_withheld_hb_region_v2.yaml",
+        "four_stream_branch_gain_v7.yaml",
+        "four_stream_branch_gain_v7.yaml"
+      ],
+      "evidence": [
+        "physiology_withheld_region/summary.json",
+        "branch_gain/summary.json",
+        "branch_gain/paired_scores.csv"
+      ],
+      "main_arms": [
+        "branch_pure_code_conditioned_alpha_gain",
+        "matching_static_gain"
+      ],
+      "hypothesis": "Improve repeatability with multiple independent-of-input scoring channels and test whether the integer-decoded waveform contains a learnable, branch-pure local power calibration.",
+      "supervisors": [
+        "branch_gain/supervisor.txt",
+        "physiology_withheld_region/supervisor.json"
+      ],
+      "decision": "Frontal averaging reduced raw half differences but not record specificity in enough people, including the optode-disjoint check. Conditional branch-specific gain reduced centered error for every MA participant versus original voltage decoding; correlation worsened and strong fitted calibration kept lower error. Retain calibration only."
+    },
+    {
+      "round": 12,
+      "status": "completed",
+      "main_arms": [],
+      "diagnostics": [
+        "cross-subject shared-film complementary prediction",
+        "EEG-only stimulus timing association"
+      ],
+      "configurations": [
+        "four_stream_refed_stimulus_v2.yaml"
+      ],
+      "scope": "Only existing fixed four-site REFED training records. Nineteen registered training participants and 15 films, first 30 s each. Participant role and held film are separated. Uses publisher segment origins; cross-device hardware offset and jitter unknown.",
+      "evidence": [
+        "refed_stimulus/summary.json",
+        "refed_stimulus/verification.json",
+        "refed_stimulus/people_all.csv",
+        "refed_stimulus/films_all.csv"
+      ],
+      "decision": "Neither cross-person stimulus timing nor complement over the true donor Hb template qualified against a held film/participant baseline. No learned-model or validation promotion."
+    },
+    {
+      "round": 13,
+      "status": "completed",
+      "main_arms": [
+        "support_percentile_route_on_disagreement",
+        "phase_and_site_specific_beta_rebound_readout"
+      ],
+      "hypothesis": "Does train-person code coverage, without access to the correct label of a test event, select useful differences in previously cross-fitted EEG and Hb task predictions? Compare the single frozen rule with additive fusion, confidence and an intact event-shuffled support control.",
+      "configurations": [
+        "four_stream_support_routing_v2.yaml",
+        "four_stream_beta_rebound_v2.yaml"
+      ],
+      "evidence": [
+        "support_routing_train_only/summary.json",
+        "support_routing_train_only/routing_people.csv",
+        "beta_rebound/summary.json",
+        "beta_rebound/paired_scores.csv",
+        "beta_rebound/fidelity_export_revision_v2.json"
+      ],
+      "decision": "Train-only code support did not identify the correct modality on discordant trials. The prior positive beta rebound contrast did not reproduce on MA training people. Quantization showed no reproducible extra error on this scalar, and adding the measured scalar to the hard-ID task readout fell short of strong fair references. Keep the WG-only positive contrast against the ordinal baseline."
+    }
+  ],
+  "rolling_reviews": [
+    {
+      "after_cumulative_round": 6,
+      "prior_completed_rounds": 3,
+      "previous_review": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/summary.json",
+      "disposition": "Continue. Whole hidden-EEG support differs from the failed central gap/local-site hypotheses. Evaluate the marginal benefit of downstream gradient flow into an otherwise fixed-configuration EEG tokenizer. Retain all failures and the old single-parent lineage."
+    },
+    {
+      "after_cumulative_round": 9,
+      "prior_completed_rounds": 3,
+      "previous_review": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/summary.json",
+      "disposition": "Stop score-only interaction, larger fixed-latent codebooks, and the tested fixed-panel spatial training route. Assess the still-distinct physical-band power at the decoder output and a cross-modal test conditional on the already specified real Hb motif, before declaring a research impasse."
+    },
+    {
+      "after_cumulative_round": 12,
+      "disposition": "Nine measured physiological hypotheses and the native spatial mechanism supplied no qualifying real-source improvement. The remaining evidential question is whether observable codebook training support predicts which modality to use on discordant trials. Test the predeclared rule on existing OOF training decisions only."
+    }
+  ],
+  "endpoints": {
+    "physiology": {
+      "satisfied": false,
+      "decision": "Real source/donor, spatial and time controls failed to establish reproducible measured cross-modal timing or incremental prediction. Both the real same-film Hb template and the phase/emotion-only template beat EEG augmentation in all 19 target training participants. The paired Hb motif remains a within-modality phenotype.",
+      "evidence": [
+        "physiology/probe/summary.json",
+        "physiology/ordered_reader/mental_arithmetic/seed_1201/summary.json",
+        "physiology_reverse/summary.json",
+        "physiology_local_outage/summary.json",
+        "physiology_whole_eeg/summary.json",
+        "physiology_eog/summary.json",
+        "physiology_session_response/summary.json",
+        "physiology_motif_condition/summary.json",
+        "physiology_withheld_region/summary.json",
+        "refed_stimulus/summary.json"
+      ]
+    },
+    "downstream": {
+      "satisfied": false,
+      "decision": "No two-initialization candidate met the paired improvement, positive-person and companion-task margins against fair references. Richer ID readouts partially recovered lost BA. Oracle error complement did not translate into held-person routing from observable scores or word coverage.",
+      "evidence": [
+        "readout/summary.json",
+        "downstream_adjudication/summary.json",
+        "block_readout/summary.json",
+        "label_gradient/summary.json",
+        "decoded_hb_readout/summary.json",
+        "interaction_train_only/summary.json",
+        "support_routing_train_only/summary.json",
+        "beta_rebound/summary.json"
+      ]
+    },
+    "representation": {
+      "satisfied_for_joint_candidate": false,
+      "fixed_parent_exact_full_view_ids": 762480,
+      "independent_parent_repetitions": 0,
+      "decision": "The original frozen representation passed identity replay. Several versions preserved waveform and codebook tolerances. More accurate alpha amplitude calibration did not improve across-window rank association or qualify a downstream candidate. The 16K S dictionary lost training-supported coverage. No candidate reached the trigger for independent parent replication.",
+      "evidence": [
+        "fixed_parent/summary.json",
+        "attribute_bridge/mental_arithmetic/summary.json",
+        "attribute_bridge/wg/summary.json",
+        "eeg_s_capacity/screen/summary.json",
+        "decoder_alpha/summary.json",
+        "branch_gain/summary.json"
+      ]
+    }
+  },
+  "independent_review": {
+    "reviewed_at": "2026-12-01T20:27:23+08:00",
+    "scope": "Two independent reviews of the completed and retained experiments. The review considered remaining plausible inputs, training histories, population reuse and feasible genuine parent replication.",
+    "hypotheses_checked": [
+      "Trial-specific EEG to Hb slopes and reverse EEG alpha",
+      "Unilateral and complete measurement outages, approximate geometry and near donors",
+      "Third measured ocular signal",
+      "Same-person repeated task responses and extra held-out optical channels",
+      "Hb-state-conditioned real EEG, with sequence held fixed during EEG substitution",
+      "Common-stimulus cross-person timing and complement on held REFED films",
+      "Task readout widths, missing label gradients, quantizer support, waveform decoding and conditional gain",
+      "Observable predictors of modality errors and the previously transferred left-right beta rebound contrast"
+    ],
+    "conclusion": "No measured candidate has stable paired physiological support and no deployable task candidate clears the prespecified strong comparisons. The remaining positive observations describe measurement fidelity, within-modality structure, and different classifier errors. No new intervention with a measured point of leverage was identified in the reviewed public evidence.",
+    "limitations": "The MA/WG development totals are 4 people/192 events and 5 people/238 events. Replayed development is exploratory. Measured nulls concern the particular inputs, clocks, targets and fitting families tested. Source-specific physiology and better predictions from new designs are not ruled out.",
+    "data_boundary": "No new independent MA/WG validation people at the existing exact support and window-QC. Public REFED train-only and withheld optical target controls were feasible and tested. EOG was available as a separate measurement. The reviewed Single-Trial releases/consumer provide no verified simultaneous ECG/respiration target for these records. Independent parent training is technically feasible.",
+    "evidence": [
+      "fixed_parent/summary.json",
+      "resource_usage.csv",
+      "refed_stimulus/verification.json",
+      "support_routing_train_only/routing_people.csv",
+      "beta_rebound/summary.json"
+    ]
+  },
+  "run_accounting": {
+    "file": "resource_usage.csv",
+    "supervised_attempts": 49,
+    "cpu_seconds_measured": 17361.288465,
+    "failed_supervised_attempts": 6,
+    "linked_recovery_attempts": 6,
+    "live_research_child_processes_final": 0,
+    "separate_timing": "support_routing_train_only/summary.json",
+    "limitations": "CPU and peak memory are recorded only where measured. The support-only replay has 5.418 s script wall time, with no CPU counter. Some already released cgroups have no recorded memory peak."
+  },
+  "delivery_verification": {
+    "direct_tests": 129,
+    "direct_tests_result": "passed",
+    "collection_selected": 3796,
+    "collection_total": 3807,
+    "default_deselections": 11,
+    "project_state": "validated; generated status matches the registry",
+    "previous_run_changed_paths": 0,
+    "corrected_export": "beta_rebound/fidelity_export_revision_v2.json",
+    "scope": "Full test collection and targeted execution. Evidence-specific or unrelated suites were not run wholesale."
+  }
+}

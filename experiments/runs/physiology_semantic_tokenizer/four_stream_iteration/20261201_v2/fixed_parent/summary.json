@@ -1,0 +1,721 @@
+{
+  "status": "historical_fixed_parent_verified",
+  "independent_aligned_training": "pending_promotion",
+  "git_head": "10e062c59cb5ba4b1e92474c4d8f129026530598",
+  "scope": {
+    "splits": [
+      "train",
+      "validation"
+    ],
+    "public_only": true,
+    "sites_per_modality": 4,
+    "seconds_per_slot": 2,
+    "slots": 15,
+    "eeg_samples_per_slot": 400,
+    "hb_samples_per_slot_per_color": 20,
+    "hb_colors": [
+      "HbO",
+      "HbR"
+    ],
+    "event_reference_s": [
+      -5,
+      25
+    ],
+    "events_by_split": {
+      "train": 2471,
+      "validation": 706
+    },
+    "people_by_split": {
+      "train": 29,
+      "validation": 9
+    }
+  },
+  "lineage": {
+    "sources": {
+      "ledger": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/events.csv",
+        "sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0"
+      },
+      "panel": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/panel.json",
+        "sha256": "45a4f2af6e0ff9b992c53661726149455194db880af9d93122e41a3079de7126"
+      },
+      "fixed_ids": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/fixed_ids.npz",
+        "sha256": "e26f343714d09f5fc201857b6cca4f0231ab4e88dec4522fb1c8b2a6832adb7e"
+      },
+      "replay": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/fixed_id_replay.json",
+        "sha256": "80b961e61ea1a4fa34906a7e0937ca5995de38dd7cf085e6adf71e3916f6bf5a"
+      },
+      "gpu_target": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_17/tokens.npz",
+        "sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a"
+      },
+      "expanded_weights": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_17/weights.pt",
+        "sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a"
+      },
+      "cache_verification": {
+        "path": "data/cache/physiology_downstream_v2/verification.json",
+        "sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+      },
+      "matched_aligned": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/single_vq_aligned/20261126_v1/summary.json",
+        "sha256": "169fae7e8b171337ac6dff0a77fce1f5a2a36351a6c971f2b8466875978a8ba3"
+      }
+    },
+    "identity": {
+      "schema": "fixed_expanded_four_site_v1",
+      "parent_seed": 17,
+      "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+      "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+      "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+      "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+    },
+    "dictionary_sha256": {
+      "EEG-S": {
+        "shape": [
+          8192,
+          128
+        ],
+        "sha256": "ebc6f09b525c30bf105fa4d1b3f54f0d0a0ff317305e205d166771af19e1fcaf"
+      },
+      "EEG-O": {
+        "shape": [
+          8192,
+          128
+        ],
+        "sha256": "17caedbbef67b124e2574e871a10ff8d3c4baf74145d735acd6cfd95ae5b6997"
+      },
+      "Hb-S": {
+        "shape": [
+          1024,
+          128
+        ],
+        "sha256": "73a67e38c17e226108b0bb83a5832bf280501770159fd371f11870317f93b164"
+      },
+      "Hb-O": {
+        "shape": [
+          1024,
+          128
+        ],
+        "sha256": "89863f3492bcdd7076ea25b3fba23791383797a1cfd4dfeb8f6b3f71d0a5d21e"
+      }
+    },
+    "ancestor_seed": 17
+  },
+  "target_replay": {
+    "shape": [
+      3177,
+      4,
+      4,
+      15
+    ],
+    "identical_retained_gpu_ids": 762480,
+    "cpu_raw_input_agreement": [
+      0.9989507921519253,
+      0.9992498163886265,
+      0.9986465218759837,
+      0.9984629105025705
+    ],
+    "stream_order": [
+      "EEG-S",
+      "EEG-O",
+      "Hb-S",
+      "Hb-O"
+    ]
+  },
+  "waveform": {
+    "support": "complete registered v3 anchors; MA also represents its MI sensor layout; colors combined in the historical table",
+    "methods": "Equal people within each task. First-sensor examples report MSE in the squared frozen input coordinate.",
+    "by_expanded_seed": {
+      "17": {
+        "source": {
+          "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_17/anchor_nmse.csv",
+          "sha256": "e102699dfde0b90a6353db2715384eca91e6e1b764ae2e956cb69531dd84d793"
+        },
+        "person_task_counts": {
+          "mental_arithmetic": 3,
+          "nback": 4,
+          "wg": 4
+        },
+        "context_nmse_person_mean": {
+          "mental_arithmetic": {
+            "eeg_X": 0.09559449566979077,
+            "eeg_S": 0.5881977602814832,
+            "eeg_O": 0.061909409929910696,
+            "hb_X": 0.013726190143739367,
+            "hb_S": 0.07930996343826073,
+            "hb_O": 0.21383650869204382
+          },
+          "nback": {
+            "eeg_X": 0.47034029650592035,
+            "eeg_S": 0.6307796093244706,
+            "eeg_O": 0.49541849606940824,
+            "hb_X": 0.03442574342930565,
+            "hb_S": 0.20283164322796846,
+            "hb_O": 0.6175797444377695
+          },
+          "wg": {
+            "eeg_X": 0.4500922077645858,
+            "eeg_S": 0.5190064442654451,
+            "eeg_O": 0.5506641988332073,
+            "hb_X": 0.07473452911168953,
+            "hb_S": 0.18273820495232937,
+            "hb_O": 0.6025598779320718
+          }
+        }
+      },
+      "43": {
+        "source": {
+          "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_43/anchor_nmse.csv",
+          "sha256": "a89cdaf53224ac6f3f748dbc25d4acd95a725e1dd5ec29e259c55c7876c5c850"
+        },
+        "person_task_counts": {
+          "mental_arithmetic": 3,
+          "nback": 4,
+          "wg": 4
+        },
+        "context_nmse_person_mean": {
+          "mental_arithmetic": {
+            "eeg_X": 0.09531069702219963,
+            "eeg_S": 0.5968518030642477,
+            "eeg_O": 0.0612401921377842,
+            "hb_X": 0.011901883951968166,
+            "hb_S": 0.07938504237880267,
+            "hb_O": 0.22300633152921576
+          },
+          "nback": {
+            "eeg_X": 0.468734274588285,
+            "eeg_S": 0.6364534028595494,
+            "eeg_O": 0.4962753725628699,
+            "hb_X": 0.030102633197055775,
+            "hb_S": 0.2044873330591907,
+            "hb_O": 0.6335714489762341
+          },
+          "wg": {
+            "eeg_X": 0.4480087211976449,
+            "eeg_S": 0.5239170442024867,
+            "eeg_O": 0.5509629601612687,
+            "hb_X": 0.07086698570831983,
+            "hb_S": 0.18322422768299776,
+            "hb_O": 0.6439598316326737
+          }
+        }
+      }
+    },
+    "inspected_eeg": {
+      "file": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/C6.png",
+        "sha256": "aaee398b2bce916fcdcd348af51c9fd18f7b16ac5c0cac47b27902dd0fc3f490"
+      },
+      "examples": [
+        {
+          "case": {
+            "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/replay/seed_17/teacher_18.npz",
+            "sha256": "7b986c968e00d23980765ab089553cae543383107ddeb484106da23bf2177e82"
+          },
+          "person": "VP014",
+          "task": "nback",
+          "anchor": "simultaneous_eeg_nirs/VP014/cnt_nback/e0000000002_n0018000",
+          "anchor_offset_s": 0,
+          "first_sensor": "F1",
+          "context_o_mse_ratio": 0.24477033442358181,
+          "first_sensor_normalized_mse": {
+            "X": 0.13205475180977502,
+            "S": 0.07473481288695791,
+            "O": 0.04920456529097009
+          },
+          "first_sensor_normalized_teacher_mean_square": {
+            "S": 0.1758512167948663,
+            "O": 0.1370379803819533,
+            "twice_SO": 0.23453768295385924,
+            "X_from_components": 0.5474268801306789
+          }
+        },
+        {
+          "case": {
+            "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/replay/seed_17/teacher_8.npz",
+            "sha256": "64a44965e33348d30c0381b21c075b8968c24dfe4b7f9ea45e8f2ab3542410bc"
+          },
+          "person": "VP005",
+          "task": "wg",
+          "anchor": "simultaneous_eeg_nirs/VP005/cnt_wg/e0000000001_n0018000",
+          "anchor_offset_s": 0,
+          "first_sensor": "F1",
+          "context_o_mse_ratio": 0.6301319298546978,
+          "first_sensor_normalized_mse": {
+            "X": 0.3134977682956301,
+            "S": 0.06347689637553967,
+            "O": 0.18405585363113422
+          },
+          "first_sensor_normalized_teacher_mean_square": {
+            "S": 0.11062844601392033,
+            "O": 0.31977376139184366,
+            "twice_SO": 0.23748986287095625,
+            "X_from_components": 0.6678920702767202
+          }
+        }
+      ],
+      "observation": "Both examples retain the timing of several large deflections. The VP005 O decode misses the sustained burst from about 15 to 19 s."
+    },
+    "inspected_hb": {
+      "file": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/E5.png",
+        "sha256": "edcdcdcfb94100716971885cb35174aa980bc05fb35be7a8ac33863c1feaea8d"
+      },
+      "event": "eeg_fnirs_single_trial|subject_02|session_01|event=00003|offset=-5|duration=30",
+      "observation": "Both measured chromophores and fixed native frontal positions are shown. HbO falls after the early peak and the HbR rise extends through its trough. The right HbO decoder gives a larger opposing O component near 10 s. The historical color ribbons overlap the deepest HbO trough."
+    }
+  },
+  "code_health": {
+    "population": "Complete public events. Each stream contributes 60 slots per event. Coverage is pooled patch frequency of IDs supported in train by at least 10 patches and 3 people.",
+    "expanded_seeds_share_aligned_ancestor": true,
+    "by_expanded_seed": {
+      "17": {
+        "token_surface": {
+          "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_17/tokens.npz",
+          "sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a"
+        },
+        "streams": {
+          "EEG-S": {
+            "size": 8192,
+            "train_supported_vocabulary_fraction": 0.47705078125,
+            "train_supported_development_coverage": 0.8817752596789424,
+            "train": {
+              "patches": 148260,
+              "emitted_fraction": 0.8646240234375,
+              "perplexity_over_size": 0.47476187922140256,
+              "modal_share": 0.0031835963847295294
+            },
+            "validation": {
+              "patches": 42360,
+              "emitted_fraction": 0.68017578125,
+              "perplexity_over_size": 0.382338154668691,
+              "modal_share": 0.004272898961284231
+            }
+          },
+          "EEG-O": {
+            "size": 8192,
+            "train_supported_vocabulary_fraction": 0.2659912109375,
+            "train_supported_development_coverage": 0.9423984891406988,
+            "train": {
+              "patches": 148260,
+              "emitted_fraction": 0.5643310546875,
+              "perplexity_over_size": 0.1182806462565964,
+              "modal_share": 0.07544853635505193
+            },
+            "validation": {
+              "patches": 42360,
+              "emitted_fraction": 0.371826171875,
+              "perplexity_over_size": 0.10481227936503866,
+              "modal_share": 0.05875826251180359
+            }
+          },
+          "Hb-S": {
+            "size": 1024,
+            "train_supported_vocabulary_fraction": 0.5849609375,
+            "train_supported_development_coverage": 0.9931539187913125,
+            "train": {
+              "patches": 148260,
+              "emitted_fraction": 0.5986328125,
+              "perplexity_over_size": 0.4840607975565782,
+              "modal_share": 0.004633751517604209
+            },
+            "validation": {
+              "patches": 42360,
+              "emitted_fraction": 0.5966796875,
+              "perplexity_over_size": 0.4598271579929366,
+              "modal_share": 0.004863078375826251
+            }
+          },
+          "Hb-O": {
+            "size": 1024,
+            "train_supported_vocabulary_fraction": 0.5615234375,
+            "train_supported_development_coverage": 0.9960576015108593,
+            "train": {
+              "patches": 148260,
+              "emitted_fraction": 0.5703125,
+              "perplexity_over_size": 0.44782077120735087,
+              "modal_share": 0.007439633077026845
+            },
+            "validation": {
+              "patches": 42360,
+              "emitted_fraction": 0.572265625,
+              "perplexity_over_size": 0.44114319112398404,
+              "modal_share": 0.009041548630783759
+            }
+          }
+        }
+      },
+      "43": {
+        "token_surface": {
+          "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_43/tokens.npz",
+          "sha256": "8346465a600a1e3389f57241ea76afb8763aba99ac8181fa5b7141efc254fe9f"
+        },
+        "streams": {
+          "EEG-S": {
+            "size": 8192,
+            "train_supported_vocabulary_fraction": 0.4755859375,
+            "train_supported_development_coverage": 0.8801935788479698,
+            "train": {
+              "patches": 148260,
+              "emitted_fraction": 0.8502197265625,
+              "perplexity_over_size": 0.47585080199597,
+              "modal_share": 0.00198300283286119
+            },
+            "validation": {
+              "patches": 42360,
+              "emitted_fraction": 0.6805419921875,
+              "perplexity_over_size": 0.4014989749947714,
+              "modal_share": 0.003210576015108593
+            }
+          },
+          "EEG-O": {
+            "size": 8192,
+            "train_supported_vocabulary_fraction": 0.2584228515625,
+            "train_supported_development_coverage": 0.9461284230406043,
+            "train": {
+              "patches": 148260,
+              "emitted_fraction": 0.560302734375,
+              "perplexity_over_size": 0.11885393452545877,
+              "modal_share": 0.07147578578173479
+            },
+            "validation": {
+              "patches": 42360,
+              "emitted_fraction": 0.3607177734375,
+              "perplexity_over_size": 0.10781173772233668,
+              "modal_share": 0.041029272898961286
+            }
+          },
+          "Hb-S": {
+            "size": 1024,
+            "train_supported_vocabulary_fraction": 0.58203125,
+            "train_supported_development_coverage": 0.9906987724268177,
+            "train": {
+              "patches": 148260,
+              "emitted_fraction": 0.5966796875,
+              "perplexity_over_size": 0.40773152490839276,
+              "modal_share": 0.009328207203561312
+            },
+            "validation": {
+              "patches": 42360,
+              "emitted_fraction": 0.5966796875,
+              "perplexity_over_size": 0.37654592069647064,
+              "modal_share": 0.01107176581680831
+            }
+          },
+          "Hb-O": {
+            "size": 1024,
+            "train_supported_vocabulary_fraction": 0.5576171875,
+            "train_supported_development_coverage": 0.9954202077431539,
+            "train": {
+              "patches": 148260,
+              "emitted_fraction": 0.5703125,
+              "perplexity_over_size": 0.3541833257848279,
+              "modal_share": 0.010454606771887226
+            },
+            "validation": {
+              "patches": 42360,
+              "emitted_fraction": 0.5751953125,
+              "perplexity_over_size": 0.3571348135825201,
+              "modal_share": 0.012110481586402266
+            }
+          }
+        }
+      }
+    }
+  },
+  "independent_parent": {
+    "contract": {
+      "path": "experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_replication_v2.yaml",
+      "sha256": "c627771f86816a74b76a9aefb31588dd5ebd6858d2d07719a2d0dc6413b16f28"
+    },
+    "implementation": {
+      "path": "experiments/scripts/retrain_single_vq_aligned.py",
+      "sha256": "e620cd7d93f87c2a8394f5020d68d97c3f225093386c3f9932a53d134fee9f85"
+    },
+    "seed": 43,
+    "historical_device": "RTX 4090",
+    "historical_pilot_steps_per_second": {
+      "eeg": {
+        "status": "passed",
+        "arm": "C",
+        "steps_per_second": 26.96020585447737,
+        "batch_size": 64,
+        "gpu": "GPU-385a3df1-7c3c-55f6-14e0-2c1a1c2689d7",
+        "peak_reserved_bytes": 1029701632,
+        "task": {
+          "modality": "eeg",
+          "architecture": "waveform",
+          "candidate": "vq8192"
+        },
+        "dimension": 128
+      },
+      "hb": {
+        "status": "passed",
+        "arm": "A",
+        "steps_per_second": 30.932513235783503,
+        "batch_size": 64,
+        "gpu": "GPU-4b7ce453-8e66-9c83-1bc9-d8254df34735",
+        "peak_reserved_bytes": 260046848,
+        "task": {
+          "modality": "hb",
+          "architecture": "waveform",
+          "candidate": "vq1024"
+        },
+        "dimension": 128
+      }
+    },
+    "historical_measured_train_seconds": {
+      "eeg": 789.6966452653287,
+      "hb": 496.31088433915284
+    },
+    "supervised_recovery": "Use the same per-modality run directory and permitted device. The original trainer restores each checkpoint, optimizer state and both sampling RNGs. Existing warmups and terminal stages are validated by their owning signatures.",
+    "commands": {
+      "check": "PYTHONPATH=. .venv/bin/python experiments/scripts/retrain_single_vq_aligned.py check --config experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_replication_v2.yaml",
+      "eeg_train": "PYTHONPATH=. .venv/bin/python experiments/scripts/retrain_single_vq_aligned.py train --modality eeg --config experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_replication_v2.yaml",
+      "hb_train": "PYTHONPATH=. .venv/bin/python experiments/scripts/retrain_single_vq_aligned.py train --modality hb --config experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_replication_v2.yaml",
+      "eeg_quality": "PYTHONPATH=. .venv/bin/python experiments/scripts/retrain_single_vq_aligned.py assess --modality eeg --config experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_replication_v2.yaml",
+      "hb_quality": "PYTHONPATH=. .venv/bin/python experiments/scripts/retrain_single_vq_aligned.py assess --modality hb --config experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_replication_v2.yaml",
+      "summarize": "PYTHONPATH=. .venv/bin/python experiments/scripts/retrain_single_vq_aligned.py summarize --config experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_replication_v2.yaml"
+    },
+    "historical_parent_only": true
+  },
+  "verification": {
+    "targeted_tests_passed": 8,
+    "collected_tests": 3731,
+    "frozen_checkpoints_synthetic_interface": [
+      "EEG voltage S/O/sum (3,15,400)",
+      "HbO/HbR S/O/sum (3,15,40)"
+    ],
+    "integer_waveform_closure": "exact on matched CPU synthetic batch using v1 aligned checkpoint"
+  },
+  "population_extension": {
+    "scope": "Metadata audit of public train and validation only. Existing paired event IDs and record headers. No measured arrays, test/protected rosters or payloads opened.",
+    "decision": "No additional eligible MA/WG events under the current whole-sample QC within the existing native four-site, complete paired-clock event definition. No fresh independent confirmation people under the current scope.",
+    "counting_method": "Join existing per-task registered and expanded event ledgers by event ID. Count subject-record pairs and native clock exclusions. Apply the exact downstream-v2 integer start rounding and half-open overlap rule to ordinary v3 marker metadata. Test overlap once with all sensors and once with the frozen four EEG and four Hb positions for each task. Validate requested native sensor names, HbO/HbR channel names and sample bounds against already-admitted record headers. Roster labels and endpoint scores do not participate.",
+    "whole_sample_qc": "This is the current downstream quality contract. Any position overlapping an ordinary marker excludes the event. G0/v3 teacher QC is a distinct position-local contract. The observed differences in admission rules do not imply contamination of every selected channel or prove availability of all eight selected positions on excluded events. Historical replay has its original purpose.",
+    "support": {
+      "mental_arithmetic": {
+        "train": {
+          "registered_after_clock_exclusions": 1020,
+          "registered_people": 17,
+          "strict_admitted_events": 724,
+          "strict_admitted_people": 14,
+          "strict_admitted_person_records": 38,
+          "eliminated_at_upstream_clock_admission": 0,
+          "excluded_by_whole_sample_QC": 296,
+          "marker_on_one_or_more_of_the_selected_sites": 14,
+          "marker_outside_all_selected_sites_only": 282,
+          "outside_marker_people": 7,
+          "outside_marker_person_records": 17,
+          "added_people_for_task_at_metadata_screen": 3,
+          "outside_marker_events_from_added_people": 180,
+          "added_person_records_for_task_at_metadata_screen": 13,
+          "outside_marker_events_from_added_records": 248,
+          "outside_marker_events_in_prior_expanded_task_anchor_records": 102,
+          "outside_marker_events_in_prior_aligned_G0_records_both_modalities": 282,
+          "new_event_windows_disjoint_on_both_clocks_from_strict_admitted_task_windows_in_same_record": 273
+        },
+        "validation": {
+          "registered_after_clock_exclusions": 360,
+          "registered_people": 6,
+          "strict_admitted_events": 192,
+          "strict_admitted_people": 4,
+          "strict_admitted_person_records": 12,
+          "eliminated_at_upstream_clock_admission": 0,
+          "excluded_by_whole_sample_QC": 168,
+          "marker_on_one_or_more_of_the_selected_sites": 0,
+          "marker_outside_all_selected_sites_only": 168,
+          "outside_marker_people": 3,
+          "outside_marker_person_records": 9,
+          "added_people_for_task_at_metadata_screen": 2,
+          "outside_marker_events_from_added_people": 120,
+          "added_person_records_for_task_at_metadata_screen": 6,
+          "outside_marker_events_from_added_records": 120,
+          "outside_marker_events_in_prior_expanded_task_anchor_records": 48,
+          "outside_marker_events_in_prior_aligned_G0_records_both_modalities": 168,
+          "new_event_windows_disjoint_on_both_clocks_from_strict_admitted_task_windows_in_same_record": 162
+        }
+      },
+      "wg": {
+        "train": {
+          "registered_after_clock_exclusions": 840,
+          "registered_people": 15,
+          "strict_admitted_events": 782,
+          "strict_admitted_people": 15,
+          "strict_admitted_person_records": 15,
+          "eliminated_at_upstream_clock_admission": 60,
+          "excluded_by_whole_sample_QC": 58,
+          "marker_on_one_or_more_of_the_selected_sites": 0,
+          "marker_outside_all_selected_sites_only": 58,
+          "outside_marker_people": 4,
+          "outside_marker_person_records": 4,
+          "added_people_for_task_at_metadata_screen": 0,
+          "outside_marker_events_from_added_people": 0,
+          "added_person_records_for_task_at_metadata_screen": 0,
+          "outside_marker_events_from_added_records": 0,
+          "outside_marker_events_in_prior_expanded_task_anchor_records": 58,
+          "outside_marker_events_in_prior_aligned_G0_records_both_modalities": 58,
+          "new_event_windows_disjoint_on_both_clocks_from_strict_admitted_task_windows_in_same_record": 49
+        },
+        "validation": {
+          "registered_after_clock_exclusions": 280,
+          "registered_people": 5,
+          "strict_admitted_events": 238,
+          "strict_admitted_people": 5,
+          "strict_admitted_person_records": 5,
+          "eliminated_at_upstream_clock_admission": 20,
+          "excluded_by_whole_sample_QC": 42,
+          "marker_on_one_or_more_of_the_selected_sites": 0,
+          "marker_outside_all_selected_sites_only": 42,
+          "outside_marker_people": 1,
+          "outside_marker_person_records": 1,
+          "added_people_for_task_at_metadata_screen": 0,
+          "outside_marker_events_from_added_people": 0,
+          "added_person_records_for_task_at_metadata_screen": 0,
+          "outside_marker_events_from_added_records": 0,
+          "outside_marker_events_in_prior_expanded_task_anchor_records": 0,
+          "outside_marker_events_in_prior_aligned_G0_records_both_modalities": 0,
+          "new_event_windows_disjoint_on_both_clocks_from_strict_admitted_task_windows_in_same_record": 41
+        }
+      }
+    },
+    "exposure": {
+      "prior_G0_rule": "For training, the verified G0 sampling audit lists one initialization crop for every eligible native record per modality. All 282 MA and 58 WG outside-marker train candidates belong to previously exposed aligned tokenizer records in both modalities. This comparison is at the record level. A new event ID alone does not prove independent raw-window exposure. For validation, use actual matched aligned public waveform evaluation membership and G0 score support.",
+      "additional_MA_train": [
+        {
+          "person": "subject_10",
+          "outside_marker_events": 60,
+          "expanded_event_exposure": [],
+          "assigned_split": "train",
+          "aligned_exposure": "three native MA records used in both EEG and Hb tokenizer initialization"
+        },
+        {
+          "person": "subject_18",
+          "outside_marker_events": 60,
+          "expanded_event_exposure": [],
+          "assigned_split": "train",
+          "aligned_exposure": "three native MA records used in both EEG and Hb tokenizer initialization"
+        },
+        {
+          "person": "subject_29",
+          "outside_marker_events": 60,
+          "expanded_event_exposure": [],
+          "assigned_split": "train",
+          "aligned_exposure": "three native MA records used in both EEG and Hb tokenizer initialization"
+        }
+      ],
+      "additional_MA_validation": [
+        {
+          "person": "subject_01",
+          "outside_marker_events": 60,
+          "expanded_event_exposure": [],
+          "assigned_split": "validation",
+          "aligned_exposure": "included in historical 16-person aligned development waveform evaluation, with G0 scoring support for all three native MA records in both modalities"
+        },
+        {
+          "person": "subject_03",
+          "outside_marker_events": 60,
+          "expanded_event_exposure": [],
+          "assigned_split": "validation",
+          "aligned_exposure": "included in historical 16-person aligned development waveform evaluation, with G0 scoring support for all three native MA records in both modalities"
+        }
+      ],
+      "additional_WG_validation": "The 42 outside-marker events are on one old downstream validation person and the same cnt_wg record. The ordinary 16-person aligned QC comparison has zero corresponding G0 records for these events. Their previous downstream evaluation fixes the person and record exposure.",
+      "old_anchors": {
+        "mental_arithmetic": {
+          "train": {
+            "crops": 845,
+            "people": 14,
+            "person_records": 82
+          },
+          "validation": {
+            "crops": 191,
+            "people": 3,
+            "person_records": 18
+          }
+        },
+        "wg": {
+          "train": {
+            "crops": 448,
+            "people": 15,
+            "person_records": 15
+          },
+          "validation": {
+            "crops": 120,
+            "people": 4,
+            "person_records": 4
+          }
+        }
+      },
+      "anchor_semantics": "G0 anchors are non-event X/S/O 30-second supervision crops. The MA anchor group pools MA and MI source records. A shared record is exposure evidence and an anchor alone supplies no new supervised MA/WG event."
+    },
+    "future_rule": {
+      "status": "metadata_preselection_only",
+      "max_train_candidates": {
+        "mental_arithmetic": 282,
+        "wg": 58
+      },
+      "training_only": "Under a separately frozen position-local downstream quality contract, preselect original training-split complete dual-clock rows whose every coincident V3 marker is outside the selected sites. Verify exact four sites, both Hb colors and their full recorded masks before use. Freeze original scales and strict development IDs. For each model and seed, compare the base and expanded training population with identical optimizer exposure and subject-grouped inner selection rules. Give all candidate/reference architectures within a population the same training IDs. Keep failed support and same-record dependence visible.",
+      "validation": "Exclude all metadata-screened additions from this training contrast. Narrow exploratory readout independence for some people does not establish independent measured confirmation after their tokenizer evaluation.",
+      "note": "No local-QC downstream training or evaluation was launched."
+    },
+    "sources": {
+      "expanded_event_ledger": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/events.csv",
+        "sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0"
+      },
+      "expanded_support": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/support.csv",
+        "sha256": "57eea3c42c711fa889d86cc53694a969e0aaa423930fe3ca463239b39e2c602e"
+      },
+      "retained_full_train_validation_task_plan": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/task_pattern_expansion/20261127_v1/plan.csv",
+        "sha256": "9201b92b162b2fdd1bda5a86588f0389007c77da40c4d59861a5de2d94d68529"
+      },
+      "upstream_clock_exclusions": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/task_pattern_expansion/20261127_v1/upstream_exclusions.csv",
+        "sha256": "09130d9c65fd08cc6b650e210dc49e9ffa5ff3a2532b3f73242bb737f9b9e8ab"
+      },
+      "native_cache_record_metadata_layout": "data/cache/physiology_downstream_v2/records/<dataset>/<public subject>/<record>/record.json",
+      "native_cache_headers_checked": 31,
+      "quality_markers": {
+        "path": "src/data/assets/v3_window_exclusions_v1.csv",
+        "sha256": "7a97f03ec89c74f85984fd2ed279e3e2914a3bae3ef157e47fa4a0c5c8f07aad"
+      },
+      "quality_rule": "src/data/window_exclusions.py paired_window_excluded and filter_synchronized_samples",
+      "owning_quality_contract": "docs/DATA_CONTRACT.md V3 whole-sample downstream QC and position-local G0 QC",
+      "g0_manifest": "experiments/runs/physiology_semantic_tokenizer/dual_component_tokenizer/20261122_unified_base_g0_v1/cache/manifest.json",
+      "g0_training_sampling_audit": "experiments/runs/physiology_semantic_tokenizer/dual_component_tokenizer/20261122_unified_base_g0_v1/sampling_audit.json",
+      "expanded_anchors": [
+        {
+          "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/mental_arithmetic_anchors.csv",
+          "sha256": "94a4f7824d9989c0f878f72b9c53d42662187d3bdce787a18b73dc509bf5824f"
+        },
+        {
+          "path": "experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/wg_anchors.csv",
+          "sha256": "d8920b57c86d28cf24db84e62bc224657ebf6909aaea81640476b091d6bff067"
+        }
+      ],
+      "aligned_ordinary_evaluation": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/single_vq_aligned/20261126_v1/eeg/models/eeg__waveform__vq8192/evaluation/summary.json",
+        "sha256": "b94234c2f561e8b0483bf9f8c465a781f31c22958abf7e698fcaabb9e837f3aa"
+      }
+    },
+    "parent_assessment_relocation": {
+      "issue": "Original aligned checkpoints hash absolute per-row cache folder paths from their recorded execution worktree.",
+      "verification": "Using the exact same public G0 metadata, keep every field and relative path fixed and restore only the historical root on row folder fields. This reproduces the original checkpoint digest. Uniformly require the candidate digest to match the live metadata and scales.",
+      "historical_input_sha256_prefix": "1ab7ff8f60d96ead66a7cd65",
+      "local_input_sha256_prefix": "a6f8288abcb42b2fed84f684",
+      "matched_scales_sha256_prefix": "e2a98b191bf36def2ba3ec66",
+      "implementation": {
+        "path": "experiments/scripts/retrain_single_vq_aligned.py",
+        "sha256": "cf9a30a1b98ad4118fc33d6f99c5d634dd753f1890af267c40df4ba17757ccfc"
+      },
+      "validation": "Exact historical input digest reproduced for both EEG and Hb from matching recorded-root prefix. 16 targeted tests passed, including rejection of altered content, relative paths and scales."
+    }
+  }
+}

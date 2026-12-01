@@ -1,6 +1,6 @@
 {
   "schema": "research_state_registry_v1",
-  "updated_at": "2026-12-01T16:51:03+08:00",
+  "updated_at": "2026-12-01T20:27:23+08:00",
   "tracks": [
     {
       "id": "main",
@@ -9231,6 +9231,18 @@
       "label": "基线词表、坐标及人群身份",
       "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/audit/baseline_identity.csv",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.four_stream_continuation_contract",
+      "label": "持续四路模型的联合验收与研究合同",
+      "path": "experiments/configs/physiology_semantic_tokenizer/four_stream_continuation_v2.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.four_stream_continuation_continuation",
+      "label": "四路后续周期的执行及恢复记录",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/summary.json",
+      "role": "decision"
     }
   ],
   "records": [
@@ -22243,6 +22255,53 @@
         "primary_task_reader_vs_id_gains_replicated": 2,
         "primary_task_cross_modal_intervention_screens_without_replication": 2
       }
+    },
+    {
+      "state_id": "main.four_stream_continuation_v2@2026-12-01.running",
+      "entity": "main.four_stream_continuation_v2",
+      "label": "四路生理及任务联合提升的滚动研究",
+      "track": "main",
+      "order": 291,
+      "entity_kind": "aggregate",
+      "execution": "running",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "沿用旧周期的公开训练及开发面板。联合验收包含可回到实测双色团的跨模态补全、两项任务的配对比较，以及四流重建与独立父初始化复核。各轮决策见恢复记录。",
+      "evidence_ids": [
+        "e.four_stream_continuation_contract",
+        "e.four_stream_continuation_continuation"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.four_stream_iteration_20261201"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-01T18:50:46+08:00"
+    },
+    {
+      "state_id": "main.four_stream_continuation_v2@2026-12-01.blocked",
+      "entity": "main.four_stream_continuation_v2",
+      "label": "四路生理及任务联合提升的滚动研究",
+      "track": "main",
+      "order": 291,
+      "entity_kind": "aggregate",
+      "execution": "blocked",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "目标未达成。已完成公开训练与开发面板的后续滚动研究，可复核的实测跨模态增量和相对强参照的双初始化任务改善均未达到联合标准。独立复核确认当前资料缺少支持新主干预的测量或可部署的互补信号。逐人证据、局部收益与恢复条件见续行记录。",
+      "evidence_ids": [
+        "e.four_stream_continuation_contract",
+        "e.four_stream_continuation_continuation"
+      ],
+      "supersedes": [
+        "main.four_stream_continuation_v2@2026-12-01.running"
+      ],
+      "depends_on": [
+        "main.four_stream_iteration_20261201"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-01T20:27:23+08:00",
+      "next_step": "出现新的合规同步重复测量或训练人内可靠的生理、任务增量依据后，按续行记录冻结新版本并复核。"
     }
   ]
 }

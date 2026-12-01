@@ -1,0 +1,58 @@
+experiment_id: TK-FOUR-STREAM-SUPPORT-ROUTING-TRAIN-ONLY-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/support_routing_train_only
+source: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/interaction_train_only
+ledger: experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/events.csv
+tokens: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader/fixed_ids.npz
+parent_seed: 17
+scope: {split: train, development: forbidden, test: forbidden, protected: forbidden}
+primary_task: wg
+support: {vocab_sizes: [8192, 8192, 1024, 1024], min_slots: 10, min_people: 3}
+engineering_threshold:
+  paired_mean_ba_increase: 0.02
+  paired_positive_people_fraction: 0.75
+  allowed_mean_f1_decrease: 0.01
+  allowed_other_task_mean_ba_decrease: 0.01
+tasks:
+  mental_arithmetic:
+    seeds:
+      1201: {candidate: typed_long_reader, no_cross: no_cross_long_reader, random: typed_seed_1201_random, random_no_cross: no_cross_seed_1201_random}
+      1217: {candidate: typed_repeat_reader, no_cross: no_cross_repeat_reader, random: typed_seed_1217_random, random_no_cross: no_cross_seed_1217_random}
+  wg:
+    seeds:
+      1201: {candidate: pooled_reader, no_cross: no_cross_reader, random: pooled_seed_1201_random, random_no_cross: no_cross_seed_1201_random}
+      1217: {candidate: pooled_repeat_reader, no_cross: no_cross_repeat_short_reader, random: pooled_seed_1217_random, random_no_cross: no_cross_seed_1217_random}
+rule: >-
+  Reuse the two pure unimodal saved R9 outer-fold predictions from the matched no-cross readers.
+  Count exact four-branch hard IDs on complete fixed 4-site by 15-slot events in each R9 outer
+  fitting roster. A word is supported at 10 cells and 3 different fitting people. Pool the two
+  branches of each modality with equal weight, counting supported cells out of 120 per event.
+  The outer fitting people define their respective modality's midrank empirical reference distribution.
+  Count each fitting person's own reference events using the outer fitting roster with that person
+  removed. For a held event, count support using the full outer fitting roster. The percentile is
+  the fraction of fitting reference events below the held coverage plus half the fraction equal to it.
+  When the EEG and Hb predictions agree, use that label. When predictions differ, take the label
+  with the higher calibrated support percentile. On exact ties take the frozen same-source R9
+  calibrated additive prediction. The router has no fitted coefficients or tuned thresholds.
+controls: >-
+  Exchange both modality support percentiles with one different event of the same held person.
+  Sort by record, EEG start, event ordinal and event identifier, then circularly shift by half
+  the person's event count rounded down. Do not use labels to choose the exchange. Keep the
+  two original predictions, margins and fitting fold. For max-margin choose by absolute saved
+  ridge score in the same binary target units, using the same equality and tie rules. Compare
+  the same-source calibrated additive, strongest ordered joint, late fusion and both unimodal
+  outcomes. Also compare the archived raw same-budget readouts, and a raw support-router control
+  with the same fixed ID side information and same routing budget. Retain crossed, continuous,
+  integer, historical and random jointly fitted R9 references. All result columns have common
+  held event support. Supervision enters only scoring in this experiment.
+diagnostic: >-
+  Record both branch support counts, both modality percentiles, selected route and exact donor for
+  every training OOF event. For each person count correct routings on the disagreement events.
+  Report the BA ceiling from a hypothetical selector that knows which fixed unimodal answer is
+  correct. This oracle uses true labels and is descriptive only.
+gate: >-
+  Compare the fixed router against every prespecified reference. In both original reader seeds WG
+  needs 0.02 average paired BA gain, strict positive gains for at least 75% of people, and no more
+  than 0.01 macro-F1 decline. MA is the companion task and must stay within 0.01 BA and macro-F1 in both
+  seeds against every reference. An all-pass result is needed for a separate development version.
+  Stop after one rule and one fixed support exchange. No development feature rows or metrics
+  are opened during this feasibility screen.

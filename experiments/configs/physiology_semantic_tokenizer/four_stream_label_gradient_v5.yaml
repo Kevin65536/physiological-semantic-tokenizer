@@ -1,0 +1,63 @@
+experiment_id: TK-FOUR-STREAM-LABEL-GRADIENT-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/label_gradient
+continuation: four_stream_continuation_v2.yaml
+anchor_contract: four_stream_eeg_hard_attributes_v3.yaml
+ordered_contract: four_stream_ordered_training_v2.yaml
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+tasks:
+  mental_arithmetic: {labels: [BL, MA], ordered_ridge: 1.0}
+  wg: {labels: [BL, WG], ordered_ridge: 10.0}
+seeds: [1201, 1217]
+arms:
+  flow_cross: {label_gradient: true, cross: true}
+  stop_cross: {label_gradient: false, cross: true}
+  flow_no_cross: {label_gradient: true, cross: false}
+  stop_no_cross: {label_gradient: false, cross: false}
+training:
+  steps: 256
+  events_per_step: 8
+  anchor_crops_per_step: 4
+  head_rank: 2
+  head_lr: 0.001
+  encoder_lr: 0.00003
+  task_weight: 0.25
+  clip: 1.0
+  checkpoint_interval: 32
+  alpha_nmse_max_increase: 0.01
+  alpha_ridge: 0.01
+  score_batch: 16
+references:
+  ordered_training:
+    [raw_ordered, raw_eeg, raw_hb, raw_late_fusion, historical_reader, typed_long_reader,
+     typed_repeat_reader, pooled_reader, pooled_repeat_reader, no_cross_long_reader, no_cross_repeat_reader,
+     fresh_cross, fresh_no_cross, fresh_no_cross_eeg, fresh_no_cross_hb,
+     pretrained_cross, pretrained_no_cross, pretrained_no_cross_eeg, pretrained_no_cross_hb]
+  block_readout: [raw__equal, raw__weighted, raw__eeg, raw__hb, raw__late, weighted_reader]
+  readout: [id__full, latent__full, capacity_reference_seed_1201, capacity_reference_seed_1217]
+primary: flow_cross versus stop_cross, flow_no_cross, stop_no_cross and every named strong reference
+initialization: >-
+  Use the same unchanged expanded EEG/Hb tokenizer in each paired seed. The exact retained
+  full-view ID vectors fit a fixed coordinate-wise, full-dimensional ordered ridge with the original
+  grouped-training-selected regularizer for the full ID method in each task. Add a rank-two-per-branch
+  contextual residual from the same within-seed frozen long masked reader. Its output weights are
+  zero initially. Context control only closes the existing paths. Keep affines and all vocabulary
+  vectors fixed. Both tasks share the same updated EEG encoder and have separate residuals.
+optimization: >-
+  Alternate MA/WG. Sample training events equally by person, class and event within class. An anchor
+  crop uses the corresponding task, person and four sites from the first four task draws, with the
+  original v3 SSM component targets and train-scale normalization. Retain the same waveform, spectral
+  branch-local and hard measured-spectrum objective as the R5 hard-attribute arm. Forward consumes
+  exact hard lookup vectors in all arms. Stop arms detach only the two EEG vectors in the task
+  head; all anchors remain differentiable in all arms. Optimize only the last encoder layer and
+  to-latent projection for both EEG branches and the two task head residuals. No task labels become
+  waveform targets or select negatives. No Hb weights, decoder weights or dictionaries can change.
+scoring: >-
+  Reuse the continuation contract's fixed per-person BA and macro-F1 decisions on the original
+  development windows, with identical subject/event support; score all four cells in both task
+  seeds. Require exact hard-ID waveform replay and parent-matched X/S/O voltage and code support
+  guards from the anchor configuration. Fit the same standardized train-fixed S+O hard-vector
+  readout for measured EEG alpha on each arm; a rise greater than 0.01 train-normalized NMSE fails C.
+  Recheck independently initialized EEG and Hb parents before promotion. This run is an exploratory
+  public-development screen with two task-head/exposure seeds sharing one parent.
+stopping: Fixed budget and single terminal public-development result. Preserve all failed arms and decisions.

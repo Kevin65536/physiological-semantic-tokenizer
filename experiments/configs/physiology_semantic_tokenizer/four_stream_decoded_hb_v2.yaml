@@ -1,0 +1,42 @@
+experiment_id: TK-FOUR-STREAM-DECODED-HB-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/decoded_hb_readout
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tensor: {sites: 4, slots: 15, samples: [400, 40], seconds_per_slot: 2, start_s: -5}
+parent_seed: 17
+inputs:
+  block_contract: experiments/configs/physiology_semantic_tokenizer/four_stream_block_readout_v2.yaml
+  attribute_bridge: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/attribute_bridge
+readout: {person_folds: 3, ridge: [0.01, 0.1, 1, 10], hb_eeg_ratio: 1}
+resources: {threads_per_task: 4, decoder_batch: 12, tasks_in_parallel: 2}
+engineering_threshold:
+  paired_mean_ba_increase: 0.02
+  paired_positive_people_fraction: 0.75
+  allowed_mean_f1_decrease: 0.01
+  allowed_other_task_mean_ba_decrease: 0.01
+inputs_and_mechanism: >
+  Fixed seed-17 and exact train/validation event IDs and integers. Reconstruct native Hb via
+  the frozen nonlinear Hb decoder and add S and O waveforms before deriving the original
+  eight attributes at each of four native positions and 15 two-second slots. The reconstruction
+  consumes only these IDs and the fixed native site scales. The existing complete site and slot
+  ordered EEG readout of the matched reader or hard embeddings forms the other block. The two
+  reader initializations, with their respective no-cross controls, are inherited from the completed
+  block contract. Both reader initializations share the one frozen tokenizer parent.
+selection: >
+  Standardize each ordered coordinate using fitting people. Normalize each modality's linear
+  kernel by its mean fitting diagonal, combine them with equal weights, and choose ridge on the
+  same three training-person folds by person-mean balanced accuracy. Once the ridge is selected
+  for each arm, fit to the full training fold and evaluate the fixed public development panel.
+primary: >
+  Held-person BA and macro-F1 for each reader seed after replacing its Hb block with attributes
+  of waveform X decoded from the retained Hb hard IDs. Compare with the same reader retaining
+  its original Hb block, and with all prespecified fair references. Promotion uses the existing
+  paired downstream engineering screen for both MA and WG.
+controls: >
+  Retain the completed fair comparison roster, including ordered raw, single modalities, late
+  fusion, same-budget no-cross, historical reader, no reader pretraining in the same architecture,
+  capacity-selected and block-weighted references. Rebuild Hb X attributes estimated with the
+  old additive ID to attribute mapping strictly within each tuning fold as a matched control.
+  Add no-cross EEG and Hb reconstruction, its pure-modality and late-fusion controls, and use
+  hard-ID EEG as a separate candidate mechanism check with paired retention, lookup and fusion.
+null: Replacing the Hb block with attributes computed after true nonlinear decoding does not give a practical gain.
+stopping: One exploratory MA/WG screen with full held-person and same-event failure evidence.

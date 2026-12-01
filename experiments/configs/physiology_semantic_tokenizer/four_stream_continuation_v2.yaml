@@ -1,0 +1,84 @@
+experiment_id: TK-FOUR-STREAM-CONTINUATION-v2
+base_head: 10e062c59cb5ba4b1e92474c4d8f129026530598
+parent_cycle: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2
+scope:
+  splits: [train, validation]
+  test: forbidden
+  protected: forbidden
+  panel: expanded-v2 fixed paired offline trial windows
+  support: {sites_per_modality: 4, slots: 15, seconds_per_slot: 2, window_seconds: 30, start_s: -5}
+  streams: [EEG-S, EEG-O, Hb-S, Hb-O]
+  supervision: v3 measured X and existing SSM teacher. Preserve decoded voltage, S+O sum and paired HbO/HbR per Hb branch.
+  units: Single-Trial relative Hb and Simultaneous released-concentration Hb scored separately. Native sensors only.
+  independent_unit: subject within dataset and task; repeated events, slots, sites, colors and seeds do not increase the person count.
+  interpretation: reused public development, exploratory
+
+physiology:
+  primary_task: mental_arithmetic
+  transfer_task: wg
+  target: per-site two-second slopes of BOTH measured Hb colors at four native positions
+  mask: whole Hb waveform slots [4,10) before encoding, eight seconds to start relative to window origin
+  time_coordinate: offline within-event interpolation using the visible bilateral context and EEG. No causal interpretation.
+  estimand: >
+    Square error divided by the per-site/color training slope variance; evaluate the same finite
+    events/slots/sites/colors for every arm, average within event then within person, and equally across people.
+    Report both colors, original-unit errors, failures and coverage. Zero training variance precludes scoring that cell.
+  controls: [target_only_capacity_matched, hb_interpolation, true_train_mismatched_eval, mismatched_train_eval, left_right_source_swap, cyclic_source_plus3, cyclic_source_minus3]
+  donor: own subject, record, task, condition and split, nonoverlapping full measurement. Preserve identity and both clocks.
+  null: changing correctly aligned EEG to plausible wrong content preserves or improves Hb slope estimation.
+  gate: {nmse_reduction_each_control: 0.02, positive_people_fraction_each_control: 0.75, reader_initializations: 2}
+  attribution: >
+    Preserve whole-train source permutation and group-specific null details. The source temporal nulls
+    preserve cyclic order/transitions and cyclic dwell. Retain measured intervention, ID/latent response,
+    message or fitted score, and physical predictions. Both initializations must pass on the prespecified primary task.
+  legacy_id_scores: {masked_advantage_bits_per_id: 0.02, intervention_advantage_bits_per_id: 0.01, intervention_positive_fraction: 0.75}
+  replication: require cross-person supported directional gains on a measured endpoint at two training initializations and a completely independent parent for promotion
+downstream:
+  primary_tasks: [mental_arithmetic, wg]
+  primary_candidate: pretrained_cross
+  reader_seeds: [1201, 1217]
+  primary_comparison: >
+    For the same candidate compare each task against every prespecified fair reference on identical
+    development events, with people equally weighted. At least one same task must pass all primary contrasts
+    at both reader seeds; the other must pass both noninferiority margins against every reference at both seeds.
+    Evaluate the two prespecified task assignments explicitly. Report all controls even if neither qualifies.
+  reference_set: >
+    Ordered raw, EEG-only, Hb-only, equal-weight late fusion, historical reader, prior shortlisted and
+    matched old no-cross by seed, new same-budget pretrained no-cross, new supervised fresh architecture,
+    corresponding single modalities and late fusion, and comparable training-fold-selected strengthened fixed readouts.
+  endpoint: per-person balanced accuracy and macro-F1 on complete class support, paired by event ID
+  engineering_threshold:
+    paired_mean_ba_increase: 0.02
+    paired_positive_people_fraction: 0.75
+    allowed_mean_f1_decrease: 0.01
+    allowed_other_task_mean_ba_decrease: 0.01
+  stress: MI separately; n-back retain ordinal, phase, and pre-cue controls.
+  training: Subject-separated inner fit of all learned transforms and tuned hyperparameters. No development winner selection.
+representation:
+  fixed_parent: verify checkpoint, dictionaries, event IDs, decoder and fixed full-view tokens against previous run
+  changed_parent: >
+    Paired macro X/S/O NMSE at most 2% relative increase, each component/color at most 5%;
+    same coordinate correlations may fall by at most 0.01. For each dictionary retain train/dev usage,
+    normalized perplexity and dev coverage of train-supported IDs (>=10 slots and >=3 people).
+    Require each new supported coverage to reach 90% of the baseline coverage, positive normalized
+    perplexity and nondegenerate usage. Preserve original units, fixed panel/order, failures and energy cross term.
+  replication: Reinitialize the actual v3 EEG and Hb tokenizer parents before expanded adaptation, refit all decoders/readers on train, and map vocabulary families anew. Seeds 17/43 sharing G0 seed 17 count as one parent.
+round_4:
+  readout: Replay original 4D; compare wider random, train-only PCA and full regularized ordered representations from continuous latent, ID and shortlisted as well as matched control readers.
+  reader: >
+    MA and WG task-trained ordered reader, using 8 coordinates per branch, both long typed initializations,
+    branches independently supervised by modality with mean logits. Prespecified masked-pretrained and fresh,
+    crossed and no-crossed matched arms. Fine-tune existing path messages and task head for 16 epochs on the
+    frozen full-view IDs. Use the same ordered supervised budget and draws within each matched seed.
+  attributes: >
+    MA/WG, central slot; prioritize EEG alpha log-energy and measured HbO/HbR slopes, keep 8+8 outputs and S/O/S+O,
+    train-fold calibrated raw/continuous/ID/reader ladder and two-second hard decoded measurement.
+    Interpret a 0.02 change in person-average train-variance-normalized squared error as a diagnostic difference.
+  physical_screen: Evaluate raw and learned source support on the frozen Hb target before imposing any pairing loss.
+continuation:
+  decision: Keep partial improvements and individual failures; do not treat completion of a run as goal completion.
+  success: Require physiology, downstream, and representation criteria together for a traceable candidate and an independent parent replication.
+  review: Each 3 cumulative additional rounds or 12 major configurations; normally <=4 configurations per round and <=2 promoted. Diagnostics and matched controls are itemized separately.
+  route_switch: Switch a route dominated twice consecutively to a data-supported alternative.
+  stop: Joint endpoints reached, user stop, actual budget exhausted, or necessary input/permission/resource unavailable with other viable work exhausted after independent review.

@@ -1,0 +1,66 @@
+experiment_id: TK-FOUR-STREAM-INTERACTION-TRAIN-ONLY-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/interaction_train_only
+representations: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/readout
+scope: {split: train, development: forbidden, test: forbidden, protected: forbidden}
+tensor: {sites: 4, slots: 15, samples: [400, 40], seconds_per_slot: 2, start_s: -5}
+primary_task: wg
+readout:
+  outer_folds: 3
+  inner_folds: 3
+  calibration_tuning_folds: 2
+  hb_eeg_ratio: [1, 0.25, 0.5, 2, 4]
+  ridge: [0.01, 0.1, 1, 10]
+  meta_ridge: 0.1
+  decision_threshold: 0
+resources: {threads_per_task: 4, tasks_in_parallel: 2}
+engineering_threshold:
+  paired_mean_ba_increase: 0.02
+  paired_positive_people_fraction: 0.75
+  allowed_mean_f1_decrease: 0.01
+  allowed_other_task_mean_ba_decrease: 0.01
+tasks:
+  mental_arithmetic:
+    seeds:
+      1201: {candidate: typed_long_reader, no_cross: no_cross_long_reader, random: typed_seed_1201_random, random_no_cross: no_cross_seed_1201_random}
+      1217: {candidate: typed_repeat_reader, no_cross: no_cross_repeat_reader, random: typed_seed_1217_random, random_no_cross: no_cross_seed_1217_random}
+  wg:
+    seeds:
+      1201: {candidate: pooled_reader, no_cross: no_cross_reader, random: pooled_seed_1201_random, random_no_cross: no_cross_seed_1201_random}
+      1217: {candidate: pooled_repeat_reader, no_cross: no_cross_repeat_short_reader, random: pooled_seed_1217_random, random_no_cross: no_cross_seed_1217_random}
+candidate: >-
+  The supervised interaction on pure modality states from the frozen same-step no-cross readers.
+  Use the two actual reader initializations. No-cross means the fitted EEG score reads only
+  EEG and the Hb score reads only Hb. The previous crossed typed or pooled reader is a strong
+  joint reference. Upstream frozen representation training has unlabeled exposure to the
+  training participants. This is an internal supervised-readout screen.
+procedure: >-
+  Use complete ordered S/O, sensor, and slot features. Within each outer fitting roster, use
+  three held-person folds to choose ridge and group weight by person-mean balanced accuracy.
+  Base readouts use the complete ordered joint kernels, EEG and Hb alone, and train-selected
+  weight late fusion. For every inner held person's OOF calibration scores, choose base
+  hyperparameters using just its inner fitting roster in two separate grouped folds.
+  Score is the class-1 minus class-0 ridge margin. Use fixed penalty 0.1 to fit an additive
+  calibration of the OOF ordered joint, EEG and Hb margins with one unpenalized intercept.
+  Balance each person and each class within person in this calibration. Fit location and scale
+  and residualize each added feature against the calibration main effects on OOF rows only.
+  Standardize each orthogonal residual to unit fitting variance. The interaction arm adds only
+  one coefficient on the EEG by Hb margin product to this fixed additive score. Two matched
+  additive controls each add one parameter on a squared unimodal margin. Fit all three residual
+  coefficients with the same fixed penalty 0.1. The classification threshold is zero for every arm.
+fair_references: >-
+  All same-source pure additive and unimodal variants, ordered raw and same-procedure raw
+  interaction, raw unimodal and late fusion, complete ID and latent with the same procedure,
+  corresponding historical crossed and frozen random same-architecture controls. Fit all
+  supervised parameters in this screen. Unimodal scores are calculated only from pure modality
+  inputs. Previously supervised model predictions are outside this internal partition comparison.
+diagnostic: >-
+  On outer-held persons count both modalities right or wrong, each modality uniquely right,
+  and disagreement. Calculate the per-person balanced accuracy ceiling for an oracle limited
+  to choosing one of the two existing unimodal predictions. The oracle uses outcomes and cannot
+  be a candidate or a source of model selection. Report sample and class support.
+gate: >-
+  WG must clear the paired BA, positive person and F1 margins against every declared reference
+  in both reader initializations. MA must pass the BA and F1 noninferiority margins against every
+  reference in both initializations. Only an all-pass screen qualifies for separate versioned
+  development evaluation. No development feature rows, predicted labels or metric files are
+  used by this screen. Test and protected data remain closed.

@@ -1,0 +1,44 @@
+experiment_id: TK-FOUR-STREAM-ATTRIBUTE-BRIDGE-v2
+input: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/readout
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/attribute_bridge
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+tensor: {sites: 4, slots: 15, samples: [400, 40], seconds_per_slot: 2, start_s: -5}
+readers:
+  mental_arithmetic: [typed_long_reader, typed_repeat_reader, no_cross_long_reader, no_cross_repeat_reader]
+  wg: [pooled_reader, pooled_repeat_reader, no_cross_reader, no_cross_repeat_short_reader]
+readout:
+  random_dimensions: 4
+  projection_seed: 61201
+  pca_dimensions: [16, 32]
+  ridge: [0.001, 0.01, 0.1, 1]
+  person_folds: 3
+  practical_nmse_difference: 0.02
+resources: {math_threads: 3, decoder_batch: 12}
+inputs: >
+  Same full-view readout features and exact retained hard IDs. Map features at the current
+  site and timestamp to eight attributes of the real X waveform per modality. These latent
+  and reader features may depend on the complete offline window. Attributes and units match
+  the v1 target. Decode the exact retained integers using the frozen decoder and compute
+  attributes after summing S and O voltage or chromophore waveforms in native units.
+primary: >
+  Exploratory stage diagnosis for MA and WG; EEG alpha log-energy and both Hb chromophore
+  slopes. Fixed-width, PCA and full-vector ridge paths jointly fit the eight outputs within
+  each modality. Within training people, standardize features and fit PCA separately per
+  branch, then choose ridge and the preferred view by mean held-person normalized MSE.
+  In development, divide squared error by the fitting sample variance per attribute; first
+  average supported slots and sites within event, then events within person, then people.
+  Report normalized and original-unit error, signed bias, and correlation per person.
+  Stage loss is the later stage minus the earlier stage in matched normalized MSE.
+secondary: >
+  Maintain separate S, O and S+O representation paths, same-width random reference,
+  measured X identity, training mean, direct reconstructed-waveform attributes, and each
+  retained no-cross reader. Preserve error details by person, attribute, sensor, and event.
+null: >
+  At the stated readout family and on the matched panel, downstream representation stages
+  recover measured attributes to comparable accuracy; differences smaller than 0.02
+  train-variance units have no practical weight in choosing the next experiment.
+stopping: >
+  Score the immutable public MA and WG panel once after synthetic checks. Keep all folds and
+  results, including failed or constant correlations. This bridge localizes attribute loss
+  under the fitted readout family. Condition labels play no role in fitting the bridge.

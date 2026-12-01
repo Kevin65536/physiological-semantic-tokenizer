@@ -1,0 +1,60 @@
+experiment_id: TK-FOUR-STREAM-BETA-REBOUND-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/beta_rebound
+representations: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/readout
+retained_references: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/interaction_train_only/person_outer_predictions.csv.gz
+prior: experiments/runs/physiology_semantic_tokenizer/task_pattern_expansion/20261127_v1/transfer.csv
+scope: {split: train, development: forbidden, test: forbidden, protected: forbidden}
+sites: {mental_arithmetic: [FCC3h, FCC4h], wg: [C3, C4]}
+target:
+  band_hz: [13, 30]
+  coordinate: two_second_raw_beta_dB
+  formula: left_minus_right_of_tail_mean_minus_active_mean
+  active_slots: [3, 7]
+  tail_slots: [11, 15]
+  precue_negative_slots: [0, 1]
+  adjacent_ordinals: 5
+  direction: positive_for_task
+  support: >-
+    Use the fixed complete four-site parent window [-5,+25) s with a two-second
+    slot. Average dB within tail [+17,+25) s and active [+1,+9) s, then subtract
+    the right response from the left. Negative control uses identical site order
+    on the second minus first complete precue slots. No new sensors or data.
+fit: {outer_folds: 3, inner_folds: 3, ridge: [0.01, 0.1, 1, 10], hb_eeg_ratio: [1, 0.25, 0.5, 2, 4], beta_block_weight: [0.25, 1]}
+association: {auc: 0.58, adjacent_ordinal_auc: 0.55, positive_people_fraction: 0.75}
+fidelity: {minimum_hard_minus_latent_nmse: 0.02, positive_people_fraction: 0.75}
+engineering_threshold:
+  paired_mean_ba_increase: 0.02
+  paired_positive_people_fraction: 0.75
+  allowed_mean_f1_decrease: 0.01
+  allowed_other_task_mean_ba_decrease: 0.01
+design:
+  fit: >-
+    Freeze existing three grouped outer training folds and verify their retained
+    identities. Select penalties and weights in three grouped inner folds.
+    Fit no-label latent and hard-ID ridge on the same two positions, two EEG
+    branches and eight ordered active and late slots to estimate measured beta.
+    NMSE uses fitting participant target variance. Labels are used only to
+    score task association or train task readouts. All readout arms see the
+    same events and use the same inner search.
+  references: >-
+    Include existing train-OOF fair references from the retained interaction
+    study, fixed full hard and raw readouts, raw with the identical separately
+    weighted true beta block, a train-fitted native ordinal predictor and the
+    precue beta contrast. Ordinal and precue are diagnostic controls.
+  replacement: >-
+    Supply the actual held beta property to the same hard-code task readout
+    as a separate standardized coordinate. This is a diagnostic substitution
+    for this readout, with measured values unavailable to a deployed model.
+    It provides no mathematical or information-theoretic upper bound.
+decision:
+  local: >-
+    Require fixed-sign raw association on both tasks, plus a stable hard-ID
+    fidelity gap on both tasks or locally beneficial substitution on both.
+    Require a local task gain versus unchanged hard readout in at least one
+    task with companion noninferiority. This supports only a possible local
+    training hypothesis. No wider training from a small unstable shift.
+  full: >-
+    One same task must meet paired BA, positive people and F1 criteria versus
+    every strong fair reference. Companion task must be noninferior versus
+    each. Even a pass here is a train-only diagnostic, with actual candidate
+    replication and development approval left to a separate design.

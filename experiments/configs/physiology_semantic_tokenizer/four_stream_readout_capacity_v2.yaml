@@ -1,0 +1,65 @@
+experiment_id: TK-FOUR-STREAM-READOUT-CAPACITY-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/readout
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+tensor: {sites: 4, slots: 15, samples: [400, 40], seconds_per_slot: 2, start_s: -5}
+readout:
+  random_dimensions: [4, 8, 16, 32]
+  pca_dimensions: [4, 16, 32]
+  projection_seed: 61201
+  person_folds: 3
+  ridge: [0.01, 0.1, 1, 10]
+  raw_tolerance: {atol: 0.000005, rtol: 0.000005}
+  replay_tolerance: {atol: 0.00005, rtol: 0.00005}
+  score_atol: 0.00005
+resources: {threads_per_task: 4, event_batch: 8, pilot_events: 48}
+engineering_threshold:
+  paired_mean_ba_increase: 0.02
+  paired_positive_people_fraction: 0.75
+  allowed_mean_f1_decrease: 0.01
+tasks:
+  mental_arithmetic:
+    curves: [latent, id, typed_long_reader, typed_repeat_reader, no_cross_long_reader, no_cross_repeat_reader]
+    full: [historical_reader, typed_seed_1201_random, typed_seed_1217_random, no_cross_seed_1201_random, no_cross_seed_1217_random]
+  wg:
+    curves: [latent, id, pooled_reader, pooled_repeat_reader, no_cross_reader, no_cross_repeat_short_reader]
+    full: [historical_reader, pooled_seed_1201_random, pooled_seed_1217_random, no_cross_seed_1201_random, no_cross_seed_1217_random]
+  motor_imagery:
+    curves: []
+    full: [latent, id, typed_long_reader, typed_repeat_reader]
+  nback:
+    curves: []
+    full: [latent, id, typed_long_reader, typed_repeat_reader]
+    sequence_controls: [latent, id, typed_long_reader, typed_repeat_reader]
+fair_references:
+  mental_arithmetic:
+    1201: [raw_ordered, latent__selected, id__selected, historical_reader__full, typed_long_reader__selected, no_cross_long_reader__selected, typed_seed_1201_random__full, no_cross_seed_1201_random__full]
+    1217: [raw_ordered, latent__selected, id__selected, historical_reader__full, typed_repeat_reader__selected, no_cross_repeat_reader__selected, typed_seed_1217_random__full, no_cross_seed_1217_random__full]
+  wg:
+    1201: [raw_ordered, latent__selected, id__selected, historical_reader__full, pooled_reader__selected, no_cross_reader__selected, pooled_seed_1201_random__full, no_cross_seed_1201_random__full]
+    1217: [raw_ordered, latent__selected, id__selected, historical_reader__full, pooled_repeat_reader__selected, no_cross_repeat_short_reader__selected, pooled_seed_1217_random__full, no_cross_seed_1217_random__full]
+inputs: >
+  The completed fixed expanded four-site public event ledger and seed-17 terminal parent.
+  Full views use exact retained IDs. Raw-mode attribute ordering and all historical predictions
+  are retained. Model identities, native units and full-view ID and projection replay are checked.
+primary: >
+  Exploratory diagnosis of information accessible to supervised ridge at different dimensions,
+  with MA and WG scored per held participant using balanced accuracy and macro-F1. The paired
+  frozen readers use the shortlisted MA typed and WG pooled budgets and same-step no-cross
+  controls. This is a frozen-representation diagnostic within v2, with separate training arms.
+selection: >
+  Every ordered probe uses the same group folds and trace-normalized ridge grid. Random QR
+  prefixes extend the v1 four directions. PCA separately fits each stream to the pooled site and
+  time coordinates of the folded training people. Standardization is always fit per ordered
+  coordinate within each fitting fold. Width, type and penalty are selected solely by mean
+  training-fold held-person balanced accuracy. First listed wins a tie. The corresponding
+  per-seed reference selection is also based on training folds and adds to the fixed raw reference.
+controls: >
+  Retained raw ordered, single modalities, late fusion, historical reader, trained and random
+  same-architecture controls. MI uses full representations as a stress check. N-back retains
+  ordinal lookup, three successive 10-second phases, first two pre-cue slots, and disjoint held
+  ordinal ranges. Phase order is retained. No causal timing claim is made from offline inputs.
+null: >
+  No training-selected representation width yields useful held-person task gains over the raw
+  ordered attributes or the matched-budget frozen representation baselines.
+stopping: One fixed capacity screen on reused train and development participants.

@@ -1,0 +1,52 @@
+experiment_id: TK-FOUR-STREAM-NATIVE-GEOMETRY-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/native_geometry
+readout: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/readout/mental_arithmetic
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+task: mental_arithmetic
+support:
+  eeg: [F3, F4, FCC3h, FCC4h]
+  hb: [AF3Fp1, AF4Fp2, FC3C3, FC4C4]
+  slots: 15
+  slot_seconds: 2
+  start_s: -5
+  native_unit_chord: 0.75
+  true_neighbor: [2, 3, 0, 1]
+  wrong_neighbor: [3, 2, 1, 0]
+  hb_mirror: [1, 0, 3, 2]
+  events_with_retained_donor: 723
+  people: 14
+target: >-
+  Measured Hann 8–13 Hz log band power in dB re 1 µV² at the hidden EEG site for
+  all fifteen two-second slots. Evaluate each of the four sites as the hidden
+  site. The entire site's EEG waveform and codes are unavailable as inputs.
+  Each other site's 30-second context is preserved. Use train-only rows from
+  the verified R4 full-view raw attributes and exact frozen integer lookups.
+  Compare raw EEG/Hb attributes with exact EEG-S/EEG-O and Hb-S/Hb-O lookups.
+fit: {outer_person_folds: 3, inner_person_folds: 3, ridge: [0.002, 0.02, 0.2, 2.0]}
+comparisons:
+  primary_references: [visible_eeg, visible_eeg_capacity, wrong_eeg_neighbor]
+  interpretation: >-
+    Build a trace-normalized linear base from all three visible site kernels.
+    Real adds a trace-one EEG kernel of the predeclared same-side nearest site.
+    Wrong adds the same-width, same-degree diagonal EEG kernel. The geometry-free
+    capacity control adds a trace-one Gaussian kernel of the same full visible EEG,
+    with bandwidth determined by the fit distances. The three augmentation arms
+    use the same trace, event budget, ridge grid, and selection by inner held people.
+  hb_direction: >-
+    The same base can instead add a trace-one Hb kernel at the registered EEG-pair
+    index. Contrast it to the mirrored Hb site and replacing Hb at scoring with
+    the corresponding retained same-person, same-task, same-record, same-condition
+    donor at least 30 seconds apart in both clocks. Labels choose these donors only.
+    These are direction diagnostics and do not qualify cross-modal endpoint A.
+gate: {minimum_nmse_reduction: 0.02, positive_people_fraction: 0.75}
+statistics: >-
+  Normalize squared errors by outer fit population site-by-slot variance. Average
+  slots then sites, events within each person, and people equally. A positive
+  paired difference is reference minus real geometry. Both raw and hard lookup
+  screens must pass every primary reference for a subsequent learned geometry
+  residual fit. Include original-unit error and retain all matches and exclusions.
+stopping: >-
+  One train-person nested screen following planted spatial and exchangeable null
+  synthetic checks. On failure stop this geometry route. Keep the same original
+  v3 S/O waveform and integer interfaces. Success here concerns unimodal spatial
+  redundancy and triggers a separate held-person training screen, never a cross-modal claim.

@@ -1,0 +1,54 @@
+experiment_id: TK-FOUR-STREAM-REVERSE-PHYSIOLOGY-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology_reverse
+panel: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tasks: {primary: wg, transfer: mental_arithmetic}
+support: {start_s: -5, slots: 15, slot_seconds: 2, sites: 4, hidden_eeg_slots: [4, 10]}
+eeg:
+  bands_hz: [[1, 4], [4, 8], [8, 13], [13, 30], [30, 45]]
+  primary_band_hz: [8, 13]
+  reporting_units: dB relative to one squared microvolt in the retained periodogram coordinate
+hb:
+  representations: [raw, latent_17, id_17, latent_43, id_43]
+  colors: [HbO, HbR]
+  raw_features: [mean, slope, sd]
+  shared_ancestor: expanded parents 17 and 43 both initialize from aligned G0 seed 17
+nulls:
+  shifts_slots: [-3, 3]
+  spatial_permutation: [1, 0, 3, 2]
+  donor: Same person, dataset, task, record, condition and split. Both clocks at least 30 s apart.
+references: [linear_eeg, eeg_only, eeg_capacity, hb_only, donor_input, donor_fit_and_input,
+             shift_minus_3, shift_plus_3, spatial_swap]
+fit: {outer_person_folds: 3, tuning_person_folds: 3, ridge: [0.002, 0.02, 0.2, 2.0]}
+gate: {minimum_nmse_drop: 0.02, positive_people_fraction: 0.75, admission_representations: [raw, id_17, id_43]}
+resources: {workers: 6, threads: 1, inference_batch: 16}
+prior: >
+  Retained public all-channel span 20261127_v1 same-reader messages-off comparison, recomputed
+  from seed_17 and seed_43 development.csv.gz. WG whole-EEG mean improvement was +0.1011/+0.0804
+  bit/ID and 5/5 people at both seeds; WG EEG span was +0.0144/+0.0267 and 4/5 and 5/5 people.
+  These are integer-score diagnostics. This experiment scores measured EEG attributes.
+endpoint: >
+  Predict 8–13 Hz measured EEG Hann log-band energy per native site and per hidden two-second slot.
+  Zero all EEG samples at the four sites in [+3,+15) seconds before constructing visible features.
+  Masked labels are assigned only to scoring. Use native EEG in microvolts. The complete paired Hb
+  source contributes both colors' features at each source position. Output the other four bands as
+  diagnostics. Normalize squared error by the fitting EEG alpha variance computed at the site over
+  fitting events and hidden slots; average slots then sites/events then people. Positive reference
+  minus paired denotes the paired-source improvement.
+controls: >
+  EEG linear interpolation uses the two neighboring visible slot centers. EEG-only ridge predicts
+  residuals from ordered visible EEG attributes; Hb-only ridge uses ordered Hb with an intercept.
+  The paired arm adds a trace-normalized Hb linear kernel to the trace-normalized EEG kernel.
+  Capacity-matched EEG substitutes a train-bandwidth EEG RBF kernel for Hb and uses the same fitting
+  rows, exact dual solve, trace budget, ridge grid, and selection rule. Time interventions rotate
+  both colors/branches by the same six seconds, preserving cyclic autocorrelation, occupancy,
+  transitions and dwell. The phase wrap changes finite-window endpoints. Site interchange uses
+  native left-right partners. Same-condition donors use labels solely to match this distinct
+  diagnostic control. The donor-fit control separately trains on mismatched Hb.
+stop: >
+  Run all frozen train person folds for both tasks. Open the public development waveforms only
+  if WG raw and both ID representations pass every primary reference within training OOF.
+  Diagnostics and prior public development evidence guide the experiment design. The reused
+  development panel remains exploratory. Frozen-parent fits cannot supply independent tokenizer
+  confirmation or substitute for actual candidate reader training and its controlled replay.
+interpretation: The target is offline measured complement, using visible EEG before and after the gap, in full-record processed measurement coordinates.
