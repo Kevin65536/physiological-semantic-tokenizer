@@ -1,0 +1,9 @@
+experiment_id: TK-OPEN-MIND-SHAPE-TRANSITION-v1
+parent_sha256: 3a00ca73f9af6ea6d33288b6001045215d646c76c209cb1f83ff7752d33662be
+scope: Reuse the existing complete annual-release MIND event panel, 13 fitting people and six ordinary evaluation people. No additional time support. This is a within-optical first-order two-window analysis.
+windows: One discrete early shape for the last six one-second bins of already visible Hb history [-1,5), and one measured future shape for [5.5,11.5). Gap 0.5 seconds. Each site's input and target are encoded with the same folded native joint Hb shape book.
+comparison: Train probabilistic early-family to late-family transitions by known direction and site, shrinking counts toward the matching site/direction marginal. Compare a direction-only marginal, original-pair transitions, independently fitted same-direction disjoint donor transitions, and a four-bit geometric source descriptor (four normalized linear or curved shapes per color). Replay the fitted same-trial table using the donor's early shape.
+prior_pseudocount: [16, 64, 256, 1024]
+transition_pseudocount: [8, 32, 128, 512, 2048, prior]
+training: Grouped three-fold learning on the initial thirteen participants. For each internal fold refit all native joint prototypes on its fitting people. Estimate subject-balanced conditional counts with total effective count equal to the fitting trial count per slot. Search marginal and transition smoothing only on held training participants. Use all three original seeds. Never derive a missing class or direct transition from any external label during fitting.
+evaluation: Participant-balanced 16-class Brier score; compare paired against baseline, unrelated episodes and analytic low-order temporal shapes. Uniform forecast has Brier 15/16. Sample units for uncertainty are held people. A transition between two disjoint observations does not establish state duration or higher-order motifs.

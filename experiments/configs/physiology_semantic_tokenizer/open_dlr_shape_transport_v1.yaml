@@ -1,0 +1,19 @@
+experiment_id: TK-OPEN-DLR-SHAPE-TRANSPORT-v1
+source_shape_sha256: 3a00ca73f9af6ea6d33288b6001045215d646c76c209cb1f83ff7752d33662be
+source_color_sha256: 611ae9249559aaec19540a2f2826317019ac6811004409af873bf82a57a37a5a
+target_verification_sha256: 802588788721b4188eabaade703278aea7a9a0795af3dafcf0b9084725ebba26
+scope: Cross-instrument transfer of the exact already fitted MIND joint shape books and their equally sized mispaired-training controls to all nine public DLR participants in the completed optical study. No fitting, calibration, amplitude transmission, or label use on DLR. This cohort was previously examined for different endpoints.
+coordinates: The DLR encoder sees the complete six-second event waveform. Take the mean of each ten adjacent measured-grid samples, remove the six-bin mean and normalize within color. Retain the parent path mask and require finite nonconstant HbO and HbR. Four bits per qualified path at a known shared slot. Report missing paths separately, the code is not a full telemetry packet.
+arms: [mind_paired, mind_mispaired, mind_separate, arithmetic]
+comparison: Primary long-path complete pairs, secondary short-path complete pairs. Use the same MIND seeds and all four training derangements. DLR cases give no labels or training opportunities to any codebook. Contrast MIND paired against MIND mispaired as the equal-parameter comparison. The arithmetic-trained codebook is a second source reference.
+aggregation: Directly score all decoded shapes. Average both colors and six bins per path; average valid paths within each event, then events within a person. Average over equally weighted source seeds and training shifts within person before 4000 participant bootstrap draws. Report normalized shape MSE, mean correlation to measured trajectories, and MSE of the within-window color correlation.
+frozen_books:
+  mind/shape_transfer_v1/books_1301_local.npz: ac35fe2a8c333466b866dbc99089c04dab98c7b52c7962134ca312a9541034aa
+  mind/shape_transfer_v1/books_1327_local.npz: 05744f5458f0b54a7c6f28689080497662a983a41831c137d6647e9f6023110a
+  mind/shape_transfer_v1/books_1361_local.npz: eae5b5950bcecd2194faa2569c0c678d9797664039e57b7b13c2ba16e5fa21a5
+  mind/shape_color_pairing_v1/books_1301_local.npz: 7e8083b2cc47d4f622e44713cb63d931206c51aad8182aa9084282a941f1ae4b
+  mind/shape_color_pairing_v1/books_1327_local.npz: 11d592f10e9cbc31e6f1fb90e9166bffa6a10382fd2f286326d6be434f763a91
+  mind/shape_color_pairing_v1/books_1361_local.npz: 535bf2ecbb421741e9e8217eb8ccd0f0f13e87ceecc36df48a1c473209038cb0
+target_inputs:
+  prepared.npz: 1375af68636f569b26cde93e8a92f8cd1678185b327ffd3b8440173d0c1d1fff
+  support.csv: d6943c7d21281fed80a11b6c9d6ed9679cac1181475105b11d349176d920ec52

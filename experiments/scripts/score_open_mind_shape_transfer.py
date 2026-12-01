@@ -15,7 +15,7 @@ import yaml
 
 import train_open_mind_direction as parent
 from run_dual_component_tokenizer import owner_lock
-from src.foundation.hb_binned_shapes import fit_shape_book, normalize_book, unit_shapes
+from src.foundation.hb_binned_shapes import fit_shape_book, normalize_book, pack4, unit_shapes, unpack4
 from src.foundation.hb_trajectory_codec import fit_book, nearest
 from src.utils.io import file_sha256, save_npz_atomic
 
@@ -23,21 +23,6 @@ CONFIG = parent.VENDOR_CONFIG.with_name("open_mind_shape_transfer_v1.yaml")
 BASE = parent.ROOT / "experiments/runs/physiology_semantic_tokenizer/open_research"
 MIND = BASE / "20261201_v5/mind"
 OUT = MIND / "shape_transfer_v1"
-
-
-def pack4(ids):
-    if ids.dtype != np.uint8 or ids.ndim != 1 or (ids >= 16).any():
-        raise ValueError("expected four-bit shape IDs")
-    padded = np.pad(ids, (0, len(ids) % 2))
-    return (padded[::2] << 4) | padded[1::2]
-
-
-def unpack4(packed, count):
-    if packed.dtype != np.uint8 or packed.ndim != 1 or len(packed)!=(count+1)//2:
-        raise ValueError("wrong shape payload size")
-    if count % 2 and packed[-1] & 15:
-        raise ValueError("nonzero terminal nibble")
-    return np.column_stack((packed >> 4, packed & 15)).ravel()[:count]
 
 
 def site_mean(meta, values):

@@ -1,0 +1,59 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={MIND 原生形态图谱与提前预报}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{3mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\p}[1]{#1\par}
+\newcommand{\pic}[2]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2mm}}
+\newcommand{\figcaption}[1]{\par{\footnotesize\color{muted}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\newcommand{\tablefit}[1]{\par\begin{center}\small #1\end{center}\par}
+\pagestyle{plain}
+\begin{document}
+\color{ink}
+\sect{MIND · 原生双色形态图谱}{16 个形态原型保留了同窗两种颜色的变化关系}
+\p{同一方向脉冲后的 5.5 至 11.5 秒，把每条光路的氧合血红蛋白（HbO）与脱氧血红蛋白（HbR）各取六个一秒均值。每种颜色减去本段均值，再除以本段均方根幅度。在训练组 13 人、960 个事件、7,680 个位点片段上联合学习 16 个双色原型。每个已知位点只发送一个 4 位编号。从这四位可重建归一化形态。}
+\pic{1}{figures/native_families.png}
+\figcaption{列出首个种子中留出组最常出现的四类。$n$ 是位点片段数。上行为训练原型，下行细线为各留出人的实测家族均值，粗线按人等权平均。红实线为 HbO，蓝虚线为 HbR。横轴是相对方向脉冲的秒数，纵轴以各颜色本段均方根幅度为单位。所有面板使用相同刻度。}
+\labelp{同窗颜色配对贡献了多少}
+\p{6 名独立留出参与者提供 240 次试验和全部 1,920 个可评分位点片段。对应原型的留出形态均方误差为 0.52261，与实测形态的平均相关为 0.73870。形态误差平均两个颜色和六个时间点，再依次汇总位点、试次、方向、小节、采集和参与者。归一化后，每条轨迹的均方误差为 $2(1-r)$，其中 $r$ 是重建与实测六点轨迹的相关系数。}
+\p{保留两个颜色各自的全部轨迹，在同人、同方向、同位点的其他试次间重配 HbR，以相同训练预算拟合 12 个错配码本。两组均含 192 个原型数值。对于真实配对，错配训练使形态误差升至 0.79010，用码本重建的窗内双色相关系数相对实测值的均方误差也由 0.15204 升至 0.45454。若评价端也重配 HbR，则真实配对与错配训练的形态误差反转为 0.89736 与 0.79606。}
+\p{该对照将收益定位到仪器测得的同窗双色关系。原始 HbO 和 HbR 均由三波长吸光度换算，仍需独立测量识别具体生理来源。}
+\src{\texttt{shape\_transfer\_v1/}、\texttt{shape\_color\_pairing\_v1/} 与本图谱旁的聚合曲线。MIND v4.0.0，DOI 10.57760/sciencedb.34326，CC BY-NC 4.0。}
+\newpage
+\sect{MIND · 用早期观测预报未来家族}{置信度校准后出现微弱预测信息，EEG 的增益仍不稳定}
+\p{采用与上一页完全相同的 16 个未来家族。方向已知，预测器使用第 5 秒以前的 Hb 历史，或第 2 至 5 秒的 EEG 相对提示前频带能量。四个位点一组，分别在 C3、C4 邻域估计家族概率。训练组内按人三折重新学习目标原型、选择正则化和 EEG 权重。最终预测使用原有三个种子的本地码本，留出目标逐一匹配已保存的 4 位编号。}
+\tablefit{\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+预测输入 & 原始 C3 & 原始 C4 & 校准 C3 & 校准 C4 \\\midrule
+等概率参照 & 0.937500 & 0.937500 & 0.937500 & 0.937500 \\
+已知方向与 Hb 历史 & 0.939006 & 0.939811 & 0.936966 & 0.937084 \\
+已知方向与早期 EEG & 0.939797 & 0.940979 & 0.937432 & 0.937709 \\
+Hb 历史与同次早期 EEG & 0.939099 & 0.940043 & 0.936963 & 0.937115 \\
+Hb 历史与同方向供体 EEG & 0.939163 & 0.939811 & 0.936992 & 0.937084 \\
+\bottomrule\end{tabularx}}
+\p{每个位点的 Brier 误差是 16 个类别的“预测概率减去类别指示值”各自平方后相加，0 最好，2 最差。均匀分配概率时每个位点均为 0.937500。校准只用训练人的折外预测，学习一个概率向均匀分布收缩的比例。C3 联合模型比均匀预测改善 0.000537，按人重采样的 95\% 区间为 $[0.000095,0.000998]$。相对单用 Hb 历史仅改善 0.000003，区间跨零。C4 联合模型相对单用 Hb 历史退化 0.000030。}
+\labelp{前一个 4 位形态能否预报下一个}
+\p{再把第 $-1$ 至 5 秒的 Hb 历史也编码成同一套 4 位编号，与从 5.5 秒开始的未来窗口间隔 0.5 秒。在训练人群中按已知方向与位点估计转移概率，为少见转移向该位点的方向先验收缩。对照交换同一人同方向的早期试次，或用每色四种线性及弯曲形态组合为同样 4 位的描述。}
+\tablefit{\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+可见早期信息 & C3 Brier 误差 & C4 Brier 误差 \\\midrule
+方向与位点先验 & 0.937584 & 0.937460 \\
+同次早期形态编号 & 0.937576 & 0.937484 \\
+供体早期形态编号 & 0.937577 & 0.937460 \\
+线性或弯曲的简易形态 & 0.937664 & 0.937566 \\
+\bottomrule\end{tabularx}}
+\p{同窗的双色形态可压缩、可复现。在这两个指定窗口之间，一个早期家族对另一个家族尚未表现出稳定的预报优势。持续时间及多个相邻状态形成的序列，需要连续且覆盖相应时间尺度的观测来评价。}
+\src{\texttt{shape\_forecast\_v1/}、\texttt{shape\_calibration\_v1/}、\texttt{shape\_transition\_v1/}。本组复用相同的六名公开留出参与者，属于探索性结果。}
+\end{document}

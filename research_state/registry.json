@@ -9531,6 +9531,30 @@
       "label": "等容量双色形态码的真实配对与错配训练",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/shape_color_pairing_v1/summary.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_mind_shape_forecast",
+      "label": "提前预测后期形态家族",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/shape_forecast_v1/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_mind_shape_calibration",
+      "label": "形态预测置信度的折外校准",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/shape_calibration_v1/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_mind_shape_transition",
+      "label": "同一原型在相邻两段之间的转移",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/shape_transition_v1/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_dlr_shape_transport",
+      "label": "冻结 MIND 形态原型向 DLR 的跨仪器检验",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_shape_transport_v1/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22709,7 +22733,7 @@
       "execution": "running",
       "scientific_verdict": "unreviewed",
       "analysis_intent": "exploratory",
-      "summary": "MIND 的 4 位形态码在六名留出人上保留同窗 HbO 与 HbR 的相对变化。等容量错配训练明显增加真实波形误差，评价端也错配后优势反转。方向分类及强历史残差均未显示早期 EEG 的跨人实用增益，独立 DLR 预测亦呈阴性。DLR 逐段选码改善了固定 42 字节内的离线重建。",
+      "summary": "MIND 本地 4 位形态码保留同窗 HbO 与 HbR 的关系，等容量错配使误差上升；冻结后迁移至 DLR 长短光路时该优势均反转。预测未来形态、方向和连续 Hb 时均缺少稳定的早期 EEG 增益。两个光学窗口间的单步家族转移接近均匀基线。DLR 逐段选码改善固定 42 字节的离线重建。",
       "evidence_ids": [
         "e.open_v5_protocol",
         "e.open_v5_mind_source",
@@ -22727,15 +22751,19 @@
         "e.open_v5_mind_lag_state",
         "e.open_v5_mind_history_residual",
         "e.open_v5_mind_shape_transfer",
-        "e.open_v5_mind_color_pairing"
+        "e.open_v5_mind_color_pairing",
+        "e.open_v5_mind_shape_forecast",
+        "e.open_v5_mind_shape_calibration",
+        "e.open_v5_mind_shape_transition",
+        "e.open_v5_dlr_shape_transport"
       ],
       "supersedes": [],
       "depends_on": [
         "main.open_research_v4"
       ],
       "headline": false,
-      "updated_at": "2026-12-02T02:37:00+08:00",
-      "next_step": "在同一批已验证的形态原型上检验用早期观测预报后续离散家族，区分连续波形误差与离散状态预报。"
+      "updated_at": "2026-12-02T02:54:00+08:00",
+      "next_step": "检验在 4 位中显式分配双色关系的方向位能否改善跨仪器可迁移性，并测量本地形态精度代价。"
     }
   ]
 }
