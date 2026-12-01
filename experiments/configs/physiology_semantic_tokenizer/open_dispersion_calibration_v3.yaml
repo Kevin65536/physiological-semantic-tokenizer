@@ -1,0 +1,10 @@
+experiment_id: PST-OPEN-STRICT-CALIBRATION-v3
+parent: open_dispersion_tail_v2.yaml
+scope: {dataset: simultaneous_eeg_nirs, record: cnt_nback, coordinate: strict_common, splits: [train, validation], test: forbidden, protected: forbidden}
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_calibration
+fit: Refit only unconditional t scale at the optical parent's training-selected degrees of freedom, using v1 mean_3 out-of-fold training errors. Replay the optical and both EEG models from v2 without optimization. Use the same frozen mean for every held event and prediction arm.
+binning: Use person-balanced quartiles of the replayed training optical event scale multiplier. Freeze bins before evaluation. Average standardized absolute errors across color, horizon and location inside each event using the positive fixed same-df training cell scale. Compare within-person ranks, retaining each participant's event denominator and all bins.
+quantiles: [0.25, 0.5, 0.75]
+intervals: [0.5, 0.8, 0.9]
+primary: Compare predictive marginal NLL in nats and WIS in µM for optical versus same-df constant. Average cells, then events, then people. Inspect all people and every leave-one-person-out contrast. Positive differences favor the candidate.
+calibration: Report widths and lower and upper miss rates separately by person and optical scale bin. EEG comparisons replay same-df optical, correct and substituted sources, and independently fitted donor. Treat all results as descriptive of the reused development cohort.

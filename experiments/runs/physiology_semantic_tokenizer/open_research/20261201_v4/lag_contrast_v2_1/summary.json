@@ -1,0 +1,342 @@
+{
+  "status": "completed",
+  "identity": {
+    "config_sha256": "663f7c5aaf9c452f6a751ebd2944fbbd7c8697f1541010b531d86d32e06b849b",
+    "panel": {
+      "schema": "fixed_expanded_four_site_v1",
+      "parent_seed": 17,
+      "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+      "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+      "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+      "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+    },
+    "train_sha256": "d79fbbcebc7214938be4d157769168f13e019d81f27bee44033e83fcfc1dcc68",
+    "sources": {
+      "experiments/scripts/train_open_lag_contrast.py": "af3ade5b3d1bfeba4c888610925a8a418630f8030a195bd6bbde12f2277e37b5",
+      "experiments/scripts/train_open_lag.py": "914bce2812b1c72eb5fc00fab27b9c9c917558a61f9534dc7ad293538053ba77",
+      "src/foundation/open_lag.py": "9add4cee725717cc2fdb6e32db333baf9325bd9a01af7cd32945f3ed70498859",
+      "experiments/scripts/train_fixed_span_reader.py": "e4f75cfbc396b6e3690f64b3b214154f8cdbde296946977514138aa1cdfd34cc"
+    }
+  },
+  "validation_sha256": "35ab8dfc777fee40c96209f17fe7a0d68e2bb98bcac3c427de1afe4a6a92144e",
+  "runtime": {
+    "unit": "pst-open-lag-contrast-v21-20261201",
+    "pid": 4119474,
+    "invocation_id": "d8edd96c23fd4b6fa94aad02ed5d90ac",
+    "cwd": "/SSD_2/pid-mcm-implementation",
+    "command": [
+      "experiments/scripts/train_open_lag_contrast.py",
+      "run"
+    ],
+    "env": {
+      "OMP_NUM_THREADS": 1,
+      "MKL_NUM_THREADS": 1,
+      "OPENBLAS_NUM_THREADS": 1
+    },
+    "git_head": "61bcf9e1dbed0e36cac7597d30699ce7d70dc0ba",
+    "affinity": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      14
+    ],
+    "workers": 4
+  },
+  "seconds": 10.455600170884281,
+  "tasks": {
+    "mental_arithmetic": {
+      "denominators": {
+        "train": {
+          "pairs": 242,
+          "events": 484,
+          "people": 14,
+          "complete_blocks": 121,
+          "excluded_events": 240,
+          "excluded_reasons": {
+            "overlaps_chronologically_preceding_retained_window": 157,
+            "fewer_than_four_disjoint_remaining": 83
+          }
+        },
+        "validation": {
+          "pairs": 58,
+          "events": 116,
+          "people": 4,
+          "complete_blocks": 29,
+          "excluded_events": 76,
+          "excluded_reasons": {
+            "overlaps_chronologically_preceding_retained_window": 50,
+            "fewer_than_four_disjoint_remaining": 26
+          }
+        }
+      },
+      "budget": {
+        "epochs": 40,
+        "mean_held_nmse": {
+          "5": 0.5924910604953766,
+          "10": 0.5646925580998262,
+          "20": 0.5407914618651072,
+          "40": 0.5173861458897591
+        },
+        "still_improving_at_cap": true
+      },
+      "ridge": {
+        "penalty": 0.1,
+        "held_training_person_nmse": {
+          "0.01": 0.39695239812135696,
+          "0.1": 0.3952251076698303,
+          "1.0": 0.40906038880348206
+        }
+      },
+      "effects": [
+        {
+          "reference": "persistence",
+          "reference_nmse": 0.16306442394852638,
+          "paired_nmse": 0.09845530707389116,
+          "delta_nmse": 0.06460911687463522,
+          "person_bootstrap_95": [
+            0.05135197285562754,
+            0.08523335680365562
+          ],
+          "positive_people": 4,
+          "seed_delta_nmse": {
+            "612021": 0.0698503740131855,
+            "612061": 0.05936785973608494
+          }
+        },
+        {
+          "reference": "history_ridge",
+          "reference_nmse": 0.08356372639536858,
+          "paired_nmse": 0.09845530707389116,
+          "delta_nmse": -0.014891580678522587,
+          "person_bootstrap_95": [
+            -0.021651598624885082,
+            -0.005476657301187515
+          ],
+          "positive_people": 0,
+          "seed_delta_nmse": {
+            "612021": -0.009650323539972305,
+            "612061": -0.02013283781707287
+          }
+        },
+        {
+          "reference": "hb_only",
+          "reference_nmse": 0.09801492374390364,
+          "paired_nmse": 0.09845530707389116,
+          "delta_nmse": -0.00044038332998752594,
+          "person_bootstrap_95": [
+            -0.0037568826228380203,
+            0.003291495144367218
+          ],
+          "positive_people": 2,
+          "seed_delta_nmse": {
+            "612021": 0.0025322139263153076,
+            "612061": -0.0034129805862903595
+          }
+        },
+        {
+          "reference": "paired_donor",
+          "reference_nmse": 0.09564714971929789,
+          "paired_nmse": 0.09845530707389116,
+          "delta_nmse": -0.002808157354593277,
+          "person_bootstrap_95": [
+            -0.009886044077575207,
+            0.0025866245850920677
+          ],
+          "positive_people": 2,
+          "seed_delta_nmse": {
+            "612021": -0.003376113250851631,
+            "612061": -0.002240201458334923
+          }
+        },
+        {
+          "reference": "donor_fit",
+          "reference_nmse": 0.09806921891868114,
+          "paired_nmse": 0.09845530707389116,
+          "delta_nmse": -0.00038608815521001816,
+          "person_bootstrap_95": [
+            -0.002540476620197296,
+            0.0017683003097772598
+          ],
+          "positive_people": 2,
+          "seed_delta_nmse": {
+            "612021": 0.00021168962121009827,
+            "612061": -0.0009838659316301346
+          }
+        },
+        {
+          "reference": "paired_scramble",
+          "reference_nmse": 0.09878815058618784,
+          "paired_nmse": 0.09845530707389116,
+          "delta_nmse": 0.00033284351229667664,
+          "person_bootstrap_95": [
+            0.00023154634982347488,
+            0.00040387921035289764
+          ],
+          "positive_people": 4,
+          "seed_delta_nmse": {
+            "612021": 0.001058880239725113,
+            "612061": -0.00039319321513175964
+          }
+        }
+      ],
+      "screen_positive": false
+    },
+    "wg": {
+      "denominators": {
+        "train": {
+          "pairs": 290,
+          "events": 580,
+          "people": 15,
+          "complete_blocks": 145,
+          "excluded_events": 202,
+          "excluded_reasons": {
+            "overlaps_chronologically_preceding_retained_window": 151,
+            "fewer_than_four_disjoint_remaining": 51
+          }
+        },
+        "validation": {
+          "pairs": 86,
+          "events": 172,
+          "people": 5,
+          "complete_blocks": 43,
+          "excluded_events": 66,
+          "excluded_reasons": {
+            "overlaps_chronologically_preceding_retained_window": 49,
+            "fewer_than_four_disjoint_remaining": 17
+          }
+        }
+      },
+      "budget": {
+        "epochs": 20,
+        "mean_held_nmse": {
+          "5": 0.5301351827051904,
+          "10": 0.48891820145977866,
+          "20": 0.46259489870733683,
+          "40": 0.4674895735250579
+        },
+        "still_improving_at_cap": false
+      },
+      "ridge": {
+        "penalty": 0.01,
+        "held_training_person_nmse": {
+          "0.01": 0.3088583956162135,
+          "0.1": 0.31553055346012115,
+          "1.0": 0.3491200735171636
+        }
+      },
+      "effects": [
+        {
+          "reference": "persistence",
+          "reference_nmse": 3.189444124698639,
+          "paired_nmse": 2.352703022956848,
+          "delta_nmse": 0.8367411017417907,
+          "person_bootstrap_95": [
+            0.0912820889800787,
+            2.24309940636158
+          ],
+          "positive_people": 5,
+          "seed_delta_nmse": {
+            "612021": 0.8431505411863327,
+            "612061": 0.8303316622972489
+          },
+          "vp002_delta_nmse": 3.6167240142822266,
+          "without_vp002_delta_nmse": 0.14174537360668182
+        },
+        {
+          "reference": "history_ridge",
+          "reference_nmse": 1.2216104447841645,
+          "paired_nmse": 2.352703022956848,
+          "delta_nmse": -1.1310925781726837,
+          "person_bootstrap_95": [
+            -3.196164536476135,
+            -0.08045759782195129
+          ],
+          "positive_people": 0,
+          "seed_delta_nmse": {
+            "612021": -1.1246831387281417,
+            "612061": -1.1375020176172257
+          },
+          "vp002_delta_nmse": -5.254907608032227,
+          "without_vp002_delta_nmse": -0.100138820707798
+        },
+        {
+          "reference": "hb_only",
+          "reference_nmse": 2.4381470128893854,
+          "paired_nmse": 2.352703022956848,
+          "delta_nmse": 0.08544398993253707,
+          "person_bootstrap_95": [
+            -0.00264265239238739,
+            0.25490882396698
+          ],
+          "positive_people": 4,
+          "seed_delta_nmse": {
+            "612021": 0.14137682020664216,
+            "612061": 0.029511159658432005
+          },
+          "vp002_delta_nmse": 0.4242987632751465,
+          "without_vp002_delta_nmse": 0.0007302965968847275
+        },
+        {
+          "reference": "paired_donor",
+          "reference_nmse": 2.3586707323789597,
+          "paired_nmse": 2.352703022956848,
+          "delta_nmse": 0.005967709422111511,
+          "person_bootstrap_95": [
+            -0.0025990575551986693,
+            0.0149402916431427
+          ],
+          "positive_people": 4,
+          "seed_delta_nmse": {
+            "612021": 0.015917384624481203,
+            "612061": -0.003981965780258179
+          },
+          "vp002_delta_nmse": 0.004337787628173828,
+          "without_vp002_delta_nmse": 0.006375189870595932
+        },
+        {
+          "reference": "donor_fit",
+          "reference_nmse": 2.3144834890961645,
+          "paired_nmse": 2.352703022956848,
+          "delta_nmse": -0.03821953386068344,
+          "person_bootstrap_95": [
+            -0.12137902677059173,
+            0.007885226607322693
+          ],
+          "positive_people": 2,
+          "seed_delta_nmse": {
+            "612021": -0.030606773495674134,
+            "612061": -0.04583229422569275
+          },
+          "vp002_delta_nmse": -0.20197010040283203,
+          "without_vp002_delta_nmse": 0.0027181077748537064
+        },
+        {
+          "reference": "paired_scramble",
+          "reference_nmse": 2.3581737160682676,
+          "paired_nmse": 2.352703022956848,
+          "delta_nmse": 0.005470693111419678,
+          "person_bootstrap_95": [
+            -0.0004174962639808655,
+            0.013641534745693207
+          ],
+          "positive_people": 3,
+          "seed_delta_nmse": {
+            "612021": 0.0079340398311615,
+            "612061": 0.0030073463916778565
+          },
+          "vp002_delta_nmse": 0.02006673812866211,
+          "without_vp002_delta_nmse": 0.0018216818571090698
+        }
+      ],
+      "screen_positive": false
+    }
+  },
+  "prefit_reliability_sha256": "75a24773c133cfc76ec4ecc62db0eae9a408cb8ab266a91234e4dcbb6c1ea8b7"
+}

@@ -1,0 +1,43 @@
+{
+  "identity": {
+    "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion/mean_3.npz": "1f9022d9e84e508eb8ce5b757101766eb6cba9f6d8f6bc8afc2ddbec611e1b7d",
+    "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion/predictions.npz": "95763fc19fac90310e7a53a06a97711be51e4615cf45603670846d1fa23b621c",
+    "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_tail/summary.json": "7a7cfe90abc58a99c0eff6945f582458240aecac63ea75a3dcad1b3edd667c40",
+    "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_tail/student_scale_squared.npz": "c31a97836f308b3f5108fc77ee563e2a68d574a950fcac1f5caf526d43523401",
+    "experiments/scripts/score_open_dispersion_calibration.py": "0ee8697479502c8a86aa80617d21df8d57f607e5a0bc80acef990eb0fcebbf49",
+    "experiments/configs/physiology_semantic_tokenizer/open_dispersion_calibration_v3.yaml": "5ac0f4db3c2bc9f4b9452503f08d9e2ff94ba2712d687110876351708d303e27",
+    "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_tail/scale_hb.npz": "d7e04fd4bca8a0cbaf63a1de03cfc8936168c8ed66c48cc4c35388dc75a4034e",
+    "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_tail/scale_paired.npz": "efae8994d6317fd01621e352b2a7b0a5652198030552941cf8221736b2a41b7b",
+    "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_tail/scale_donor.npz": "82980430cf2ac6e1a208619b7258a3c3bae8fe047a3987ffbec1bc02554f9c90"
+  },
+  "config": {
+    "experiment_id": "PST-OPEN-STRICT-CALIBRATION-v3",
+    "parent": "open_dispersion_tail_v2.yaml",
+    "scope": {
+      "dataset": "simultaneous_eeg_nirs",
+      "record": "cnt_nback",
+      "coordinate": "strict_common",
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "test": "forbidden",
+      "protected": "forbidden"
+    },
+    "output": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_calibration",
+    "fit": "Refit only unconditional t scale at the optical parent's training-selected degrees of freedom, using v1 mean_3 out-of-fold training errors. Replay the optical and both EEG models from v2 without optimization. Use the same frozen mean for every held event and prediction arm.",
+    "binning": "Use person-balanced quartiles of the replayed training optical event scale multiplier. Freeze bins before evaluation. Average standardized absolute errors across color, horizon and location inside each event using the positive fixed same-df training cell scale. Compare within-person ranks, retaining each participant's event denominator and all bins.",
+    "quantiles": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "intervals": [
+      0.5,
+      0.8,
+      0.9
+    ],
+    "primary": "Compare predictive marginal NLL in nats and WIS in µM for optical versus same-df constant. Average cells, then events, then people. Inspect all people and every leave-one-person-out contrast. Positive differences favor the candidate.",
+    "calibration": "Report widths and lower and upper miss rates separately by person and optical scale bin. EEG comparisons replay same-df optical, correct and substituted sources, and independently fitted donor. Treat all results as descriptive of the reused development cohort."
+  }
+}

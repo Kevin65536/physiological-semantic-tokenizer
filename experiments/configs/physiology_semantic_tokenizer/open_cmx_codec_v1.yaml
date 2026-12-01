@@ -1,0 +1,60 @@
+experiment_id: TK-OPEN-CMX-CODEC-v1
+source_contract: open_cmx_source_v1.yaml
+release: OpenNeuro ds007554 v1.0.0 / NEMAR on007554 v1.0.0
+descriptor: https://doi.org/10.1038/s41597-026-08125-y
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_transfer/codec
+parent_codec: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_shape_v2/summary.json
+parent_factorized: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/hb_factorized/summary.json
+scope:
+  modality: nirs
+  session: ses-01
+  task: mentalarithmetic
+  public_calibration: [sub-001, sub-002, sub-003, sub-004, sub-005, sub-006]
+  outside_acquisition_assessment: [sub-007, sub-009, sub-010, sub-011, sub-015, sub-016, sub-017, sub-018, sub-019, sub-020, sub-021, sub-022, sub-023, sub-024, sub-025, sub-026, sub-027, sub-028, sub-029, sub-030]
+  provider_exclusions: same_as_pinned_optical_asset_manifest
+  eeg: forbidden_for_this_experiment
+  protected: forbidden
+geometry:
+  region: publisher_template_PFC
+  source_detector_pairs: [S1_D1, S2_D1, S3_D1, S4_D1, S5_D2, S6_D2, S7_D2, S8_D2]
+  identification: documented OctaMon PFC montage and matching embedded SNIRF positions
+  separation_mm: 35
+time_support:
+  anchor: first_BIDS_target_onset
+  active_end: last_BIDS_target_end_exclusive
+  expected_prompt_count: 72
+  expected_prompt_duration_s: 1.5
+  expected_prompt_spacing_s: 2.5
+  clip_duration_s: 6
+  clip_count_per_site: 29
+  rate_hz: 10
+  invalid: retain_planned_position_without_filling_or_reindexing
+calibration:
+  strategy: positive_affine_match_external_mean_and_sd_to_source_train_by_color
+  weighting: participant_equal_then_session_equal_then_site_equal_then_full_clip_sample_equal
+  frozen_before_assessment: true
+  sensitivity: identity_map_only_if_optical_loader_attests_same_relative_recipe
+  meaning: numerical_coordinate_alignment_without_regional_or_absolute_unit_equivalence
+review:
+  cohort: Pin optical eligibility and match published montage to native source-detector pairs. Count prompts as continuous task-block timing markers.
+  physiology: Report calibration-assisted numerical transfer. Per-color affine offsets and scales change color ratios. Keep Hb claims at device-template recording sites and preserve native timing gaps.
+  experiment: Match codes, rate and eligible clips across arms. Define one participant-paired primary before any CMx waveform reconstruction. Retain the entire planned denominator including failed recordings and sites.
+codec:
+  source_task: mental_arithmetic
+  seeds: [1301, 1327, 1361]
+  candidates: [local, whole_residual, shape_residual, factorized_fit_grid]
+  bits_per_6s: 12
+  observed_input: full_within_clip_matched_HbO_HbR
+  fit_parameters_on_external_cohort: affine_only
+evaluation:
+  primary: whole_residual_against_local_two_color_centered_nmse
+  success: paired_person_bootstrap_95_percent_lower_strictly_above_zero
+  difference: local_minus_candidate
+  bootstrap_draws: 4000
+  bootstrap_seed: 773
+  secondary: [HbO, HbR, whole_waveform_nmse, level_nmse, slope_mse, native_centered_rmse, shape_residual, factorized_fit_grid, relative_recipe_identity_sensitivity]
+  unit_of_independence: participant
+  weighting: sample_within_clip_then_clip_within_site_then_site_within_session_then_session_within_person_then_seed_within_person_then_people_equal
+  assay: external_calibration_assisted_offline_codec_transfer
+null: Frozen six-second whole-residual MA code has no centered two-color fidelity advantage over the equal-bit frozen two-second local MA code in the outside-acquisition CMx participant set.
+stopping: One fixed public external assessment of all eligible listed participants after calibration. Unavailable or invalid planned positions remain in the ledger with reason.

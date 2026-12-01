@@ -1,0 +1,21 @@
+{
+  "unit": "pst-open-joint-residual-v1.service",
+  "cwd": "/SSD_2/pid-mcm-implementation",
+  "invocation": [
+    "/usr/bin/taskset",
+    "-c",
+    "27-28",
+    "/SSD_2/pid-mcm-implementation/.venv/bin/python",
+    "/SSD_2/pid-mcm-implementation/experiments/scripts/fit_open_joint_residual.py"
+  ],
+  "environment": {
+    "PYTHONPATH": "/SSD_2/pid-mcm-implementation",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CUDA_VISIBLE_DEVICES": ""
+  },
+  "supervisor": "systemd --user, lingering",
+  "log": "run.log",
+  "resource_reason": "Two independent tasks, physical node-1 CPUs with one numerical thread each."
+}

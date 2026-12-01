@@ -1,0 +1,45 @@
+experiment_id: TK-OPEN-LAG-CONTRAST-v2
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/lag_contrast_v2_1
+export_recovery_from: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/lag_contrast
+panel_contract: fixed_span_reader_v1.yaml
+predecessor: TK-OPEN-LAG-v1
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tasks: {mental_arithmetic: eeg_fnirs_single_trial, wg: simultaneous_eeg_nirs}
+support:
+  start_s: -5
+  stop_s: 25
+  gap_s: [5, 9]
+  sites_per_modality: 4
+  sample_rates_hz: [200, 10]
+  bin_s: 1
+  eeg_bands_hz: [[4, 8], [8, 13], [13, 30], [30, 45]]
+  eeg_offsets_s: [1, 2, 4, 6, 8]
+  donor_minimum_s: 30
+arms: [paired, hb_only, donor_fit]
+training:
+  seeds: [612021, 612061]
+  person_folds: 2
+  epochs: [5, 10, 20, 40]
+  selection_tolerance_nmse: 0.005
+  batch: 32
+  lr: 0.0015
+  weight_decay: 0.002
+  hb_width: 32
+  eeg_heads: 3
+  eeg_head_width: 6
+  ridge_penalties: [0.01, 0.1, 1.0]
+resources: {workers: 4, torch_threads: 1, blas_threads: 1}
+scoring:
+  practical_margin_nmse: 0.02
+  bootstrap_people: 2000
+  seed: 61202
+  target: Each trial's one-second mean HbO and HbR levels in [5,9) s, relative to its own mean over [-5,0). Score the difference between two same-person, same-record and same-condition target trials at the same relative second, native optical site and color.
+  reliability: For each training subject/record/condition, form two disjoint sets of complete four-event blocks. Compute split-half reproducibility of residual energy across groups and of residual covariance across sites, colors and seconds. Residuals are measured differences minus a visible terminal-level difference. This identifies reproducibility of observed contrast statistics across independent trial blocks. Stable physiological trial effects require additional measurement evidence.
+  references: [persistence, history_ridge, hb_only, paired_donor, donor_fit, paired_scramble]
+  primary: [hb_only, paired_donor, donor_fit]
+  denominator: Standard deviation of measured target differences over fitting pairs and gap seconds, separately by site and color. Average over pairs, gap seconds, sites and colors within person, then give each person equal weight. Report all methods and paired differences for both seeds and both tasks.
+interventions:
+  blocks: Greedily retain the earliest trials with nonoverlapping full 30-second windows on both clocks within task, split, subject, record and condition. Divide the retained chronological sequence into complete blocks of four. Assign the first two and last two trials to the two complementary pairs, with reproducibly randomized orientation. For the intact donor conditions, exchange the two EEG pairs within every block while retaining orientation, relative event support, and both target trials' Hb histories. Record every discarded trial and reason.
+  visible_optical: Only Hb from [-5,5) s opens to feature and baseline construction. A persistence anchor uses the mean of [3,5) s. The fitted Hb-only arm supplies the same network with matched-width source features from five two-second blocks of the visible Hb history.
+  eeg: Each target second uses the five earlier one-second EEG summaries at the declared lead. EEG remains available early in the Hb outage and supports through +8 s for the final target bin. All four sites remain available. A frozen per-event lag-index scramble changes lag semantics while preserving feature values. Full-record preprocessing and public development reuse retain an offline exploratory scope.
+  optimization: Fit shared trial weights directly on differences between the model outputs for pair members. Compare locked weights with intact source swaps and independent equal-budget fitting on donor pairs. Each training fold fits feature moments, target scales and ridge regularization using only its training people.

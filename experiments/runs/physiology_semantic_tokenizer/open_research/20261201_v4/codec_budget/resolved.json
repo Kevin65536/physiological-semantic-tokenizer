@@ -1,0 +1,130 @@
+{
+  "identity": {
+    "contract": "3de0e79008c808052edb06c07b7ff022906a58e15a747d4c561bd56fd9700613",
+    "code": "a323191a05d61008e5a6b979e06d7118234d2d4db9db3f4ed1b11c93232127db",
+    "library": "afdd5456a5c044df6af6295780846a804f826c98a5680b7e328d8499f208c00d",
+    "parent_codec": "7029976ba4c1e8b5db0e5c37b227788e6d8a56b395f13dd74b5bf8fc968e3720",
+    "transfer_reader": "5c0e428968bee23c0193857e58e7fa4f5e2ae20d24221cf6c5411fb340aa3e7c"
+  },
+  "contract": {
+    "experiment_id": "TK-OPEN-CODEC-BUDGET-v1",
+    "research_version": "TK-OPEN-RESEARCH-v4",
+    "parent": "open_hb_shape_v2.yaml",
+    "transfer_panel": "open_codec_transfer_v1.yaml",
+    "output": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_budget",
+    "scope": {
+      "fit": "train",
+      "score": "validation",
+      "test": "forbidden",
+      "protected": "forbidden",
+      "intent": "exploratory_reused_public_development"
+    },
+    "seeds": [
+      1301,
+      1327,
+      1361
+    ],
+    "arms": {
+      "local": {
+        "coefficients": 640,
+        "bits_per_6s": 12,
+        "source": "frozen_v2"
+      },
+      "whole_residual": {
+        "coefficients": 7840,
+        "bits_per_6s": 12,
+        "source": "frozen_v2"
+      },
+      "ordered_budget": {
+        "coefficients": 640,
+        "bits_per_6s": 12,
+        "source": "fitted_source"
+      },
+      "permuted_budget": {
+        "coefficients": 640,
+        "bits_per_6s": 12,
+        "source": "fitted_source"
+      }
+    },
+    "matched": {
+      "coarse": {
+        "samples": 60,
+        "rank_per_color": 4,
+        "words": 64
+      },
+      "fine": {
+        "samples": 20,
+        "rank_per_color": 16,
+        "words": 4
+      },
+      "basis": "orthonormal_dct_ii_inverse_columns",
+      "permutation_seed": 2963,
+      "common_parameters": 4,
+      "fit": "Train native units with source-task frozen color mean and SD, unchanged participant weighting and K-means++/Lloyd budget and seeds. Project coarse waveform onto four fixed temporal coordinates across six seconds and quantize. Reconstruct and subtract this result, then project each two-second residual onto 16 fixed temporal coordinates and quantize. The ordered model uses native time, while the control permutes the rows of the coarse basis only, preserving rank and the constant component."
+    },
+    "endpoints": {
+      "compare": "Held-person wave and centered NMSE on identically replayed clips, local vs ordered and ordered vs permuted, with unrestricted whole as a capacity sensitivity. Report signed slope error and positive per-person effects, seed-averaged within participant.",
+      "tasks": [
+        "mental_arithmetic",
+        "wg",
+        "motor_imagery",
+        "nback"
+      ],
+      "units": "Source-task native cache units with fixed color scaling, preserved through same-site transfer.",
+      "cases": "Fixed earliest, uniform seed, and largest seed-averaged local error. Show paired measured and decoded waveforms.",
+      "case_seed": 673,
+      "bootstrap_seed": 353,
+      "bootstrap_draws": 4000
+    },
+    "null": "The ordered budget-matched model has no centered reconstruction advantage over the same-budget local model or temporally permuted coarse control."
+  },
+  "inputs": {
+    "parent_summary_sha256": "1a3d5cc3ef4cdf7165616e08833ea1cddb4ab8679f66d8a3a7f7cdd38d2d1ed2",
+    "fixed_panel": {
+      "schema": "fixed_expanded_four_site_v1",
+      "parent_seed": 17,
+      "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+      "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+      "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+      "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+    },
+    "parent_checkpoints": {
+      "mental_arithmetic/1301": {
+        "receipt_sha256": "9c7866f643b311643ed3b6432a208d80b533457df8e5baf79959b4b3f11b4fc8",
+        "models_sha256": "c4b36eac958485db605538c09700e918265aedd0804ab187b0d820878ea01741"
+      },
+      "mental_arithmetic/1327": {
+        "receipt_sha256": "72e5a2937234321762d94a8085424308c1bae769009b415cf1e2b153aa7119b6",
+        "models_sha256": "ec9452b5d9e6c82d72fa903c25db53d650065af5637de8cbae0f00fb1002ecf3"
+      },
+      "mental_arithmetic/1361": {
+        "receipt_sha256": "28688cdeaa63aad004dd30e4c9cd610860a4b27338aa37de157c3e02e92d4511",
+        "models_sha256": "0466db73d068827d6d3d869c5bfc8674c32f05e8eeaa9caf5a5fc86784d20168"
+      },
+      "wg/1301": {
+        "receipt_sha256": "2648916eae1409a0afb40783041e69b5820347073365d42b681cc79a025cc5b8",
+        "models_sha256": "599363ebeb9f40356a8fbd9216cc87b77b8e7f3acd493a9f21831ea80d8093e2"
+      },
+      "wg/1327": {
+        "receipt_sha256": "761b4de022d86f0d80a5cb6487a1ec7931879f68376bef6929fa74aaf0b5cb73",
+        "models_sha256": "e9a3d7675539fbb153df7dc67c42225255f4cc2807dea509180825db06c474bd"
+      },
+      "wg/1361": {
+        "receipt_sha256": "e1d458c068b68d0cdc2824418133fd73be025ec8915c8fccd828fc2224634775",
+        "models_sha256": "deb8fcf840ee5bc2680cff304abf0f39f49ba135739d90d61e37fc2689be5a32"
+      }
+    },
+    "prior_target_screen": {
+      "motor_imagery": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/task_pattern_expansion/20261127_v1/motor_imagery/predictions.csv.gz",
+        "sha256": "bf712b7bb15ff2f8578c5e0c27120b44b16aaaeedde344c3422cd74fc77fee8c"
+      },
+      "nback": {
+        "path": "experiments/runs/physiology_semantic_tokenizer/nback_function_screen/20261127_v1/task_predictions.csv",
+        "sha256": "521be2aed1353c7529bc6ab90073b1f13742fd0934141e7d55cf2761110ed85e"
+      }
+    }
+  },
+  "workers": 4,
+  "threads_per_worker": 1
+}

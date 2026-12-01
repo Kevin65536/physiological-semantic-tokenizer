@@ -1,0 +1,33 @@
+experiment_id: TK-OPEN-CODEC-UTILITY-v1
+codec: open_hb_shape_v2.yaml
+task_descriptors: open_task_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_utility
+scope:
+  tasks: {mental_arithmetic: eeg_fnirs_single_trial, wg: simultaneous_eeg_nirs}
+  splits: [train, validation]
+  test: forbidden
+  protected: forbidden
+  intent: exploratory_reused_development
+codec_arms: [local, whole_residual, shape_residual]
+seeds: [1301, 1327, 1361]
+training:
+  folds: 3
+  ridge: [0.01, 0.1, 1, 10]
+  selection: person_mean_balanced_accuracy
+  codebooks_in_selection: label_free_refit_on_each_folds_fitting_people
+  final_codebooks: exact_completed_v2_checkpoint_per_task_and_seed
+inputs:
+  coordinates: offline_30_s_fixed_four_site
+  hb_rate_bits_per_second_per_site: 2
+  hb_descriptor_reference: first_5_s_of_each_own_input_waveform
+  time_null: same_label_blind_6_s_block_permutation_across_Hb_sites_with_EEG_fixed
+  permutation_seed: 7763
+evaluation:
+  bootstrap_draws: 4000
+  bootstrap_seed: 26127
+  primary: person_paired_balanced_accuracy_of_EEG_plus_whole_decoded_Hb_vs_local_decoded_Hb
+  secondary: macro_f1_and_raw_Hb_Hb_only_EEG_only_literal_ID_and_Hb_block_order_comparisons
+  marginal_raw_eeg_claim: >
+    Hb gain is the difference from identically fit raw-EEG-only prediction.
+    A useful gain measures task prediction on this panel, not physiological coupling.
+  joint_evidence: pair each seed and person with the same frozen codec waveform NMSE

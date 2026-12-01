@@ -1,0 +1,32 @@
+experiment_id: TK-OPEN-JOINT-RESIDUAL-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/joint_residual
+parent: open_joint_representation_v1.yaml
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+settings:
+  correction_alphas: [0.1, 1, 10, 100]
+  gains: [0, 0.25, 0.5, 1]
+  anchor_tuning_subfolds: 2
+  anchor_crossfit_folds: 3
+  outer_folds: 3
+  practical_nmse_reduction: 0.005
+  source_specificity_gap: 0.002
+  positive_person_fraction: 0.6
+hypothesis: >
+  An auxiliary route may help when it adds to a strong own-signal estimate.
+  The paired latent replacement experiment spent part of its capacity removing
+  the second own feature, so adjudicate complement directly at fixed own prediction.
+mechanism: >
+  Estimate frozen ordered own-signal ridge interpolation on held training people.
+  Fit equal-dimensional analytic ridge residuals using the observed paired
+  partner, own visible descriptors, or the partner from the exact matched donor.
+  Fit every residual model on common donor-admitted training opportunities.
+  A zero coefficient reproduces the unchanged anchor. The fitting grid allows
+  strong shrinkage, and no gradient iteration enters the optimizer.
+selection: >
+  Nested participant folds form the anchor and fit residual models on fitting
+  participants, then score separate training participants. Choose per task and
+  direction on participant-mean normalized MSE. If absolute improvement or
+  its specificity relative to both residual controls fails the declared
+  training-held criterion, keep the exact anchor and retain those results.
+  For eligible task/directions, evaluate frozen corrections on common public
+  development support using the retained full-population anchor predictions.

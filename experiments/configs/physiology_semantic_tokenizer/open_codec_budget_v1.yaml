@@ -1,0 +1,28 @@
+experiment_id: TK-OPEN-CODEC-BUDGET-v1
+research_version: TK-OPEN-RESEARCH-v4
+parent: open_hb_shape_v2.yaml
+transfer_panel: open_codec_transfer_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_budget
+scope: {fit: train, score: validation, test: forbidden, protected: forbidden, intent: exploratory_reused_public_development}
+seeds: [1301, 1327, 1361]
+arms:
+  local: {coefficients: 640, bits_per_6s: 12, source: frozen_v2}
+  whole_residual: {coefficients: 7840, bits_per_6s: 12, source: frozen_v2}
+  ordered_budget: {coefficients: 640, bits_per_6s: 12, source: fitted_source}
+  permuted_budget: {coefficients: 640, bits_per_6s: 12, source: fitted_source}
+matched:
+  coarse: {samples: 60, rank_per_color: 4, words: 64}
+  fine: {samples: 20, rank_per_color: 16, words: 4}
+  basis: orthonormal_dct_ii_inverse_columns
+  permutation_seed: 2963
+  common_parameters: 4
+  fit: Train native units with source-task frozen color mean and SD, unchanged participant weighting and K-means++/Lloyd budget and seeds. Project coarse waveform onto four fixed temporal coordinates across six seconds and quantize. Reconstruct and subtract this result, then project each two-second residual onto 16 fixed temporal coordinates and quantize. The ordered model uses native time, while the control permutes the rows of the coarse basis only, preserving rank and the constant component.
+endpoints:
+  compare: Held-person wave and centered NMSE on identically replayed clips, local vs ordered and ordered vs permuted, with unrestricted whole as a capacity sensitivity. Report signed slope error and positive per-person effects, seed-averaged within participant.
+  tasks: [mental_arithmetic, wg, motor_imagery, nback]
+  units: Source-task native cache units with fixed color scaling, preserved through same-site transfer.
+  cases: Fixed earliest, uniform seed, and largest seed-averaged local error. Show paired measured and decoded waveforms.
+  case_seed: 673
+  bootstrap_seed: 353
+  bootstrap_draws: 4000
+null: The ordered budget-matched model has no centered reconstruction advantage over the same-budget local model or temporally permuted coarse control.
