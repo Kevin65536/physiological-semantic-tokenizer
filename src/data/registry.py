@@ -84,6 +84,36 @@ class DatasetRegistration:
 
 
 REGISTERED_DATASETS: Dict[str, DatasetRegistration] = {
+    'cmx7_mm': DatasetRegistration(
+        dataset_id='cmx7_mm',
+        display_name='CMx7-MM v1.0.0 public mental arithmetic',
+        default_root='data/CMx7-MM_ds007554_v1.0.0',
+        aliases=('CMx7-MM', 'ds007554', 'on007554'),
+        supported_modalities=('eeg', 'fnirs', 'both'),
+        eeg_sample_rate_hz=250.0,
+        fnirs_sample_rate_hz=None,
+        eeg_channels=32,
+        fnirs_channels=16,
+        default_task='mentalarithmetic',
+        sync_strategy='published_BIDS_phase',
+        loader_status='implemented',
+        documentation=(
+            DocumentationReference(
+                title='Original data descriptor and pinned release links',
+                relative_path='docs/DATASETS_DESCRIPTION.md',
+                kind='markdown',
+            ),
+        ),
+        notes=(
+            'CC0 OpenNeuro ds007554 v1.0.0 mirrored by NEMAR.',
+            'Explicit native release reader for the verified ses-01 mental-arithmetic acquisition.',
+            'The optical grid is read per record. The recording uses one continuous block with repeated prompts.',
+        ),
+        resource_kind='external_public_native_release',
+        primary_loader='load_cmx_record',
+        loader_contract='cmx7_mm_public_mentalarithmetic_v1',
+        loader_interfaces=('unified_native',),
+    ),
     'croce_local_cache': DatasetRegistration(
         dataset_id='croce_local_cache',
         display_name='Croce local source/observation cache',

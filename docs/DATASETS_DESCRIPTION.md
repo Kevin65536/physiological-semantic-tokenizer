@@ -54,6 +54,19 @@ reader 已去除 REFED 的硬编码 V 声明及 MATLAB EEG 缺失 `yUnit` 时的
 
 ---
 
+## CMx7-MM public native release
+
+The independent CMx7-MM acquisition uses three sessions of cognitive, motor
+and combined tasks. The native intake currently covers the session 01 mental
+arithmetic continuous recording with one task-start marker and a sequence of
+72 auditory arithmetic prompts. EEG uses scalp voltage in µV. The optical
+release contains continuous-wave intensity in V at 760 and 850 nm. The
+descriptor specifies two Octamon montages with nominal interoptode distances
+of 35 mm for prefrontal and 30 mm for sensorimotor channels. The native
+timestamps determine each fNIRS sample grid. This project records the
+published BIDS phase and includes the original sensor pair identities.
+[Publisher data descriptor](https://doi.org/10.1038/s41597-026-08125-y) · [Pinned OpenNeuro release](https://doi.org/10.18112/openneuro.ds007554.v1.0.0) · [Pinned mirror and original README](https://nemar.org/dataset/on007554) · [Project input contract](DATA_CONTRACT.md#cmx7-mm-public-native-release)
+
 ## 数据集总览
 
 | 数据集名称 | 包含的模态 | 被试数量 | 刺激素材类型 | 任务类型 | 采样率 | 标签类型 | 说明文件 |

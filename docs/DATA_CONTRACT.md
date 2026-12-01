@@ -49,6 +49,41 @@ Read the original dataset documentation listed in
 [`DATASETS_DESCRIPTION.md`](DATASETS_DESCRIPTION.md) before changing a loader
 or interpreting units, task labels, timing, or licensing.
 
+## CMx7-MM public native release
+
+The [public acquisition contract](../experiments/configs/physiology_semantic_tokenizer/open_cmx_source_v1.yaml)
+admits the CC0 OpenNeuro ds007554 v1.0.0 mental-arithmetic recording from
+`ses-01` through the pinned NEMAR mirror. The registered loader
+`src.data.unified_physiology.load_cmx_record` validates the completed local
+source receipt, requested participant and modality eligibility, exact BIDS
+paths, lengths and digests before parsing a signal. The assessment partitions
+are `sub-001`–`sub-006` for calibration and `sub-007`–`sub-030` for public
+development. All fitted analysis parameters use calibration participants
+only. The source receipt records absent or excluded modalities for each
+participant. The registration provides a native record interface with explicit
+scope, outside the four-dataset default cache and window suite.
+
+The native record retains the optical timestamps and validity, EDF voltage
+calibration where requested, and BIDS events. The additional EDF Status
+column is excluded from the scalp electrodes. Native optical validity
+requires both wavelengths at each sample and a complete positive paired
+five-second reference before the task marker. OD uses the natural log of the
+within-record median reference divided by intensity. The native reader
+converts [760, 850] nm CW intensity to the historical comparison coordinate
+`relative_Hb_repo_approximation` using the same approximate extinction
+table, assumed common 3 cm separation, and PPF 6. Its HbO/HbR values are
+relative units. The original device distances and layout grouping are
+provenance, with the 2D drawing confirming D1/D2 as prefrontal and D3/D4
+as sensorimotor. No geometry-related scale is fitted inside the adapter.
+
+The optical native timestamp scale is verified against the released BIDS
+duration, native sample spacing, and event support. Both modalities use the
+published task phase. The release lacks a native acquired trigger series and
+independent evidence of subsecond interdevice offset or drift. A record has
+one continuous arithmetic block with repeated prompts. Analyses must
+retain the participant/block grouping and specify any filtering or common-grid
+interpolation in their consumer protocol. [Release and acquisition description](DATASETS_DESCRIPTION.md#cmx7-mm-public-native-release)
+
 ## Visual EEG channel identity finding — 2026-10-29
 
 The native `Raw_EEG_channel_reference.xls` owns the Visual EDF `A*` channel to

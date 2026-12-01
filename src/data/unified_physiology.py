@@ -664,6 +664,13 @@ def _visual_eeg(project_root: Path, record: CleanCacheRecord) -> NativeEEGRecord
     )
 
 
+def load_cmx_record(project_root: Path, subject: str, *, split: str, include_eeg: bool = False):
+    """Open one public external release record through its registered native adapter."""
+    from .cmx7_mm import load_native_cmx_record
+
+    return load_native_cmx_record(project_root, subject, split=split, include_eeg=include_eeg)
+
+
 def load_native_eeg_record(project_root: Path, record: CleanCacheRecord) -> NativeEEGRecord:
     if record.dataset_id == "eeg_fnirs_single_trial":
         return _single_trial_eeg(project_root, record)
