@@ -1,0 +1,41 @@
+experiment_id: TK-OPEN-JOINT-CODEC-v1
+source: open_codec_utility_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/joint_codec
+scope:
+  tasks: {mental_arithmetic: eeg_fnirs_single_trial, wg: simultaneous_eeg_nirs}
+  splits: [train, validation]
+  test: forbidden
+  protected: forbidden
+  intent: exploratory_reused_development
+seeds: [1301, 1327, 1361]
+structures: [local, whole_residual]
+fixed_index_bits_per_site_per_6s: 12
+optimizer:
+  steps: 96
+  events_per_step: 24
+  book_lr: 0.002
+  head_lr: 0.008
+  gradient_clip: 5.0
+  loss_to_centers: [0.0, 0.1, 0.3]
+  landmarks: [1, 8, 24, 48, 72, 96]
+selection:
+  folds: 3
+  score: held_training_person_mean_compact_hb_balanced_accuracy
+  waveform_margin: 0.005
+  minimum_ba_gain: 0.01
+  ridge: [0.01, 0.1, 1, 10]
+label_control: shuffle_within_training_person_and_record
+objective: >
+  Update selected hard centers with waveform reconstruction and an optional
+  ordered Hb label gradient. Local or whole and residual books are trainable.
+  The same compact head receives the same task optimization in each true-label
+  arm. The zero-arm head sees detached exact decoded Hb. Codebook and head have
+  no continuous representation available at inference. All cross-validation
+  codebooks are initialized from fold-fitting people only.
+evaluation:
+  primary: selected_weight_vs_matched_waveform_hb_and_full_task_ba
+  positive_control: best_positive_train_only_weight_vs_shuffled_labels_at_same_weight
+  reconstruction: color_specific_waveform_centered_and_slope_nmse_per_person
+  references: completed_codec_utility_raw_eeg_raw_Hb_descriptors_raw_Hb_wave_and_frozen_rate_matched_codecs
+  bootstrap_draws: 4000
+  bootstrap_seed: 26183
