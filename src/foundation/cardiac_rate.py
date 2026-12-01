@@ -72,6 +72,26 @@ def optical_rate_evidence(absorbance, fs_hz, *, valid=None):
     return _extract(x.reshape(len(x), x.shape[1] * 3), fs_hz, valid, site_width=3, remove_common=False)
 
 
+def cmx_eeg_rate_evidence(samples_uv, fs_hz, *, valid=None, remove_common=False):
+    """Extract periodicity from the 32 released CMx scalp electrodes."""
+    x = np.asarray(samples_uv)
+    if x.ndim != 2 or x.shape[1] != 32:
+        raise ValueError("CMx EEG input must contain only the 32 registered scalp leads")
+    if valid is not None and np.shape(valid) == (len(x),):
+        valid = np.asarray(valid)[:, None]
+    return _extract(x, fs_hz, valid, site_width=1, remove_common=remove_common)
+
+
+def cmx_optical_rate_evidence(absorbance, fs_hz, *, valid=None):
+    """Use the 16 measured CMx optical paths, each with 760 and 850 nm."""
+    x = np.asarray(absorbance)
+    if x.ndim != 3 or x.shape[1:] != (16, 2):
+        raise ValueError("CMx optical input must contain 16 distinct paths and two measured wavelengths")
+    if valid is not None:
+        valid = np.broadcast_to(np.asarray(valid, dtype=bool), x.shape).reshape(len(x), 32)
+    return _extract(x.reshape(len(x), 32), fs_hz, valid, site_width=2, remove_common=False)
+
+
 @lru_cache(maxsize=8)
 def _tapers(length):
     return windows.dpss(length, NW=2., Kmax=3, sym=False).astype(np.float32)

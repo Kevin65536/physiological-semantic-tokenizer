@@ -9585,6 +9585,36 @@
       "label": "CMx 独立胸部 ECG 单记录技术合同",
       "path": "experiments/configs/physiology_semantic_tokenizer/open_cmx_cardiac_pilot_v1.yaml",
       "role": "protocol"
+    },
+    {
+      "id": "e.open_v6_cmx_ecg_pilot",
+      "label": "CMx 单记录独立心电标签与时标复核",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/cmx_cardiac_pilot/export_v2/summary_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v6_cmx_file_cardiac_protocol",
+      "label": "CMx 任务记录级心率估计和跨人对照",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_cmx_record_cardiac_v1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v6_cmx_ecg_reference",
+      "label": "CMx 记录级独立 ECG 参考覆盖（逐窗低采样率复核）",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/cmx_record_cardiac_v1/input/reference_export_v2/reference_summary_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v6_cmx_cardiac_fit",
+      "label": "CMx 文件级胸部心率估计及模态替换对照",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/cmx_record_cardiac_v1/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v6_cmx_cardiac_replay",
+      "label": "CMx 模型权重、预测与逐人心率误差复算",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v6/cmx_record_cardiac_v1/verification.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22856,20 +22886,25 @@
       "execution": "running",
       "scientific_verdict": "unreviewed",
       "analysis_intent": "exploratory",
-      "summary": "MIND 四份训练记录的 136 个候选窗均未通过独立 ECG 参考核验，未做实测心率拟合。CMx 发布清单与论文确认有独立胸部心电，已限定同一公开校准记录的波形和时轴核验。",
+      "summary": "MIND 四份训练记录未建立可信的窗口心电参考。CMx 的 Delsys ECG 提供 9 人36份训练及6人12份留出任务记录。配对融合整记录心率 MAE 为 8.89 bpm，学习光学单模态为 8.80 bpm，单用 EEG 为 12.55 bpm。未观察到配对 EEG 相对仅光学的稳定收益。",
       "evidence_ids": [
         "e.open_v6_protocol",
         "e.open_v6_pilot_reference",
         "e.open_v6_mind_reference_screen",
-        "e.open_v6_cmx_ecg_protocol"
+        "e.open_v6_cmx_ecg_protocol",
+        "e.open_v6_cmx_ecg_pilot",
+        "e.open_v6_cmx_file_cardiac_protocol",
+        "e.open_v6_cmx_ecg_reference",
+        "e.open_v6_cmx_cardiac_fit",
+        "e.open_v6_cmx_cardiac_replay"
       ],
       "supersedes": [],
       "depends_on": [
         "main.open_research_v5"
       ],
       "headline": false,
-      "updated_at": "2026-12-02T03:18:00+08:00",
-      "next_step": "核验 CMx 校准记录的 Delsys ECG 导出、R 峰和共同观测机会，再决定整段或逐窗心率估计是否有独立参考。"
+      "updated_at": "2026-12-02T03:38:00+08:00",
+      "next_step": "检验头皮快瞬态的慢包络与谐波能否补足原低频周期特征，比较同等优化的单模态、同任务异人供体和强光学基线。"
     }
   ]
 }

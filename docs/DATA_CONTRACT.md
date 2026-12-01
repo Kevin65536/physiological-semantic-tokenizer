@@ -171,6 +171,10 @@ describes the published file headers.
 `load_cmx_context_optical_record` checks the same cohort contract and reads
 only the selected optical signal and its sidecars for temporal morphology studies.
 
+### CMx independently acquired chest ECG for cardiac-rate estimation
+
+The [v6 recording-level cardiac contract](../experiments/configs/physiology_semantic_tokenizer/open_cmx_record_cardiac_v1.yaml) adds the Delsys ECG sidecar and time series for the existing public context roster. It verifies the pinned NEMAR file identities and uses each recording’s own ECG sampling rate. The independent chest lead provides only supervision and scoring. Each device summarizes its own native support for the same task recording. The public ECG file has one signal column and a relative start time. Hardware offsets between the three exports are unobserved. The [acquisition paper](https://arxiv.org/html/2603.22933v2) describes the original LabRecorder synchronization and the recording-specific time coordinates in the release.
+
 ## Visual EEG channel identity finding — 2026-10-29
 
 The native `Raw_EEG_channel_reference.xls` owns the Visual EDF `A*` channel to

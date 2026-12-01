@@ -1,0 +1,1653 @@
+{
+  "status": "completed",
+  "experiment_id": "TK-OPEN-CMX-RECORD-CARDIAC-v1",
+  "measurement": "record-level typical rate in bpm",
+  "contract_sha256": "57298415420dde73e67705bf278eb1f0bd76fb37e30f819054a1a75f0e4f19ac",
+  "preparation_sha256": "538a725f19dc535326c423e47a200d90c039371a2e52928f8dd7290fd0a3e54c",
+  "supports": {
+    "full": {
+      "status": "completed",
+      "counts": {
+        "train": {
+          "planned": 36,
+          "qualified_ecg": 36,
+          "sensors_present": 36,
+          "scored_records": 36,
+          "scored_people": 9,
+          "reference_outside_grid": 0
+        },
+        "validation": {
+          "planned": 16,
+          "qualified_ecg": 12,
+          "sensors_present": 16,
+          "scored_records": 12,
+          "scored_people": 6,
+          "reference_outside_grid": 0
+        }
+      },
+      "inner_folds": 3,
+      "model_fits": 90,
+      "selections": [
+        {
+          "arm": "eeg",
+          "ridge": 0.01,
+          "cv_mae_bpm": {
+            "0.01": 8.078134905983804,
+            "0.1": 8.122962825230099,
+            "1.0": 9.306811457676927
+          }
+        },
+        {
+          "arm": "optical",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 6.666038216028001,
+            "0.1": 6.559594145687569,
+            "1.0": 7.994139895268784
+          }
+        },
+        {
+          "arm": "fusion",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 6.666038216028001,
+            "0.1": 6.587371923465347,
+            "1.0": 7.67070525679868
+          }
+        },
+        {
+          "arm": "quality_only",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 8.618447182822951,
+            "0.1": 8.38369046153936,
+            "1.0": 9.178748150118658
+          }
+        },
+        {
+          "arm": "donor_eeg_fit",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 6.660318724060054,
+            "0.1": 6.559594145687569,
+            "1.0": 7.67070525679868
+          }
+        },
+        {
+          "arm": "donor_optical_fit",
+          "ridge": 0.01,
+          "cv_mae_bpm": {
+            "0.01": 8.14251683877835,
+            "0.1": 8.369994729815149,
+            "1.0": 9.18998085459787
+          }
+        },
+        {
+          "arm": "eeg_common_removed",
+          "ridge": 0.01,
+          "cv_mae_bpm": {
+            "0.01": 8.022579350428249,
+            "0.1": 8.122962825230099,
+            "1.0": 9.223478124343595
+          }
+        },
+        {
+          "arm": "fusion_common_removed",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 6.666038216028001,
+            "0.1": 6.559594145687569,
+            "1.0": 7.615149701243125
+          }
+        },
+        {
+          "arm": "dropout",
+          "ridge": 0.01,
+          "cv_mae_bpm": {
+            "0.01": 6.815313637655517,
+            "0.1": 6.837371923465347,
+            "1.0": 7.761078248863557
+          }
+        }
+      ],
+      "selected_unimodal": {
+        "eeg": {
+          "method": "eeg",
+          "internal_mae_bpm": {
+            "physical_pooled_eeg": 31.89448110664562,
+            "physical_window_eeg": 30.616703328867843,
+            "eeg": 8.078134905983804
+          }
+        },
+        "optical": {
+          "method": "physical_window_optical",
+          "internal_mae_bpm": {
+            "physical_pooled_optical": 5.623828822594315,
+            "physical_window_optical": 5.524283319221246,
+            "optical": 6.559594145687569
+          }
+        }
+      },
+      "natural_missing": {
+        "only_eeg": {
+          "records": 0,
+          "people": 0
+        },
+        "only_optical": {
+          "records": 0,
+          "people": 0
+        },
+        "both_absent": {
+          "records": 0,
+          "people": 0
+        }
+      },
+      "metrics": {
+        "donor_eeg_fit": {
+          "mae_bpm": 8.803793023306973,
+          "rmse_bpm": 9.061478318284696,
+          "bias_bpm": 1.230913702788359
+        },
+        "donor_optical_fit": {
+          "mae_bpm": 10.637126356640307,
+          "rmse_bpm": 10.829165964720891,
+          "bias_bpm": 3.3975803694550257
+        },
+        "dropout": {
+          "mae_bpm": 8.720459689973639,
+          "rmse_bpm": 9.037311271345269,
+          "bias_bpm": 1.1475803694550255
+        },
+        "eeg": {
+          "mae_bpm": 12.553793023306973,
+          "rmse_bpm": 12.838289826457993,
+          "bias_bpm": 5.147580369455025
+        },
+        "eeg_common_removed": {
+          "mae_bpm": 11.970459689973639,
+          "rmse_bpm": 12.210948616591272,
+          "bias_bpm": 4.897580369455025
+        },
+        "fusion": {
+          "mae_bpm": 8.887126356640307,
+          "rmse_bpm": 9.12412480836665,
+          "bias_bpm": 1.3142470361216922
+        },
+        "fusion_common_removed": {
+          "mae_bpm": 8.803793023306973,
+          "rmse_bpm": 9.061478318284696,
+          "bias_bpm": 1.230913702788359
+        },
+        "optical": {
+          "mae_bpm": 8.803793023306973,
+          "rmse_bpm": 9.061478318284696,
+          "bias_bpm": 1.230913702788359
+        },
+        "physical_pooled_eeg": {
+          "mae_bpm": 34.99618345797518,
+          "rmse_bpm": 35.595800131800566,
+          "bias_bpm": -8.352419630544974
+        },
+        "physical_pooled_fusion": {
+          "mae_bpm": 27.010881038039646,
+          "rmse_bpm": 27.90411434540445,
+          "bias_bpm": 3.6475803694550257
+        },
+        "physical_pooled_optical": {
+          "mae_bpm": 12.276202968908931,
+          "rmse_bpm": 14.565567164240633,
+          "bias_bpm": 2.3975803694550257
+        },
+        "physical_window_eeg": {
+          "mae_bpm": 33.41285012464184,
+          "rmse_bpm": 34.15764754127661,
+          "bias_bpm": -6.602419630544975
+        },
+        "physical_window_optical": {
+          "mae_bpm": 11.303793023306973,
+          "rmse_bpm": 12.975809130053278,
+          "bias_bpm": 3.2309137027883588
+        },
+        "quality_only": {
+          "mae_bpm": 12.553793023306973,
+          "rmse_bpm": 12.765834737168634,
+          "bias_bpm": 5.480913702788359
+        },
+        "replay_other_person_eeg": {
+          "mae_bpm": 8.803793023306973,
+          "rmse_bpm": 9.061478318284696,
+          "bias_bpm": 1.230913702788359
+        },
+        "replay_other_person_optical": {
+          "mae_bpm": 9.220459689973639,
+          "rmse_bpm": 9.393167009659539,
+          "bias_bpm": 1.8142470361216922
+        },
+        "replay_other_task_eeg": {
+          "mae_bpm": 8.803793023306973,
+          "rmse_bpm": 9.061478318284696,
+          "bias_bpm": 1.230913702788359
+        },
+        "replay_other_task_optical": {
+          "mae_bpm": 8.803793023306973,
+          "rmse_bpm": 9.134630418342088,
+          "bias_bpm": 1.230913702788359
+        },
+        "selected_eeg": {
+          "mae_bpm": 12.553793023306973,
+          "rmse_bpm": 12.838289826457993,
+          "bias_bpm": 5.147580369455025
+        },
+        "selected_optical": {
+          "mae_bpm": 11.303793023306973,
+          "rmse_bpm": 12.975809130053278,
+          "bias_bpm": 3.2309137027883588
+        },
+        "synthetic_eeg_missing": {
+          "mae_bpm": 8.137126356640307,
+          "rmse_bpm": 8.4502037981811,
+          "bias_bpm": 0.2309137027883589
+        },
+        "synthetic_optical_missing": {
+          "mae_bpm": 12.053793023306973,
+          "rmse_bpm": 12.295968436411556,
+          "bias_bpm": 4.647580369455025
+        },
+        "task_median": {
+          "mae_bpm": 11.478816344400373,
+          "rmse_bpm": 11.59905538862869,
+          "bias_bpm": 3.443306447323517
+        },
+        "training_median": {
+          "mae_bpm": 11.655176868569308,
+          "rmse_bpm": 11.887194272493614,
+          "bias_bpm": 4.072194835442448
+        }
+      },
+      "contrasts": [
+        {
+          "reference": "donor_eeg_fit",
+          "people": 6,
+          "gain_bpm": -0.08333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        {
+          "reference": "donor_optical_fit",
+          "people": 6,
+          "gain_bpm": 1.75,
+          "favorable": 3,
+          "ci95": [
+            -0.6666666666666666,
+            4.333333333333333
+          ]
+        },
+        {
+          "reference": "dropout",
+          "people": 6,
+          "gain_bpm": -0.16666666666666666,
+          "favorable": 1,
+          "ci95": [
+            -0.4166666666666667,
+            0.16666666666666666
+          ]
+        },
+        {
+          "reference": "eeg",
+          "people": 6,
+          "gain_bpm": 3.6666666666666665,
+          "favorable": 3,
+          "ci95": [
+            0.08333333333333333,
+            7.416666666666667
+          ]
+        },
+        {
+          "reference": "eeg_common_removed",
+          "people": 6,
+          "gain_bpm": 3.0833333333333335,
+          "favorable": 3,
+          "ci95": [
+            -0.6687499999999993,
+            7.0
+          ]
+        },
+        {
+          "reference": "fusion_common_removed",
+          "people": 6,
+          "gain_bpm": -0.08333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        {
+          "reference": "optical",
+          "people": 6,
+          "gain_bpm": -0.08333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        {
+          "reference": "physical_pooled_eeg",
+          "people": 6,
+          "gain_bpm": 26.10905710133487,
+          "favorable": 6,
+          "ci95": [
+            14.00341587908603,
+            37.72502557264803
+          ]
+        },
+        {
+          "reference": "physical_pooled_fusion",
+          "people": 6,
+          "gain_bpm": 18.123754681399337,
+          "favorable": 4,
+          "ci95": [
+            3.123754681399338,
+            33.333333333333336
+          ]
+        },
+        {
+          "reference": "physical_pooled_optical",
+          "people": 6,
+          "gain_bpm": 3.3890766122686244,
+          "favorable": 2,
+          "ci95": [
+            -1.9442567210647088,
+            10.835416666666674
+          ]
+        },
+        {
+          "reference": "physical_window_eeg",
+          "people": 6,
+          "gain_bpm": 24.525723768001537,
+          "favorable": 6,
+          "ci95": [
+            12.321204116665248,
+            37.32119019964932
+          ]
+        },
+        {
+          "reference": "physical_window_optical",
+          "people": 6,
+          "gain_bpm": 2.4166666666666665,
+          "favorable": 2,
+          "ci95": [
+            -2.0833333333333335,
+            9.416666666666666
+          ]
+        },
+        {
+          "reference": "quality_only",
+          "people": 6,
+          "gain_bpm": 3.6666666666666665,
+          "favorable": 4,
+          "ci95": [
+            -0.25,
+            7.833333333333333
+          ]
+        },
+        {
+          "reference": "replay_other_person_eeg",
+          "people": 6,
+          "gain_bpm": -0.08333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        {
+          "reference": "replay_other_person_optical",
+          "people": 6,
+          "gain_bpm": 0.3333333333333333,
+          "favorable": 3,
+          "ci95": [
+            -1.0833333333333333,
+            1.75
+          ]
+        },
+        {
+          "reference": "replay_other_task_eeg",
+          "people": 6,
+          "gain_bpm": -0.08333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        {
+          "reference": "replay_other_task_optical",
+          "people": 6,
+          "gain_bpm": -0.08333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        {
+          "reference": "selected_eeg",
+          "people": 6,
+          "gain_bpm": 3.6666666666666665,
+          "favorable": 3,
+          "ci95": [
+            0.25,
+            7.5
+          ]
+        },
+        {
+          "reference": "selected_optical",
+          "people": 6,
+          "gain_bpm": 2.4166666666666665,
+          "favorable": 2,
+          "ci95": [
+            -2.0833333333333335,
+            9.333333333333334
+          ]
+        },
+        {
+          "reference": "synthetic_eeg_missing",
+          "people": 6,
+          "gain_bpm": -0.75,
+          "favorable": 1,
+          "ci95": [
+            -1.5833333333333333,
+            0.08333333333333333
+          ]
+        },
+        {
+          "reference": "synthetic_optical_missing",
+          "people": 6,
+          "gain_bpm": 3.1666666666666665,
+          "favorable": 3,
+          "ci95": [
+            -0.25,
+            6.916666666666667
+          ]
+        },
+        {
+          "reference": "task_median",
+          "people": 6,
+          "gain_bpm": 2.5916899877600676,
+          "favorable": 5,
+          "ci95": [
+            -0.7082151875033039,
+            6.129059411201825
+          ]
+        },
+        {
+          "reference": "training_median",
+          "people": 6,
+          "gain_bpm": 2.7680505119290024,
+          "favorable": 3,
+          "ci95": [
+            -0.701522443852968,
+            6.507947799320756
+          ]
+        }
+      ],
+      "task_change": {
+        "donor_eeg_fit": {
+          "mean": 3.4609635804079133,
+          "count": 6
+        },
+        "donor_optical_fit": {
+          "mean": 2.8451873400209777,
+          "count": 6
+        },
+        "dropout": {
+          "mean": 3.600257948136575,
+          "count": 6
+        },
+        "eeg": {
+          "mean": 2.9024945391971144,
+          "count": 6
+        },
+        "eeg_common_removed": {
+          "mean": 2.4024945391971144,
+          "count": 6
+        },
+        "fusion": {
+          "mean": 3.294296913741247,
+          "count": 6
+        },
+        "fusion_common_removed": {
+          "mean": 3.4609635804079133,
+          "count": 6
+        },
+        "optical": {
+          "mean": 3.4609635804079133,
+          "count": 6
+        },
+        "physical_pooled_eeg": {
+          "mean": 16.530285759376742,
+          "count": 6
+        },
+        "physical_pooled_fusion": {
+          "mean": 8.197405306577629,
+          "count": 6
+        },
+        "physical_pooled_optical": {
+          "mean": 13.061382501649534,
+          "count": 6
+        },
+        "physical_window_eeg": {
+          "mean": 15.669580127105403,
+          "count": 6
+        },
+        "physical_window_optical": {
+          "mean": 9.755421467254207,
+          "count": 6
+        },
+        "quality_only": {
+          "mean": 2.569161205863781,
+          "count": 6
+        },
+        "replay_other_person_eeg": {
+          "mean": 3.4609635804079133,
+          "count": 6
+        },
+        "replay_other_person_optical": {
+          "mean": 2.8751222402591097,
+          "count": 6
+        },
+        "replay_other_task_eeg": {
+          "mean": 3.4609635804079133,
+          "count": 6
+        },
+        "replay_other_task_optical": {
+          "mean": 3.069161205863781,
+          "count": 6
+        },
+        "selected_eeg": {
+          "mean": 2.9024945391971144,
+          "count": 6
+        },
+        "selected_optical": {
+          "mean": 9.755421467254207,
+          "count": 6
+        },
+        "synthetic_eeg_missing": {
+          "mean": 3.570323047898443,
+          "count": 6
+        },
+        "synthetic_optical_missing": {
+          "mean": 2.569161205863781,
+          "count": 6
+        },
+        "task_median": {
+          "mean": 2.6226577274605654,
+          "count": 6
+        },
+        "training_median": {
+          "mean": 2.569161205863781,
+          "count": 6
+        }
+      },
+      "task_change_contrasts": [
+        {
+          "reference": "donor_eeg_fit",
+          "people": 6,
+          "gain_bpm": 0.16666666666666666,
+          "favorable": 1,
+          "ci95": [
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "reference": "donor_optical_fit",
+          "people": 6,
+          "gain_bpm": -0.4491095737202689,
+          "favorable": 2,
+          "ci95": [
+            -1.3333333333333333,
+            0.41532050188585856
+          ]
+        },
+        {
+          "reference": "dropout",
+          "people": 6,
+          "gain_bpm": 0.30596103439532857,
+          "favorable": 3,
+          "ci95": [
+            -0.3333333333333333,
+            0.8059610343953286
+          ]
+        },
+        {
+          "reference": "eeg",
+          "people": 6,
+          "gain_bpm": -0.3918023745441322,
+          "favorable": 2,
+          "ci95": [
+            -1.8420737902990634,
+            1.0
+          ]
+        },
+        {
+          "reference": "eeg_common_removed",
+          "people": 6,
+          "gain_bpm": -0.8918023745441322,
+          "favorable": 1,
+          "ci95": [
+            -2.1169380824215978,
+            0.16666666666666666
+          ]
+        },
+        {
+          "reference": "fusion_common_removed",
+          "people": 6,
+          "gain_bpm": 0.16666666666666666,
+          "favorable": 1,
+          "ci95": [
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "reference": "optical",
+          "people": 6,
+          "gain_bpm": 0.16666666666666666,
+          "favorable": 1,
+          "ci95": [
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "reference": "physical_pooled_eeg",
+          "people": 6,
+          "gain_bpm": 13.235988845635495,
+          "favorable": 2,
+          "ci95": [
+            -0.45027141575493107,
+            39.59976891145062
+          ]
+        },
+        {
+          "reference": "physical_pooled_fusion",
+          "people": 6,
+          "gain_bpm": 4.903108392836383,
+          "favorable": 4,
+          "ci95": [
+            -0.6940389656046714,
+            13.908068414784282
+          ]
+        },
+        {
+          "reference": "physical_pooled_optical",
+          "people": 6,
+          "gain_bpm": 9.767085587908289,
+          "favorable": 5,
+          "ci95": [
+            0.933752254574955,
+            26.422536685714647
+          ]
+        },
+        {
+          "reference": "physical_window_eeg",
+          "people": 6,
+          "gain_bpm": 12.375283213364156,
+          "favorable": 3,
+          "ci95": [
+            -1.5584690412107989,
+            38.46419898705674
+          ]
+        },
+        {
+          "reference": "physical_window_optical",
+          "people": 6,
+          "gain_bpm": 6.46112455351296,
+          "favorable": 2,
+          "ci95": [
+            -0.07775089297408044,
+            18.794457886846292
+          ]
+        },
+        {
+          "reference": "quality_only",
+          "people": 6,
+          "gain_bpm": -0.7251357078774655,
+          "favorable": 1,
+          "ci95": [
+            -1.8420737902990634,
+            0.3333333333333333
+          ]
+        },
+        {
+          "reference": "replay_other_person_eeg",
+          "people": 6,
+          "gain_bpm": 0.16666666666666666,
+          "favorable": 1,
+          "ci95": [
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "reference": "replay_other_person_optical",
+          "people": 6,
+          "gain_bpm": -0.41917467348213694,
+          "favorable": 1,
+          "ci95": [
+            -2.2836047490882643,
+            1.8594140619751869
+          ]
+        },
+        {
+          "reference": "replay_other_task_eeg",
+          "people": 6,
+          "gain_bpm": 0.16666666666666666,
+          "favorable": 1,
+          "ci95": [
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "reference": "replay_other_task_optical",
+          "people": 6,
+          "gain_bpm": -0.22513570787746554,
+          "favorable": 2,
+          "ci95": [
+            -1.6666666666666667,
+            1.2163952509117355
+          ]
+        },
+        {
+          "reference": "selected_eeg",
+          "people": 6,
+          "gain_bpm": -0.3918023745441322,
+          "favorable": 2,
+          "ci95": [
+            -1.7836047490882645,
+            0.8333333333333334
+          ]
+        },
+        {
+          "reference": "selected_optical",
+          "people": 6,
+          "gain_bpm": 6.46112455351296,
+          "favorable": 2,
+          "ci95": [
+            -0.07775089297408044,
+            18.833333333333332
+          ]
+        },
+        {
+          "reference": "synthetic_eeg_missing",
+          "people": 6,
+          "gain_bpm": 0.2760261341571966,
+          "favorable": 2,
+          "ci95": [
+            -0.05986980047626389,
+            0.6392943677286619
+          ]
+        },
+        {
+          "reference": "synthetic_optical_missing",
+          "people": 6,
+          "gain_bpm": -0.7251357078774655,
+          "favorable": 1,
+          "ci95": [
+            -1.6754071236323966,
+            0.16666666666666666
+          ]
+        },
+        {
+          "reference": "task_median",
+          "people": 6,
+          "gain_bpm": -0.6716391862806811,
+          "favorable": 3,
+          "ci95": [
+            -2.3632682335714654,
+            1.189219128976897
+          ]
+        },
+        {
+          "reference": "training_median",
+          "people": 6,
+          "gain_bpm": -0.7251357078774655,
+          "favorable": 1,
+          "ci95": [
+            -1.8420737902990634,
+            0.16666666666666666
+          ]
+        }
+      ]
+    },
+    "central": {
+      "status": "completed",
+      "counts": {
+        "train": {
+          "planned": 36,
+          "qualified_ecg": 36,
+          "sensors_present": 36,
+          "scored_records": 36,
+          "scored_people": 9,
+          "reference_outside_grid": 0
+        },
+        "validation": {
+          "planned": 16,
+          "qualified_ecg": 12,
+          "sensors_present": 16,
+          "scored_records": 12,
+          "scored_people": 6,
+          "reference_outside_grid": 0
+        }
+      },
+      "inner_folds": 3,
+      "model_fits": 90,
+      "selections": [
+        {
+          "arm": "eeg",
+          "ridge": 0.01,
+          "cv_mae_bpm": {
+            "0.01": 8.22380829219941,
+            "0.1": 8.279363847754965,
+            "1.0": 9.319410296145394
+          }
+        },
+        {
+          "arm": "optical",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 7.292708689296656,
+            "0.1": 7.061319870468716,
+            "1.0": 8.220023235061584
+          }
+        },
+        {
+          "arm": "fusion",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 7.330772715205177,
+            "0.1": 7.144653203802049,
+            "1.0": 7.831134346172695
+          }
+        },
+        {
+          "arm": "quality_only",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 8.856648037787515,
+            "0.1": 8.557141625532743,
+            "1.0": 9.147176863831204
+          }
+        },
+        {
+          "arm": "donor_eeg_fit",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 7.080772715205177,
+            "0.1": 7.061319870468716,
+            "1.0": 7.803356568394918
+          }
+        },
+        {
+          "arm": "donor_optical_fit",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 8.368439863020717,
+            "0.1": 8.297814264522444,
+            "1.0": 9.272976451113784
+          }
+        },
+        {
+          "arm": "eeg_common_removed",
+          "ridge": 0.01,
+          "cv_mae_bpm": {
+            "0.01": 8.196030514421631,
+            "0.1": 8.390474958866076,
+            "1.0": 9.319410296145394
+          }
+        },
+        {
+          "arm": "fusion_common_removed",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 7.173063644092815,
+            "0.1": 7.089097648246494,
+            "1.0": 7.803356568394918
+          }
+        },
+        {
+          "arm": "dropout",
+          "ridge": 0.1,
+          "cv_mae_bpm": {
+            "0.01": 7.283542092690938,
+            "0.1": 7.200208759357604,
+            "1.0": 7.947460321196851
+          }
+        }
+      ],
+      "selected_unimodal": {
+        "eeg": {
+          "method": "eeg",
+          "internal_mae_bpm": {
+            "physical_pooled_eeg": 31.39070376280067,
+            "physical_window_eeg": 30.39070376280067,
+            "eeg": 8.22380829219941
+          }
+        },
+        "optical": {
+          "method": "physical_pooled_optical",
+          "internal_mae_bpm": {
+            "physical_pooled_optical": 5.882397079331441,
+            "physical_window_optical": 5.976597022047488,
+            "optical": 7.061319870468716
+          }
+        }
+      },
+      "natural_missing": {
+        "only_eeg": {
+          "records": 0,
+          "people": 0
+        },
+        "only_optical": {
+          "records": 0,
+          "people": 0
+        },
+        "both_absent": {
+          "records": 0,
+          "people": 0
+        }
+      },
+      "metrics": {
+        "donor_eeg_fit": {
+          "mae_bpm": 9.089430007578526,
+          "rmse_bpm": 9.413625104737347,
+          "bias_bpm": 1.3748057354673318
+        },
+        "donor_optical_fit": {
+          "mae_bpm": 10.756096674245192,
+          "rmse_bpm": 10.966286437001443,
+          "bias_bpm": 3.3748057354673318
+        },
+        "dropout": {
+          "mae_bpm": 9.672763340911859,
+          "rmse_bpm": 9.905314083684933,
+          "bias_bpm": 2.2914724021339983
+        },
+        "eeg": {
+          "mae_bpm": 13.006096674245192,
+          "rmse_bpm": 13.258907485329416,
+          "bias_bpm": 5.458139068800665
+        },
+        "eeg_common_removed": {
+          "mae_bpm": 12.922763340911859,
+          "rmse_bpm": 13.187845150755857,
+          "bias_bpm": 5.541472402133998
+        },
+        "fusion": {
+          "mae_bpm": 9.089430007578526,
+          "rmse_bpm": 9.391528134676333,
+          "bias_bpm": 1.3748057354673318
+        },
+        "fusion_common_removed": {
+          "mae_bpm": 9.006096674245192,
+          "rmse_bpm": 9.297732346310623,
+          "bias_bpm": 1.458139068800665
+        },
+        "optical": {
+          "mae_bpm": 9.172763340911859,
+          "rmse_bpm": 9.429116647139688,
+          "bias_bpm": 1.6248057354673318
+        },
+        "physical_pooled_eeg": {
+          "mae_bpm": 34.70495060019193,
+          "rmse_bpm": 35.29078894635921,
+          "bias_bpm": -7.791860931199335
+        },
+        "physical_pooled_fusion": {
+          "mae_bpm": 25.882644800903652,
+          "rmse_bpm": 26.958251258081784,
+          "bias_bpm": 4.374805735467332
+        },
+        "physical_pooled_optical": {
+          "mae_bpm": 12.484375529587789,
+          "rmse_bpm": 14.919936888949687,
+          "bias_bpm": 2.7914724021339983
+        },
+        "physical_window_eeg": {
+          "mae_bpm": 33.038283933525264,
+          "rmse_bpm": 33.792505995050895,
+          "bias_bpm": -5.958527597866002
+        },
+        "physical_window_optical": {
+          "mae_bpm": 7.5312749220376105,
+          "rmse_bpm": 7.875307448552131,
+          "bias_bpm": 7.208139068800665
+        },
+        "quality_only": {
+          "mae_bpm": 13.089430007578526,
+          "rmse_bpm": 13.310845443046373,
+          "bias_bpm": 5.874805735467331
+        },
+        "replay_other_person_eeg": {
+          "mae_bpm": 9.089430007578526,
+          "rmse_bpm": 9.413625104737347,
+          "bias_bpm": 1.3748057354673318
+        },
+        "replay_other_person_optical": {
+          "mae_bpm": 9.422763340911859,
+          "rmse_bpm": 9.640099130896411,
+          "bias_bpm": 1.8748057354673318
+        },
+        "replay_other_task_eeg": {
+          "mae_bpm": 9.006096674245192,
+          "rmse_bpm": 9.297732346310623,
+          "bias_bpm": 1.458139068800665
+        },
+        "replay_other_task_optical": {
+          "mae_bpm": 9.114608255370944,
+          "rmse_bpm": 9.402121959792899,
+          "bias_bpm": 1.458139068800665
+        },
+        "selected_eeg": {
+          "mae_bpm": 13.006096674245192,
+          "rmse_bpm": 13.258907485329416,
+          "bias_bpm": 5.458139068800665
+        },
+        "selected_optical": {
+          "mae_bpm": 12.484375529587789,
+          "rmse_bpm": 14.919936888949687,
+          "bias_bpm": 2.7914724021339983
+        },
+        "synthetic_eeg_missing": {
+          "mae_bpm": 9.422763340911859,
+          "rmse_bpm": 9.66286960245906,
+          "bias_bpm": 1.8748057354673318
+        },
+        "synthetic_optical_missing": {
+          "mae_bpm": 13.089430007578526,
+          "rmse_bpm": 13.310845443046373,
+          "bias_bpm": 5.874805735467331
+        },
+        "task_median": {
+          "mae_bpm": 11.868649881166178,
+          "rmse_bpm": 12.018909402163855,
+          "bias_bpm": 3.681213754268425
+        },
+        "training_median": {
+          "mae_bpm": 12.070325113955553,
+          "rmse_bpm": 12.31620161775063,
+          "bias_bpm": 4.286239452636549
+        }
+      },
+      "contrasts": [
+        {
+          "reference": "donor_eeg_fit",
+          "people": 6,
+          "gain_bpm": 0.0,
+          "favorable": 1,
+          "ci95": [
+            -0.25,
+            0.25
+          ]
+        },
+        {
+          "reference": "donor_optical_fit",
+          "people": 6,
+          "gain_bpm": 1.6666666666666667,
+          "favorable": 3,
+          "ci95": [
+            -0.4166666666666667,
+            3.9166666666666665
+          ]
+        },
+        {
+          "reference": "dropout",
+          "people": 6,
+          "gain_bpm": 0.5833333333333334,
+          "favorable": 4,
+          "ci95": [
+            -0.08333333333333333,
+            1.25
+          ]
+        },
+        {
+          "reference": "eeg",
+          "people": 6,
+          "gain_bpm": 3.9166666666666665,
+          "favorable": 4,
+          "ci95": [
+            0.3333333333333333,
+            7.583333333333333
+          ]
+        },
+        {
+          "reference": "eeg_common_removed",
+          "people": 6,
+          "gain_bpm": 3.8333333333333335,
+          "favorable": 4,
+          "ci95": [
+            0.08333333333333333,
+            7.5
+          ]
+        },
+        {
+          "reference": "fusion_common_removed",
+          "people": 6,
+          "gain_bpm": -0.08333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        {
+          "reference": "optical",
+          "people": 6,
+          "gain_bpm": 0.08333333333333333,
+          "favorable": 1,
+          "ci95": [
+            -0.25,
+            0.5
+          ]
+        },
+        {
+          "reference": "physical_pooled_eeg",
+          "people": 6,
+          "gain_bpm": 25.615520592613404,
+          "favorable": 6,
+          "ci95": [
+            13.06190767543201,
+            37.23163283131452
+          ]
+        },
+        {
+          "reference": "physical_pooled_fusion",
+          "people": 6,
+          "gain_bpm": 16.793214793325127,
+          "favorable": 4,
+          "ci95": [
+            2.7098814599917938,
+            32.166666666666664
+          ]
+        },
+        {
+          "reference": "physical_pooled_optical",
+          "people": 6,
+          "gain_bpm": 3.3949455220092637,
+          "favorable": 3,
+          "ci95": [
+            -1.8081550855409152,
+            10.536433940883512
+          ]
+        },
+        {
+          "reference": "physical_window_eeg",
+          "people": 6,
+          "gain_bpm": 23.948853925946736,
+          "favorable": 6,
+          "ci95": [
+            11.228574342098677,
+            36.91794891621532
+          ]
+        },
+        {
+          "reference": "physical_window_optical",
+          "people": 6,
+          "gain_bpm": -1.5581550855409152,
+          "favorable": 2,
+          "ci95": [
+            -11.666666666666666,
+            8.358511581125752
+          ]
+        },
+        {
+          "reference": "quality_only",
+          "people": 6,
+          "gain_bpm": 4.0,
+          "favorable": 4,
+          "ci95": [
+            0.16666666666666666,
+            8.168750000000006
+          ]
+        },
+        {
+          "reference": "replay_other_person_eeg",
+          "people": 6,
+          "gain_bpm": 0.0,
+          "favorable": 1,
+          "ci95": [
+            -0.25,
+            0.25
+          ]
+        },
+        {
+          "reference": "replay_other_person_optical",
+          "people": 6,
+          "gain_bpm": 0.3333333333333333,
+          "favorable": 3,
+          "ci95": [
+            -1.25,
+            1.75
+          ]
+        },
+        {
+          "reference": "replay_other_task_eeg",
+          "people": 6,
+          "gain_bpm": -0.08333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        {
+          "reference": "replay_other_task_optical",
+          "people": 6,
+          "gain_bpm": 0.025178247792418063,
+          "favorable": 1,
+          "ci95": [
+            -0.25,
+            0.3255347433772542
+          ]
+        },
+        {
+          "reference": "selected_eeg",
+          "people": 6,
+          "gain_bpm": 3.9166666666666665,
+          "favorable": 4,
+          "ci95": [
+            0.5,
+            7.75
+          ]
+        },
+        {
+          "reference": "selected_optical",
+          "people": 6,
+          "gain_bpm": 3.3949455220092637,
+          "favorable": 3,
+          "ci95": [
+            -1.8914884188742487,
+            10.478278855342596
+          ]
+        },
+        {
+          "reference": "synthetic_eeg_missing",
+          "people": 6,
+          "gain_bpm": 0.3333333333333333,
+          "favorable": 3,
+          "ci95": [
+            -0.16666666666666666,
+            0.8333333333333334
+          ]
+        },
+        {
+          "reference": "synthetic_optical_missing",
+          "people": 6,
+          "gain_bpm": 4.0,
+          "favorable": 4,
+          "ci95": [
+            0.08333333333333333,
+            8.166666666666666
+          ]
+        },
+        {
+          "reference": "task_median",
+          "people": 6,
+          "gain_bpm": 2.779219873587652,
+          "favorable": 5,
+          "ci95": [
+            -0.40624946601271245,
+            6.287605345867395
+          ]
+        },
+        {
+          "reference": "training_median",
+          "people": 6,
+          "gain_bpm": 2.9808951063770266,
+          "favorable": 5,
+          "ci95": [
+            -0.40624946601271245,
+            6.690955811446145
+          ]
+        }
+      ],
+      "task_change": {
+        "donor_eeg_fit": {
+          "mean": 3.6922901670358557,
+          "count": 6
+        },
+        "donor_optical_fit": {
+          "mean": 3.025623500369189,
+          "count": 6
+        },
+        "dropout": {
+          "mean": 3.2013867106839826,
+          "count": 6
+        },
+        "eeg": {
+          "mean": 2.2652882518266786,
+          "count": 6
+        },
+        "eeg_common_removed": {
+          "mean": 2.431954918493345,
+          "count": 6
+        },
+        "fusion": {
+          "mean": 3.6922901670358557,
+          "count": 6
+        },
+        "fusion_common_removed": {
+          "mean": 3.525623500369189,
+          "count": 6
+        },
+        "optical": {
+          "mean": 3.525623500369189,
+          "count": 6
+        },
+        "physical_pooled_eeg": {
+          "mean": 15.687784808118375,
+          "count": 6
+        },
+        "physical_pooled_fusion": {
+          "mean": 10.326623024707763,
+          "count": 6
+        },
+        "physical_pooled_optical": {
+          "mean": 14.27362296486434,
+          "count": 6
+        },
+        "physical_window_eeg": {
+          "mean": 15.687784808118375,
+          "count": 6
+        },
+        "physical_window_optical": {
+          "mean": 3.0579955028673673,
+          "count": 6
+        },
+        "quality_only": {
+          "mean": 2.431954918493345,
+          "count": 6
+        },
+        "replay_other_person_eeg": {
+          "mean": 3.6922901670358557,
+          "count": 6
+        },
+        "replay_other_person_optical": {
+          "mean": 3.025623500369189,
+          "count": 6
+        },
+        "replay_other_task_eeg": {
+          "mean": 3.525623500369189,
+          "count": 6
+        },
+        "replay_other_task_optical": {
+          "mean": 3.530214685099834,
+          "count": 6
+        },
+        "selected_eeg": {
+          "mean": 2.2652882518266786,
+          "count": 6
+        },
+        "selected_optical": {
+          "mean": 14.27362296486434,
+          "count": 6
+        },
+        "synthetic_eeg_missing": {
+          "mean": 3.3589568337025226,
+          "count": 6
+        },
+        "synthetic_optical_missing": {
+          "mean": 2.431954918493345,
+          "count": 6
+        },
+        "task_median": {
+          "mean": 2.5803238960218393,
+          "count": 6
+        },
+        "training_median": {
+          "mean": 2.431954918493345,
+          "count": 6
+        }
+      },
+      "task_change_contrasts": [
+        {
+          "reference": "donor_eeg_fit",
+          "people": 6,
+          "gain_bpm": 0.0,
+          "favorable": 1,
+          "ci95": [
+            -0.5,
+            0.5
+          ]
+        },
+        {
+          "reference": "donor_optical_fit",
+          "people": 6,
+          "gain_bpm": -0.6666666666666666,
+          "favorable": 2,
+          "ci95": [
+            -2.3333333333333335,
+            0.8333333333333334
+          ]
+        },
+        {
+          "reference": "dropout",
+          "people": 6,
+          "gain_bpm": -0.49090345635187305,
+          "favorable": 0,
+          "ci95": [
+            -0.8333333333333334,
+            -0.1575701230185397
+          ]
+        },
+        {
+          "reference": "eeg",
+          "people": 6,
+          "gain_bpm": -1.4270019152091773,
+          "favorable": 1,
+          "ci95": [
+            -2.965865499590452,
+            0.009323957239330955
+          ]
+        },
+        {
+          "reference": "eeg_common_removed",
+          "people": 6,
+          "gain_bpm": -1.2603352485425106,
+          "favorable": 1,
+          "ci95": [
+            -2.9110605020958835,
+            0.1757632103147936
+          ]
+        },
+        {
+          "reference": "fusion_common_removed",
+          "people": 6,
+          "gain_bpm": -0.16666666666666666,
+          "favorable": 0,
+          "ci95": [
+            -0.5,
+            0.0
+          ]
+        },
+        {
+          "reference": "optical",
+          "people": 6,
+          "gain_bpm": -0.16666666666666666,
+          "favorable": 0,
+          "ci95": [
+            -0.5,
+            0.0
+          ]
+        },
+        {
+          "reference": "physical_pooled_eeg",
+          "people": 6,
+          "gain_bpm": 11.995494641082518,
+          "favorable": 1,
+          "ci95": [
+            -2.8333333333333335,
+            39.755915715438185
+          ]
+        },
+        {
+          "reference": "physical_pooled_fusion",
+          "people": 6,
+          "gain_bpm": 6.634332857671907,
+          "favorable": 5,
+          "ci95": [
+            1.7649264332731558,
+            13.941552606529589
+          ]
+        },
+        {
+          "reference": "physical_pooled_optical",
+          "people": 6,
+          "gain_bpm": 10.581332797828486,
+          "favorable": 4,
+          "ci95": [
+            0.9322921248879842,
+            27.52985286654631
+          ]
+        },
+        {
+          "reference": "physical_window_eeg",
+          "people": 6,
+          "gain_bpm": 11.995494641082518,
+          "favorable": 2,
+          "ci95": [
+            -2.7694317921906375,
+            39.02534750762883
+          ]
+        },
+        {
+          "reference": "physical_window_optical",
+          "people": 6,
+          "gain_bpm": -0.6342946641684885,
+          "favorable": 2,
+          "ci95": [
+            -3.1175966130146975,
+            1.2649264332731558
+          ]
+        },
+        {
+          "reference": "quality_only",
+          "people": 6,
+          "gain_bpm": -1.2603352485425106,
+          "favorable": 1,
+          "ci95": [
+            -2.7991988329237856,
+            0.009096543648126953
+          ]
+        },
+        {
+          "reference": "replay_other_person_eeg",
+          "people": 6,
+          "gain_bpm": 0.0,
+          "favorable": 1,
+          "ci95": [
+            -0.5,
+            0.5
+          ]
+        },
+        {
+          "reference": "replay_other_person_optical",
+          "people": 6,
+          "gain_bpm": -0.6666666666666666,
+          "favorable": 2,
+          "ci95": [
+            -2.6666666666666665,
+            1.5
+          ]
+        },
+        {
+          "reference": "replay_other_task_eeg",
+          "people": 6,
+          "gain_bpm": -0.16666666666666666,
+          "favorable": 0,
+          "ci95": [
+            -0.5,
+            0.0
+          ]
+        },
+        {
+          "reference": "replay_other_task_optical",
+          "people": 6,
+          "gain_bpm": -0.1620754819360215,
+          "favorable": 3,
+          "ci95": [
+            -1.2440842845618079,
+            0.9063314181241561
+          ]
+        },
+        {
+          "reference": "selected_eeg",
+          "people": 6,
+          "gain_bpm": -1.4270019152091773,
+          "favorable": 1,
+          "ci95": [
+            -2.9272293288003803,
+            0.0
+          ]
+        },
+        {
+          "reference": "selected_optical",
+          "people": 6,
+          "gain_bpm": 10.581332797828486,
+          "favorable": 4,
+          "ci95": [
+            0.9146661311618184,
+            27.581755972047937
+          ]
+        },
+        {
+          "reference": "synthetic_eeg_missing",
+          "people": 6,
+          "gain_bpm": -0.3333333333333333,
+          "favorable": 0,
+          "ci95": [
+            -0.6666666666666666,
+            0.0
+          ]
+        },
+        {
+          "reference": "synthetic_optical_missing",
+          "people": 6,
+          "gain_bpm": -1.2603352485425106,
+          "favorable": 1,
+          "ci95": [
+            -2.8082953765719125,
+            0.009096543648126953
+          ]
+        },
+        {
+          "reference": "task_median",
+          "people": 6,
+          "gain_bpm": -1.1119662710140166,
+          "favorable": 3,
+          "ci95": [
+            -2.7617059689026795,
+            0.5264577612915767
+          ]
+        },
+        {
+          "reference": "training_median",
+          "people": 6,
+          "gain_bpm": -1.2603352485425106,
+          "favorable": 1,
+          "ci95": [
+            -2.7991988329237856,
+            0.009096543648126953
+          ]
+        }
+      ]
+    }
+  }
+}
