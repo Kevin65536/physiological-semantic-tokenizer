@@ -9465,6 +9465,18 @@
       "label": "DLR 原生长短光路及早期 EEG 的逐人预测",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_coupling/public_summary.json",
       "role": "result_summary"
+    },
+    {
+      "id": "e.open_v5_dlr_masked_codec",
+      "label": "同码率下实测短光路、错误空间参照和独立编码的比较",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_short_codec_v2/summary.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_dlr_detectability",
+      "label": "实测噪声与短光路条件下植入效应的检出性",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_detectability/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22643,22 +22655,24 @@
       "execution": "running",
       "scientific_verdict": "unreviewed",
       "analysis_intent": "exploratory",
-      "summary": "DLR 九名参与者的真实早期 EEG 未改善预设长光路的光学历史预测。MIND 标准文件的声明与实际光学数据不符，已用厂商原始吸光度、色团输出及独立事件轴确定替代测量坐标。",
+      "summary": "DLR 的真实早期 EEG 未改善长光路预测。同光源短通道能够解释部分长光路变化，但在传输位数相等时，残差码的平均重建误差高于独立编码。MIND 已从厂商原始文件核验两种模态、辅助通道和事件时钟。",
       "evidence_ids": [
         "e.open_v5_protocol",
         "e.open_v5_mind_source",
         "e.open_v5_mind_direction",
         "e.open_v5_dlr_alignment",
         "e.open_v5_mind_optical_qc",
-        "e.open_v5_dlr_coupling"
+        "e.open_v5_dlr_coupling",
+        "e.open_v5_dlr_masked_codec",
+        "e.open_v5_dlr_detectability"
       ],
       "supersedes": [],
       "depends_on": [
         "main.open_research_v4"
       ],
       "headline": false,
-      "updated_at": "2026-12-02T00:43:00+08:00",
-      "next_step": "按核实后的厂商原始测量版本执行 MIND，单独检验已观测眼动、肌电和心电辅助条件；在 DLR 上检验等码率的实测短光程参考是否有助于双色长光程编码。"
+      "updated_at": "2026-12-02T01:06:00+08:00",
+      "next_step": "完成 MIND 原始厂商光学和 Curry 记录的定向接收、逐记录时钟核验和按人留出的实测训练，比较真实配对、同条件供体、强单模态及辅助测量对照。"
     }
   ]
 }
