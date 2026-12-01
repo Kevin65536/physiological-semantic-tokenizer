@@ -1,0 +1,44 @@
+experiment_id: TK-OPEN-MIND-DIRECTION-v5.1
+predecessor: open_mind_direction_v5.yaml
+predecessor_sha256: 0c37ed3d3cefcd0f7e894f72f50237ed815eec07583c0e21dc9d6ac6ff5a793b
+source_contract: open_mind_source_v5_1.yaml
+source_schema: mind_mi2d_sciencedb_v4_native_vendor_v2
+source_manifest: data/MIND_sciencedb34326_v4/source_manifest_v5_1.json
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/direction_vendor_v5_1
+optical_audit:
+  path: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/optical_audit_v5_1/summary.json
+  sha256: b26a755f75a0db83640ea923393baec16e8f4bcf75139a3dc2eec6b0b4d8720a
+provenance: >
+  The originally specified v4 SNIRF input failed its native identity check.
+  That file stores 102 paired processed channels labeled HbO/HbR and two nominal
+  wavelength tags despite a 153-channel three-absorbance sidecar. Its traces
+  did not numerically reproduce the native manufacturer Hb export in the
+  registered training record. This amendment uses the original signed vendor
+  absorbance (780, 805, 830 nm), a fixed pointwise Prahl projection to relative
+  Hb indices, and sample-position events recorded in the original TXT.
+  Curry supplies scalp and auxiliary signals on its independently recorded
+  native clock. BIDS geometry and channel identities are checked against the
+  vendor optical measurements. No standardized optical waveform enters a
+  predictor or target. Data not in the inherited participant/run roster remain
+  outside the analysis.
+support_amendment:
+  wavelength_identity: Require verified hardware pair and all three native wavelengths
+  template_geometry: Check the pair against the registered template before admitting it
+  flat_pair_rule: Exclude from site selection a pair only when both projected colors are constant over its complete acquired record, or when native pair identity is unresolved
+  trial_support: Keep independent original EEG and fNIRS clocks, the inherited half-open windows and declared support masks for every comparison
+  geometry_reporting: Report chosen site distances and source detector distances by side and record
+auxiliary_sensitivity:
+  channels: [HEO, VEO, EKG, EMG]
+  windows: [pre_cue, cue, early]
+  scope: >
+    A complete-case secondary repeats paired, independently trained intact
+    donor, and matched-capacity history forecasts for C3 with the same
+    window-local measured eye, cardiac and muscle features given to every arm.
+    Also compare auxiliary-only, EEG-only, Hb-only and combined ridge
+    classification on these same opportunities with participant-held
+    regularization selection. Trigger is reserved for independent event
+    validation. Conditioning on these leads tests measured alternatives under
+    this observation setup. Their negative result cannot establish absence of
+    movement, nonmeasured systemic activity, or a cortical source.
+  minimum_people: {train: 6, validation: 3}
+  normalization: independently_fit_on_training_people_for_every_arm

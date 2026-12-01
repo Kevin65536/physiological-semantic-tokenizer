@@ -1,0 +1,24 @@
+experiment_id: TK-OPEN-MIND-SOURCE-v5.1
+predecessor: open_mind_source_v5.yaml
+analysis_contract: open_mind_direction_v5_1.yaml
+schema: mind_mi2d_sciencedb_v4_native_vendor_v2
+root: data/MIND_sciencedb34326_v4
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/input_vendor_v5_1
+source_members:
+  eeg_bids: [header, marker, metadata, events, event_schema, channels]
+  eeg_original: [curry_ceo, curry_dap, curry_rs3, curry_dat]
+  optical_bids: [metadata, events, event_schema, channels]
+  optical_original: [vendor_optical_txt, vendor_optical_csv]
+  geometry: [eeg_electrodes, eeg_coordsystem, nirs_optodes, nirs_coordsystem]
+  excluded_waveforms: [BIDS EEG, BIDS SNIRF]
+source_stages:
+  optical_and_metadata: source_optical_v5_1.json
+  complete_native: source_manifest_v5_1.json
+budget:
+  max_compressed_bytes: 13200000000
+  max_extracted_bytes: 20700000000
+  transport_chunk_bytes: 16777216
+  max_workers: 8
+eligibility: Reuse the original frozen 32 subject/run rows and its explicit automatic-marker split. Semantic and signal quality screens remain the owning adapter's responsibility.
+evidence: The same-record BIDS SNIRF labels did not reproduce the vendor export. The original optical TXT contains the three signed absorbance channels. The same pilot's original Curry 64 scalp channels agreed densely with the standardized signal and its hardware direction transitions agreed on all 40 trials. Retain native 69-channel Curry recordings once for scalp and measured nuisance inputs.
+output_policy: Retain native files, per-member receipts, and partial archive bytes locally. Publish checksums and aggregate sizes and runtimes only.
