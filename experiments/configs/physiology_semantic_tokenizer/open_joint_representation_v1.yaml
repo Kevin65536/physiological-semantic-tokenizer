@@ -1,0 +1,53 @@
+experiment_id: TK-OPEN-JOINT-REPRESENTATION-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/joint_representation
+parent: open_task_v1.yaml
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+arms: [self, paired]
+masks:
+  width_slots: 3
+  starts: [[2, 8], [4, 10], [8, 2], [10, 4]]
+training:
+  seeds: [1201, 1217]
+  folds: 3
+  epochs: [1, 2, 4, 8, 16, 28]
+  nmse_tolerance: 0.002
+  rank: 8
+  batch: 64
+  lr: 0.003
+  weight_decay: 0.005
+  clip: 2
+  own_ridge: [0.1, 1, 10]
+utility:
+  labeled_people: [4, 8, all]
+  subset_seeds: [9301, 9371, 9419]
+  ridge: [0.01, 0.1, 1, 10]
+hypothesis: >
+  Joint masked training can preserve ordered measured EEG and dual-color Hb
+  attributes in a low-rank time sequence, use asynchronous partner observations
+  during reconstruction, and improve task utility with fewer labeled people.
+intervention: >
+  Each modality's encoder learns a primary and an auxiliary rank-8 feature per
+  two-second slot. The residual decoder reads local primary and either local
+  auxiliary or partner auxiliary, with identical architecture and capacity.
+  The exact line between visible own endpoints is the common decoder baseline.
+  Fixed disjoint mask patterns give each target a six-second internal gap.
+  Input windows and targets follow the inherited offline full-event measurement
+  coordinates. This protocol evaluates interpolation of offline measurements.
+controls: >
+  Compare exact interpolation, person-selected visible-own ordered ridge residual
+  and the capacity-matched self reconstruction arm. Evaluate exact pairs versus
+  registered intact same-person/record/condition disjoint donors over identical
+  episodes. For label utility, compare the trained decoder inputs to raw ordered
+  attributes and PCA of identical latent width, fitted on training persons only.
+selection: >
+  Choose one epoch per arm/task with group-disjoint training folds, averaging
+  held-person all-attribute NMSE across modality, mask and seed. Use development
+  people once for exploratory scoring. Independently choose the low-label ridge
+  penalty on only those people whose labels are available. Pretraining and
+  PCA receive no task labels and can observe the whole train partition.
+decision: >
+  Record EEG alpha, HbO/HbR mean and slope, all-attribute NMSE and first difference
+  NMSE on hidden slots, then person-paired BA/F1 from the same decoder inputs.
+  A positive shared mechanism requires beating single-modality controls and
+  showing paired-source dependence. Separate low-label utility from reconstruction
+  benefit and inspect cross-person failure examples and both Hb colors.
