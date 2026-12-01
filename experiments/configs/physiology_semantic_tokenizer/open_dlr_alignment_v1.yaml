@@ -1,0 +1,36 @@
+experiment_id: TK-OPEN-DLR-ALIGNMENT-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_alignment
+source:
+  provider: OSF
+  project: yxrke
+  deposition_doi: 10.17605/OSF.IO/YXRKE
+  article_doi: 10.3389/fphys.2026.1893570
+  license: CC BY 4.0
+  eeg: {download: https://osf.io/download/mr5y3/, bytes: 2906500221, readme: https://osf.io/download/7zwce/, readme_bytes: 126}
+  nirs: {download: https://osf.io/download/eayc5/, bytes: 99908780, readme: https://osf.io/download/m7r6f/, readme_bytes: 189}
+scope:
+  policy: author-released-public-source-metadata
+  raw_snirf_members: 1
+  metadata_members: native BrainVision vmrk and publisher modality readmes
+  prohibited: [EEG sample payload, optical waveform values, demographic data, MATLAB stimuli, header identity or calendar fields]
+selection:
+  rule: lexicographic common native EEG/optical code with at least one EEG stimulus S  2
+  eeg_rate_hz: 500
+  published_commands_per_block: 13
+  published_blocks: 8
+  repeat_code: S  2
+limits:
+  archive_directory_bytes: 131072
+  compressed_marker_bytes: 65536
+  uncompressed_marker_bytes: 262144
+  compressed_snirf_bytes: 16777216
+  uncompressed_snirf_bytes: 67108864
+  metadata_lookups: 6
+procedure: >
+  Validate OSF member records and ZIP CRCs. Retain signal member and metadata
+  hashes without publishing raw files or reading participant header fields.
+  Verify native per-command or block timing only from author-documented codes
+  or an exact released raw code and monotonic relative-time correspondence.
+  Treat code semantics and numerical correspondence separately. Retain raw
+  SNIRF stimulus inventory, short/long source-detector distances and measured
+  wavelength support. No waveform or outcome similarity enters any alignment.
