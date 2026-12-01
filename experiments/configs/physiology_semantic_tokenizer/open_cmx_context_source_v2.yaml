@@ -1,0 +1,22 @@
+experiment_id: TK-OPEN-CMX-CONTEXT-SOURCE-v2
+dataset_id: cmx7_mm
+release:
+  origin: OpenNeuro ds007554 v1.0.0
+  original_url: https://doi.org/10.18112/openneuro.ds007554.v1.0.0
+  mirror: NEMAR on007554 v1.0.0
+  base_url: https://data.nemar.org/on007554/v1.0.0/
+  license: CC0
+  descriptor: https://doi.org/10.1038/s41597-026-08125-y
+root: data/CMx7-MM_ds007554_v1.0.0
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_context/input
+analysis_contract: open_cmx_context_utility_v2.yaml
+earlier_mentalarithmetic_manifest_sha256: be27a5628aec12d5a1eead8e4fd3f3d0dca5f4ec3b70d72261047a6ce6b4d707
+max_additional_bytes: 260000000
+scope:
+  tasks: [mentalarithmetic, nbackarithmetic]
+  status: healthy_public
+  cohorts:
+    train: {sessions: [ses-01, ses-02], people: [1, 2, 18, 20, 26, 27, 28, 29, 30]}
+    validation: {sessions: [ses-03], people: [7, 9, 15, 16, 21, 22, 24, 25]}
+  prohibited: [test, protected, other_tasks_or_sessions]
+eligibility: Both tasks in the same record session for both instruments. Hold out eight distinct public people and their third within-visit session. Previous MA coordinate calibration participants do not enter validation. The publisher's EEG device and technical-validation exclusions apply. The only behavior asset is the combined-task button trace and sidecar for the nuisance control. Dataset preprocessing may use native timestamp differences or ranks internally. Exportable evidence contains no individual absolute acquisition times or demographic fields.

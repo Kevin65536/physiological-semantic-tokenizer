@@ -84,6 +84,28 @@ one continuous arithmetic block with repeated prompts. Analyses must
 retain the participant/block grouping and specify any filtering or common-grid
 interpolation in their consumer protocol. [Release and acquisition description](DATASETS_DESCRIPTION.md#cmx7-mm-public-native-release)
 
+### CMx matched task-context release v2
+
+The [context source contract](../experiments/configs/physiology_semantic_tokenizer/open_cmx_context_source_v2.yaml)
+defines paired mental arithmetic and N-back arithmetic records. Sessions 01
+and 02 supply the fitting participants. A distinct group contributes session 03
+public development records. The checked public task files have a common
+published block phase and prompt grid, with separate recorded sample clocks.
+The reader compares the exact prompt schedules across instruments. These
+labels address protocol recognition under the published experimental procedure.
+
+`src.data.cmx7_mm_context.load_cmx_context_record` validates the new source
+receipt, its acquisition and analysis contracts, its exact public source roster,
+and the byte identities for the requested record. It exposes EEG and optical
+measurement coordinates and treats button voltage as a diagnostic. A valid
+button trace requires a BIDS start-time origin, declared units and sample rate,
+full task time support, and a separated voltage excursion. The loader retains
+a reason when this evidence is unavailable. Within-device task order and elapsed
+time enter a separate nuisance diagnostic only when both header clocks
+agree on the visit chronology. Absolute acquisition metadata remain internal.
+`load_cmx_context_optical_record` checks the same cohort contract and reads
+only the selected optical signal and its sidecars for temporal morphology studies.
+
 ## Visual EEG channel identity finding — 2026-10-29
 
 The native `Raw_EEG_channel_reference.xls` owns the Visual EDF `A*` channel to

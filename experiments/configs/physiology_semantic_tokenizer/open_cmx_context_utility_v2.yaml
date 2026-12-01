@@ -1,0 +1,46 @@
+experiment_id: TK-OPEN-CMX-CONTEXT-UTILITY-v2
+source_contract: open_cmx_context_source_v2.yaml
+source_people: {train: [1, 2, 18, 20, 26, 27, 28, 29, 30], validation: [7, 9, 15, 16, 21, 22, 24, 25]}
+frozen_codec_contract: open_cmx_codec_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_context/utility
+scope: fixed public source roster with disjoint fitting persons (sessions 01 and 02), development persons (session 03), and exactly MA and NB+MA protocol labels.
+labels: [mentalarithmetic, nbackarithmetic]
+input:
+  eeg_hz: 250
+  hb_analysis_hz: 10
+  hb_native_hz: [10, 50]
+  eeg_sites: [F3, F4, C3, C4, P3, P4, PO3, PO4]
+  hb_sites: [S1_D1, S2_D1, S3_D1, S4_D1, S5_D2, S6_D2, S7_D2, S8_D2]
+  prompt_count: 72
+  prompt_duration_s: 1.5
+  prompt_cadence_s: 2.5
+  window_s: 6
+  anchor: first_published_prompt_onset
+  active_offsets_s: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]
+  pretask_offsets_s: [-21, -15, -9]
+  minimum_active_windows: 8
+  minimum_pretask_windows: 2
+  button_margin_s: 1
+  minimum_button_free_windows: 2
+training:
+  folds: 3
+  seeds: [1301, 1327, 1361]
+  ridge_C: [0.003, 0.03, 0.3, 3.0]
+  epochs: [4, 8, 16, 32, 64]
+  budget_tolerance_nll: 0.005
+  width: 12
+  lr: 0.004
+  weight_decay: 0.04
+  instrument_dropout_probability_each: 0.2
+  probability_floor: 0.000001
+runtime: {feature_workers: 4, fit_workers: 3, numerical_threads: 1}
+comparisons:
+  primary: [eeg_ridge, hb_raw_ridge, raw_fused_ridge, raw_joint, local_joint]
+  candidates: [whole_joint, whole_joint_dropout]
+  continuous_controls: [decoded_fused_ridge]
+  nuisance: [pretask_raw_fused_ridge, quality_ridge, elapsed_order_ridge_when_auditable]
+  margins: {balanced_accuracy: 0.02, nll_nats: 0.01}
+  bootstrap_people: 4000
+  seed: 61203
+evaluation: Pool identical-phase, disjoint six-second clips within each block by equal logit average. The estimator maximizes block log likelihood in individuals from fit sessions only and assigns the two task classes equal priors. Give people equal weight, retain equal session/task weighting and report held task cells with probabilities clipped only at the declared floor. Compare the frozen whole and local codes at 2 bit/s/site, the uncompressed local Hb record and same-information decoded whole-code waveform, with dedicated single-modality references. Report model performance under intact source swap and single-instrument input as diagnostics.
+controls: EEG power uses physical native 250 Hz in three independent two-second segments; fNIRS 50 Hz is anti-aliased only within the supplied six-second window before reducing to 10 Hz. Active and pretask masks are paired across protocols by person/session/offset. Pretask and signal-quality/device-rate controls treat predictable protocol-specific preparation and instrumentation as shortcuts. Use a separate within-device task-start rank and elapsed-time classifier only where record headers agree on visit chronology, and report unsupported or discordant order without exporting absolute timestamps. When independently trustworthy behavior time alignment exists, report an equal support button-free subset for both protocols with the stated margin. Recognizing MA and NB+MA can use recorded device, instruction, motor/button, and general task physiology differences. No cognitive workload or coupling claim is assigned to this recognition task.
