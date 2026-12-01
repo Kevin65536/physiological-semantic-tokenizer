@@ -1,0 +1,60 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={去共模脑电的替换与独立胸带来源核验}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{3mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\p}[1]{#1\par}
+\newcommand{\pic}[2]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2mm}}
+\newcommand{\figcaption}[1]{\par{\footnotesize\color{muted}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\newcommand{\tablefit}[1]{\par\begin{center}\small #1\end{center}\par}
+\pagestyle{plain}
+\begin{document}
+\sect{CMx7-MM · 脑电替换实验}{换用同任务的异人脑电，整份记录的心率误差相同}
+\p{去除头皮电极的瞬时平均电位后，联合模型的整份记录误差比学习型光学模型低 0.667 次/分。这一差异来自正确配对，还是任一来自同任务的脑电都能产生？我们重新训练同一模型，并在冻结后逐一替换其脑电输入。}
+\labelp{每条留出记录都试了另外七人的脑电}
+\p{模型在 9 人的 36 份有胸部心电参考的记录上训练。留出组有 8 人的脑电和光学，其中 6 人的 12 份记录有合格的胸部参考。固定目标记录的光学输入，用同任务、同次访视的每位异人替换脑电。每种时间范围各有 84 次替换。模型重新训练后的真配对结果与原预测逐条相同。}
+\tablefit{\begin{tabular}{lrr}\toprule
+估计方法 & 整份记录 & 中央 60\% \\ \midrule
+学习型纯光学 & 8.804 & 9.173 \\
+去共模脑电与光学，真配对 & 8.137 & 9.006 \\
+冻结模型，遍历异人脑电 & 8.137 & 9.066 \\
+用异人脑电独立训练 & 8.110 & 8.923 \\
+原逐窗物理光学 & 11.304 & 7.531 \\ \bottomrule\end{tabular}}
+\figcaption{表中为每人先汇总两种任务、再对 6 人平均的心率绝对误差（次/分），越低越好。遍历替换先在同一目标记录上对七个供体的损失求平均。}
+\pic{1.00}{figures/car.png}
+\figcaption{点为参照误差减去真配对误差，向右表示真配对更好。误差线为按人配对重采样 4000 次的 95\% 百分位区间。两个面板使用相同的横轴。}
+\p{整份和中央分别有 69/84 和 77/84 次替换连预测数值都相同。固定同一供体跨两项任务计算心率变化，整份记录的误差为真配对 3.570、异人回放 3.496 次/分。资料支持在这一批人上提取记录级系统生理特征，未显示正确脑电配对带来可分辨的增益。}
+\src{20261202\_v6/cmx\_cardiac\_common\_mode\_v1/summary.json}
+\newpage
+\sect{独立设备 · 公开静息与冥想采集}{胸带给出了整份记录的心率，分阶段比较仍缺共同时间点}
+\p{为了在另一种仪器上检验系统生理估计，我们核验了公开发布的 g.Nautilus 脑电与前额光学、Polar 胸带资料。先按匿名人员编号及采集日期选定记录，再打开同一目录中唯一匹配的原始矩阵和胸带心率表。仅核验这 1 份记录。}
+\tablefit{\begin{tabularx}{\linewidth}{lX}\toprule
+观测 & 实际可用的量 \\ \midrule
+脑电 & 16 个头皮通道，94,691 点，矩阵时间轴为 250 Hz。\\
+前额光学 & 16 个发布的血红蛋白通道，全部有限且非常数。缺逐行波长、颜色顺序与单位。\\
+胸带 & 318 个有效的设备报告心率，中位数 71 次/分。相邻更新的中位间隔 0.975 秒，最大 1.952 秒。\\
+记录时长 & 脑电和光学矩阵 378.764 秒，胸带更新跨度 317.087 秒。相差 61.677 秒，矩阵的标记通道全程无跳变。\\
+\bottomrule\end{tabularx}}
+\labelp{250 Hz 是矩阵导出频率}
+\p{各光学通道约 80.2\% 的相邻值完全相同（取通道中位数）。至少一个通道数值变化的间隔中位数为 5 个导出样本。作者所用设备的光学标称采样为 10 Hz，单看导出时间戳无法重建硬件原始采样时刻。按通道计算，0.6 至 3.3 Hz 的谱功率占 0.05 至 4.5 Hz 谱功率的中位比例为 35.5\%。这个比例描述所发放信号的带内变化，未判定这些变化的生理来源。}
+\labelp{记录身份与可比较的时间范围}
+\p{两份文件的身份来自独立的名称与目录。研究方案给出约 1 分钟、3 分钟、1 分钟的阶段长度，但该矩阵没有可与胸带共同定位阶段边界的事件。两个文件可用于研究同一命名采集的设备摘要，不能据此计算逐窗配对误差、逐搏相位或阶段间变化。这里的参考值是胸带导出的心率，与 CMx 由原始胸电 R 峰计算的心率来源不同。}
+\p{原始 ZIP 与作者公布的大小及 MD5 一致。首轮读取遇到 MATLAB v7.3 容器后，补充了 HDF5 的指定矩阵读取，随后在原预选文件上完成核验。未访问同包其他参与者的波形。}
+\src{zenodo\_autonomic\_pilot/summary\_public.json。
+\href{https://zenodo.org/records/17735692}{Zenodo 17735692}，CC BY 4.0。
+\href{https://dspace.vsb.cz/items/238c3908-c850-437b-b38c-70d62e135753}{原始采集说明}。}
+\end{document}

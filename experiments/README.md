@@ -11,6 +11,8 @@ The [MIND and DLR research protocol](configs/physiology_semantic_tokenizer/open_
 
 The [record-level cardiac study](configs/physiology_semantic_tokenizer/open_cmx_record_cardiac_v1.yaml) reuses the public MIND and CMx measurement registrations. The [CMx source intake](scripts/fetch_open_cmx_cardiac_panel.py), [per-device observation preparation](scripts/prepare_open_cmx_cardiac_records.py), [held-person fit](scripts/fit_open_cmx_cardiac_records.py) and [checkpoint replay](scripts/verify_open_cmx_cardiac_records.py) define the chest-reference analysis. The [readout tests](../tests/test_open_cmx_cardiac_readout.py) cover file and participant aggregation.
 
+The [same-port CMx EEG substitution](scripts/score_open_cmx_cardiac_common_mode.py) replays the common-average-removed estimate. The [Zenodo source pilot](scripts/audit_open_zenodo_autonomic.py) verifies, preselects, then reads the two registered members of the original archive.
+
 ## Task navigation
 
 | Task | Start here |

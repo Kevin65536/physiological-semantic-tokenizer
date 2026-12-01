@@ -60,6 +60,8 @@ The v5 public research reports cover [MIND direction and timing](runs/physiology
 
 The [record-level cardiac report](runs/physiology_semantic_tokenizer/open_research/20261202_v6/report_record_cardiac_v1/report.pdf) links the independent chest-reference checks, physical and supervised estimates, within-person task changes and source-substitution controls.
 
+The [pairing and source qualification supplement](runs/physiology_semantic_tokenizer/open_research/20261202_v6/report_pairing_and_source_v1/report.pdf) covers exhaustive EEG substitution and the independent Zenodo chest-strap pilot.
+
 ## Git reading package and local archive
 
 Git keeps the linked conclusions, endpoint/comparison tables, compact run and

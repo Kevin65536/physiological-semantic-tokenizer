@@ -1,0 +1,860 @@
+{
+  "analysis": "exploratory reuse of the original held people",
+  "experiment_id": "TK-OPEN-CMX-CARDIAC-COMMON-MODE-CONTROL-v1",
+  "identity": {
+    "contract_sha256": "2f668b8d45538c09c5b3e4a1c05f98ca37796f6bb388bb52b266f782f2808b7f",
+    "parent_arrays_sha256": "4e1b081dd8b28ec5544e79338635007d2bfa9b904fa5beae757eb4251eaa8c5b",
+    "parent_estimator_sha256": "9f1e8c144e290a6278e61eef690534435f2500644f8481e764281f5243a333e3",
+    "parent_fit_decision_sha256": "70eeed4f5eb15d860fd0765e2c1916d22fe21cfd8b9aee58c2dac41a53a0586e",
+    "parent_merge_sha256": "393db80687afe38dc476a53ad4762c04b380db74e47675357b82933d9e4ee8be",
+    "parent_preparation_sha256": "538a725f19dc535326c423e47a200d90c039371a2e52928f8dd7290fd0a3e54c",
+    "parent_records_sha256": "4b1e2d8761980c4b1812602c1a4708445e7a370b251c8a0d94c11f5e913433f4",
+    "parent_summary_sha256": "279432208f24b0e47ac5bc9e13efa2827278351f9a53cddc1ad222d131da0a3d",
+    "prepared_transient_sha256": "4134fcf890db2b305f04df49bda45970afd72ba61384fb85cbd94665c92a3991",
+    "script_sha256": "8417c35989b588375aedd4849eb45190facaba31fb965847f0194f951153a41f"
+  },
+  "status": "completed",
+  "supports": {
+    "central": {
+      "counts": {
+        "train": {
+          "planned": 36,
+          "qualified_ecg": 36,
+          "reference_outside_grid": 0,
+          "scored_people": 9,
+          "scored_records": 36,
+          "sensors_present": 36
+        },
+        "validation": {
+          "planned": 16,
+          "qualified_ecg": 12,
+          "reference_outside_grid": 0,
+          "scored_people": 6,
+          "scored_records": 12,
+          "sensors_present": 16
+        }
+      },
+      "exact_independently_fitted_donor_prediction_matches": 11,
+      "exact_learned_optical_prediction_matches": 10,
+      "exact_prior_car_prediction_matches": 12,
+      "fallback": {
+        "eeg": 0,
+        "optical": 0
+      },
+      "model_fits": 90,
+      "record_mae": {
+        "mae_bpm": {
+          "donor_eeg_fit": 8.922763340911859,
+          "exhaustive_replay": 9.065620483769003,
+          "fusion": 9.006096674245192,
+          "optical": 9.172763340911859,
+          "parent_physical_window_optical": 7.5312749220376105,
+          "physical_pooled_optical": 12.651042196254457,
+          "physical_window_optical": 7.7812749220376105
+        },
+        "paired": [
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.25,
+              0.0
+            ],
+            "favorable": 0,
+            "gain_bpm": -0.08333333333333333,
+            "people": 6,
+            "reference": "donor_eeg_fit"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.023809523809523725,
+              0.14285714285714338
+            ],
+            "favorable": 2,
+            "gain_bpm": 0.059523809523809756,
+            "people": 6,
+            "reference": "exhaustive_replay"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              0.0,
+              0.5
+            ],
+            "favorable": 1,
+            "gain_bpm": 0.16666666666666666,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -11.416666666666666,
+              8.083333333333334
+            ],
+            "favorable": 2,
+            "gain_bpm": -1.474821752207582,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -1.699991568282697,
+              11.144945522009264
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.6449455220092637,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -11.308784541735726,
+              9.025178247792418
+            ],
+            "favorable": 2,
+            "gain_bpm": -1.224821752207582,
+            "people": 6,
+            "reference": "physical_window_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              0.0,
+              0.5833333333333334
+            ],
+            "favorable": 2,
+            "gain_bpm": 0.25,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -11.416666666666666,
+              8.333333333333334
+            ],
+            "favorable": 2,
+            "gain_bpm": -1.3914884188742487,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -1.699991568282697,
+              11.312402430200715
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.7282788553425967,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -11.252083333333333,
+              9.275178247792418
+            ],
+            "favorable": 2,
+            "gain_bpm": -1.1414884188742487,
+            "people": 6,
+            "reference": "physical_window_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -0.09523809523809579,
+              0.3928571428571428
+            ],
+            "favorable": 2,
+            "gain_bpm": 0.10714285714285691,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -11.523809523809524,
+              8.119047619047619
+            ],
+            "favorable": 2,
+            "gain_bpm": -1.534345561731392,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -1.75,
+              11.026688144486428
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.5854217124854535,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -11.44047619047619,
+              9.025178247792416
+            ],
+            "favorable": 2,
+            "gain_bpm": -1.284345561731392,
+            "people": 6,
+            "reference": "physical_window_optical"
+          }
+        ],
+        "people": {
+          "donor_eeg_fit": 6,
+          "exhaustive_replay": 6,
+          "fusion": 6,
+          "optical": 6,
+          "parent_physical_window_optical": 6,
+          "physical_pooled_optical": 6,
+          "physical_window_optical": 6
+        }
+      },
+      "replay": {
+        "distinct_donor_people": 8,
+        "donor_predictions_identical_to_paired": 77,
+        "donor_replacements": 84,
+        "maximum_donors_per_target": 7,
+        "minimum_donors_per_target": 7,
+        "paired_task_donor_opportunities": 42,
+        "paired_task_target_people": 6,
+        "target_people": 6,
+        "target_records": 12
+      },
+      "selections": [
+        {
+          "arm": "optical",
+          "cv_mae_bpm": {
+            "0.01": 7.237153133741101,
+            "0.1": 7.089097648246494,
+            "1.0": 8.192245457283807
+          },
+          "ridge": 0.1
+        },
+        {
+          "arm": "fusion",
+          "cv_mae_bpm": {
+            "0.01": 7.108550492982955,
+            "0.1": 7.061319870468716,
+            "1.0": 7.803356568394918
+          },
+          "ridge": 0.1
+        },
+        {
+          "arm": "donor_eeg_fit",
+          "cv_mae_bpm": {
+            "0.01": 7.181597578185546,
+            "0.1": 7.089097648246494,
+            "1.0": 7.803356568394918
+          },
+          "ridge": 0.1
+        }
+      ],
+      "task_change_mae": {
+        "mae_bpm": {
+          "donor_eeg_fit": 3.3589568337025226,
+          "exhaustive_replay": 3.5970520717977608,
+          "fusion": 3.525623500369189,
+          "optical": 3.525623500369189,
+          "parent_physical_window_optical": 3.0579955028673673,
+          "physical_pooled_optical": 14.606956298197673,
+          "physical_window_optical": 3.224662169534034
+        },
+        "paired": [
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.5,
+              0.0
+            ],
+            "favorable": 0,
+            "gain_bpm": -0.16666666666666666,
+            "people": 6,
+            "reference": "donor_eeg_fit"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.04761904761904764,
+              0.21428571428571455
+            ],
+            "favorable": 2,
+            "gain_bpm": 0.07142857142857152,
+            "people": 6,
+            "reference": "exhaustive_replay"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "favorable": 0,
+            "gain_bpm": 0.0,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -2.7067598359730596,
+              1.2649264332731558
+            ],
+            "favorable": 2,
+            "gain_bpm": -0.4676279975018218,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              1.2310724957171475,
+              28.166666666666668
+            ],
+            "favorable": 4,
+            "gain_bpm": 11.081332797828486,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -2.54918971295452,
+              1.4315930999398223
+            ],
+            "favorable": 3,
+            "gain_bpm": -0.30096133083515514,
+            "people": 6,
+            "reference": "physical_window_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              0.0,
+              0.5
+            ],
+            "favorable": 1,
+            "gain_bpm": 0.16666666666666666,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -2.54918971295452,
+              1.4315930999398223
+            ],
+            "favorable": 3,
+            "gain_bpm": -0.30096133083515514,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              1.3977391623838142,
+              28.264926433273157
+            ],
+            "favorable": 4,
+            "gain_bpm": 11.247999464495152,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -2.460026489996158,
+              1.598259766606489
+            ],
+            "favorable": 3,
+            "gain_bpm": -0.13429466416848848,
+            "people": 6,
+            "reference": "physical_window_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -0.21428571428571455,
+              0.04761904761904764
+            ],
+            "favorable": 2,
+            "gain_bpm": -0.07142857142857152,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -2.9210455502587735,
+              1.2411169094636316
+            ],
+            "favorable": 2,
+            "gain_bpm": -0.5390565689303934,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              1.234836857288695,
+              27.928571428571427
+            ],
+            "favorable": 5,
+            "gain_bpm": 11.009904226399913,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -2.763475427240234,
+              1.4077835761302986
+            ],
+            "favorable": 3,
+            "gain_bpm": -0.37238990226372676,
+            "people": 6,
+            "reference": "physical_window_optical"
+          }
+        ],
+        "people": {
+          "donor_eeg_fit": 6,
+          "exhaustive_replay": 6,
+          "fusion": 6,
+          "optical": 6,
+          "parent_physical_window_optical": 6,
+          "physical_pooled_optical": 6,
+          "physical_window_optical": 6
+        }
+      }
+    },
+    "full": {
+      "counts": {
+        "train": {
+          "planned": 36,
+          "qualified_ecg": 36,
+          "reference_outside_grid": 0,
+          "scored_people": 9,
+          "scored_records": 36,
+          "sensors_present": 36
+        },
+        "validation": {
+          "planned": 16,
+          "qualified_ecg": 12,
+          "reference_outside_grid": 0,
+          "scored_people": 6,
+          "scored_records": 12,
+          "sensors_present": 16
+        }
+      },
+      "exact_independently_fitted_donor_prediction_matches": 8,
+      "exact_learned_optical_prediction_matches": 2,
+      "exact_prior_car_prediction_matches": 12,
+      "fallback": {
+        "eeg": 0,
+        "optical": 0
+      },
+      "model_fits": 90,
+      "record_mae": {
+        "mae_bpm": {
+          "donor_eeg_fit": 8.109536302242264,
+          "exhaustive_replay": 8.137126356640307,
+          "fusion": 8.137126356640307,
+          "optical": 8.803793023306973,
+          "parent_physical_window_optical": 11.303793023306973,
+          "physical_pooled_optical": 12.109536302242264,
+          "physical_window_optical": 11.276202968908931
+        },
+        "paired": [
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.44425672106470887,
+              0.30574327893529113
+            ],
+            "favorable": 2,
+            "gain_bpm": -0.027590054398042223,
+            "people": 6,
+            "reference": "donor_eeg_fit"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.14285714285714293,
+              0.13095238095238151
+            ],
+            "favorable": 3,
+            "gain_bpm": 5.921189464667501e-16,
+            "people": 6,
+            "reference": "exhaustive_replay"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.0833333333333331,
+              1.3333333333333333
+            ],
+            "favorable": 5,
+            "gain_bpm": 0.6666666666666669,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -1.0,
+              10.25
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.1666666666666665,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -1.1942567210647088,
+              11.75
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.972409945601958,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.8609233877313756,
+              10.222409945601958
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.1390766122686244,
+            "people": 6,
+            "reference": "physical_window_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -0.05574327893529104,
+              1.4166666666666667
+            ],
+            "favorable": 5,
+            "gain_bpm": 0.694256721064709,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -1.1666666666666667,
+              10.69425672106471
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.194256721064709,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -1.4166666666666667,
+              12.25
+            ],
+            "favorable": 3,
+            "gain_bpm": 4.0,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -1.1666666666666667,
+              10.666666666666666
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.1666666666666665,
+            "people": 6,
+            "reference": "physical_window_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -0.02380952380952565,
+              1.2857142857142863
+            ],
+            "favorable": 5,
+            "gain_bpm": 0.6666666666666662,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -0.9285714285714285,
+              10.20238095238095
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.166666666666666,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -1.170447197255185,
+              11.79761904761905
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.972409945601957,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -0.8966376734456617,
+              10.210505183697196
+            ],
+            "favorable": 3,
+            "gain_bpm": 3.139076612268624,
+            "people": 6,
+            "reference": "physical_window_optical"
+          }
+        ],
+        "people": {
+          "donor_eeg_fit": 6,
+          "exhaustive_replay": 6,
+          "fusion": 6,
+          "optical": 6,
+          "parent_physical_window_optical": 6,
+          "physical_pooled_optical": 6,
+          "physical_window_optical": 6
+        }
+      },
+      "replay": {
+        "distinct_donor_people": 8,
+        "donor_predictions_identical_to_paired": 69,
+        "donor_replacements": 84,
+        "maximum_donors_per_target": 7,
+        "minimum_donors_per_target": 7,
+        "paired_task_donor_opportunities": 42,
+        "paired_task_target_people": 6,
+        "target_people": 6,
+        "target_records": 12
+      },
+      "selections": [
+        {
+          "arm": "optical",
+          "cv_mae_bpm": {
+            "0.01": 6.582704882694667,
+            "0.1": 6.504038590132014,
+            "1.0": 7.994139895268784
+          },
+          "ridge": 0.1
+        },
+        {
+          "arm": "fusion",
+          "cv_mae_bpm": {
+            "0.01": 6.55492710491689,
+            "0.1": 6.559594145687569,
+            "1.0": 7.67070525679868
+          },
+          "ridge": 0.01
+        },
+        {
+          "arm": "donor_eeg_fit",
+          "cv_mae_bpm": {
+            "0.01": 6.527149327139112,
+            "0.1": 6.559594145687569,
+            "1.0": 7.67070525679868
+          },
+          "ridge": 0.01
+        }
+      ],
+      "task_change_mae": {
+        "mae_bpm": {
+          "donor_eeg_fit": 3.570323047898443,
+          "exhaustive_replay": 3.4961009383589956,
+          "fusion": 3.570323047898443,
+          "optical": 3.4609635804079133,
+          "parent_physical_window_optical": 9.755421467254207,
+          "physical_pooled_optical": 12.728049168316202,
+          "physical_window_optical": 10.088754800587541
+        },
+        "paired": [
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.5,
+              0.5
+            ],
+            "favorable": 1,
+            "gain_bpm": 0.0,
+            "people": 6,
+            "reference": "donor_eeg_fit"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.18265553363676065,
+              0.027507448027273774
+            ],
+            "favorable": 1,
+            "gain_bpm": -0.07422210953944777,
+            "people": 6,
+            "reference": "exhaustive_replay"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.41788310318598576,
+              0.08980470071439588
+            ],
+            "favorable": 1,
+            "gain_bpm": -0.10935946749052998,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.6234252163396926,
+              18.657726120417763
+            ],
+            "favorable": 3,
+            "gain_bpm": 6.185098419355764,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              0.32439278708442504,
+              26.118850673930723
+            ],
+            "favorable": 4,
+            "gain_bpm": 9.15772612041776,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "fusion",
+            "ci95": [
+              -0.4293862507350212,
+              18.893203133809603
+            ],
+            "favorable": 4,
+            "gain_bpm": 6.518431752689097,
+            "people": 6,
+            "reference": "physical_window_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -0.6119220687906571,
+              0.3932031338095972
+            ],
+            "favorable": 2,
+            "gain_bpm": -0.10935946749052998,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -0.8266387651477396,
+              18.69472327307813
+            ],
+            "favorable": 3,
+            "gain_bpm": 6.185098419355764,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              0.4141974877988209,
+              25.991059453751095
+            ],
+            "favorable": 5,
+            "gain_bpm": 9.15772612041776,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "donor_eeg_fit",
+            "ci95": [
+              -0.49307139485993884,
+              18.890640532509476
+            ],
+            "favorable": 4,
+            "gain_bpm": 6.518431752689097,
+            "people": 6,
+            "reference": "physical_window_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -0.3215467502478359,
+              0.16666666666666666
+            ],
+            "favorable": 3,
+            "gain_bpm": -0.03513735795108219,
+            "people": 6,
+            "reference": "optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -0.5671583297331978,
+              18.699219791608204
+            ],
+            "favorable": 4,
+            "gain_bpm": 6.259320528895213,
+            "people": 6,
+            "reference": "parent_physical_window_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              0.4280209610885513,
+              26.109507965388133
+            ],
+            "favorable": 6,
+            "gain_bpm": 9.231948229957208,
+            "people": 6,
+            "reference": "physical_pooled_optical"
+          },
+          {
+            "candidate": "exhaustive_replay",
+            "ci95": [
+              -0.3883173623715919,
+              18.906610866870782
+            ],
+            "favorable": 4,
+            "gain_bpm": 6.592653862228546,
+            "people": 6,
+            "reference": "physical_window_optical"
+          }
+        ],
+        "people": {
+          "donor_eeg_fit": 6,
+          "exhaustive_replay": 6,
+          "fusion": 6,
+          "optical": 6,
+          "parent_physical_window_optical": 6,
+          "physical_pooled_optical": 6,
+          "physical_window_optical": 6
+        }
+      }
+    }
+  },
+  "unit": "target participant; replay first averages all donors per target record"
+}
