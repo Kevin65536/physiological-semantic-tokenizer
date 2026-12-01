@@ -1,0 +1,32 @@
+experiment_id: TK-OPEN-CMX-REPEAT-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_repeat
+source_contracts: [open_cmx_source_v1.yaml, open_cmx_context_source_v2.yaml, open_cmx_codec_v1.yaml]
+source_release: OpenNeuro ds007554 v1.0.0 / NEMAR on007554 v1.0.0
+scope:
+  public_validation: [sub-007, sub-009, sub-015, sub-016, sub-021, sub-022, sub-024, sub-025]
+  sessions: [ses-01, ses-03]
+  task: mentalarithmetic
+  modality: nirs
+  protected: forbidden
+  test: forbidden
+  analysis_intent: exploratory_within_visit_repeat_followup
+coordinates:
+  sites: [S1_D1, S2_D1, S3_D1, S4_D1, S5_D2, S6_D2, S7_D2, S8_D2]
+  inherited_support: open_cmx_codec_v1_nonoverlapping_six_second_10_Hz
+  phase_clip_bounds: [0, 10, 20, 29]
+  allowed_native_rates_hz: [10, 50]
+  minimum_common_clips_per_site_phase: 6
+  minimum_people_per_rate: 2
+  support: intersect_exact_clip_indices_across_both_sessions_and_all_participants_within_rate
+representations:
+  shape_words: frozen_MA_factorized_four_bit_shape_id_seeds_aligned_by_two_color_unit_RMS_prototypes
+  seeds: [1301, 1327, 1361]
+  calibration: existing_six_person_per_color_positive_affine_from_CMx_transfer
+  fixed_control: four_binary_flags_HbO_HbR_OLS_slope_positive_and_adjacent_difference_RMS_greater_than_a_unit_RMS_linear_ramp
+evaluation:
+  primary: mean_probabilistic_occupancy_Jensen_Shannon_divergence_bits_other_minus_own
+  metric: base2_Jensen_Shannon_divergence_no_square_root_Jeffreys_half_count_per_state
+  permutation: exhaustive_participant_bijections_separately_within_verified_same_rate_blocks
+  aggregation: average_by_phase_then_site_then_seed_then_participant_equal
+  secondary: fixed_control_gain_and_paired_learned_minus_fixed_gain_with_same_permutations
+  independence: paired_participants_within_one_visit_no_clinical_or_between_visit_inference
