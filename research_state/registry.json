@@ -9675,6 +9675,54 @@
       "label": "六个注册标签与两个后续运动想象记录",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v7/mi_enrollment_order_v1/summary.json",
       "role": "result_summary"
+    },
+    {
+      "id": "e.open_v8_scope",
+      "label": "预刺激双时间尺度观测与独立行为端点",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_research_v8.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v8_pilot_clock",
+      "label": "眼手任务的原生时钟与双光学探头标记",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/visuomotor_pilot_v1/summary_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v8_behavior_qualification",
+      "label": "首个记录的实际动作与无响应占位值",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/visuomotor_pilot_v1/response_qualification_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v8_behavior_study",
+      "label": "独立参与者的预刺激运动反应时预测协议",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_visuomotor_latency_v1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v8_state_packet_protocol",
+      "label": "每事件一字节的快慢测量状态协议",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_visuomotor_state_packet_v1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v8_layout",
+      "label": "33/34列已命名脑电布局的版本化迁移",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_visuomotor_latency_v1_1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v8_state_layout",
+      "label": "真实一字节编码在迁移布局下的同一端点",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_visuomotor_state_packet_v1_1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v8_original_admission",
+      "label": "原始34列资格核验，外部双端分母为零",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/visuomotor_latency_v1/source_admission_public.json",
+      "role": "result_summary"
     }
   ],
   "records": [
@@ -23072,6 +23120,35 @@
         "late_dates_with_flat_eeg": 3,
         "mi_people_with_complete_calibration_and_cross_record_scoring": 10
       }
+    },
+    {
+      "state_id": "main.open_research_v8@2026-12-02.running",
+      "entity": "main.open_research_v8",
+      "label": "预刺激快慢生理状态与独立操纵杆反应时",
+      "track": "main",
+      "order": 297,
+      "entity_kind": "aggregate",
+      "execution": "running",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "首例 1,032 次目标的行为与 EEG/光学标记逐次一致，5 个后续区组时钟 P95 均小于 0.07 秒。24 份公开 EEG 头有 3 份34列，21 份33列只缺未使用的 M1；原34列规则无外部行为配对。",
+      "evidence_ids": [
+        "e.open_v8_scope",
+        "e.open_v8_pilot_clock",
+        "e.open_v8_behavior_qualification",
+        "e.open_v8_behavior_study",
+        "e.open_v8_state_packet_protocol",
+        "e.open_v8_layout",
+        "e.open_v8_state_layout",
+        "e.open_v8_original_admission"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.open_research_v7"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T04:51:00+08:00",
+      "next_step": "按冻结的 1.1 存储布局准备同一12个头皮电极、44个光学位置与动作潜伏期，保留原版零分母。"
     }
   ]
 }

@@ -4,7 +4,11 @@
 [`DATA_CONTRACT.md`](DATA_CONTRACT.md)。该合同保留各数据集的原始测量语义，
 不把电压、吸光度和浓度伪装成同一物理单位。
 
-### 采集方式与单位证据复核（2026-09-15）
+### Brain, Eye and Hand during Visuomotor Tasks
+
+The OSF cfdsz release includes a 500 Hz scalp recording, two Hitachi optical probe arrays at 10 Hz and joystick behavior during six blocks of target search. Each block begins with 43 fixed-position trials followed by 129 variable-position trials. The named behavioral field Rt1 measures time from stimulus onset until the joystick exceeds 20 percent of the neutral radius. The processed optical export includes a 0.01–0.2 Hz bandpass and correlation-based signal improvement. The separate native recording retains the acquisition markers and optical measurements. [Acquisition protocol](https://pmc.ncbi.nlm.nih.gov/articles/PMC11785794/) · [Author timing code](https://github.com/Chenguang918/visuomotor/blob/main/ALL/step0_all2blk.m)
+
+## 采集方式与单位证据复核（2026-09-15）
 
 本节记录原始说明文件、原作者论文和当前 loader 源码的来源复核。
 随后进行的有界实测统计见

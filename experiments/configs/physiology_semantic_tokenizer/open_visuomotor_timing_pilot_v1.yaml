@@ -1,0 +1,70 @@
+experiment_id: TK-OPEN-VISUOMOTOR-TIMING-PILOT-v1
+research_version: TK-OPEN-RESEARCH-v8
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/visuomotor_pilot_v1
+dataset: osf_cfdsz_visuomotor
+data_root: data/OSF_cfdsz_visuomotor_v1
+source:
+  doi: 10.17605/OSF.IO/CFDSZ
+  license: CC BY 4.0
+  descriptor: https://doi.org/10.1038/s41597-024-04227-7
+  author_timing: https://github.com/Chenguang918/visuomotor/blob/main/ALL/step0_all2blk.m
+scope: Use anonymous participant 1, selected before examining any measurements. Read the registered behavioral MAT, EEG
+  Curry timing and acquisition sidecars, and the two original Hitachi probe CSVs. Keep subject data local. Exclude EEG
+  voltage, ECG, eye tracking, demographics, subsequent people and evaluation/training. Verify sources against publisher
+  SHA256 (standalone) or OSF version, range size, ZIP central identity and exact CRC (individual archive members).
+question: Can the target stimulus independently define the start of a prestimulus EEG/optical observation for joystick
+  movement-onset latency (Rt1)? Does a time map fitted only to past blocks predict the next block clock precisely enough
+  to construct an observed prefix?
+expected:
+  participant: 1
+  blocks: 6
+  easy_per_block: 43
+  hard_per_block: 129
+  targets_per_block: 172
+  rate_eeg_hz: 500
+  rate_optical_hz: 10
+  raw_optical_probes: 2
+controls: 'Target movement and response events may validate timing. A target trial response must never set the time origin
+  for its own input. Verify behavioral Tag against independently recorded EEG orientation codes 81–86 and the two optical
+  probe marker sequences. The optical marker marks the transition to the next trial: reproduce the published offset within
+  each difficulty segment, explicitly drop segment edges, fit affine clock only on prior blocks, test next-block residuals.
+  Require target-independent evidence before interpreting a fixed prefix. No new performance or coupling claim at pilot
+  stage.'
+timing_checks: Record per-block prior-fit median, P95 and max absolute residual, per-probe identity, native time resolution,
+  valid RT1 and missing values, comparison with the EEG response edge (which can include movement time), and complete
+  membership. Predeclare a 0.2 s next-block P95 residual as the technical criterion for a 1 s guard before the stimulus.
+  Never fit on behavior to minimize target errors.
+standalone:
+  sub1.cdt.ceo:
+    url: https://osf.io/download/66278a4380d25c068ef91c1c/?version=1
+    size: 249156
+    sha256: 06b9b18af8af515c0ea057fdd50935583ab946aa615ef0c0fa05367c0a6efc5e
+  sub1.cdt.dpa:
+    url: https://osf.io/download/66278a4cc5851a0698f672d9/?version=1
+    size: 4441
+    sha256: 11ea22855694273d328e2d983d09b2f9e8c82ce9c5dcb07a7ed1a4fe52e0ea0b
+archives:
+  BEH:
+    url: https://osf.io/download/ehgbr/?version=1
+    size: 12735326
+    etag: '"257f36d0efb3f8bb53ef09fc3124a8db"'
+    sha256: aad76f50b953318295b3b240749b3be9849af03d30cbd1891e21561ba2295f24
+    members:
+      sub1.mat:
+        compressed: 266606
+        original: 4210624
+        crc: 1835055240
+  NIR:
+    url: https://osf.io/download/uzw2s/?version=1
+    size: 1088168985
+    etag: '"b4a49a13170582cf5f838c8edfc3d0d9-208"'
+    sha256: eff6caefb86ff6c8d15b2028454e57a477353eda8be8088ce10bd507db96e1a2
+    members:
+      sub1_P1.csv:
+        compressed: 11740170
+        original: 33322579
+        crc: 3197982770
+      sub1_P2.csv:
+        compressed: 11891563
+        original: 33192057
+        crc: 4221425608

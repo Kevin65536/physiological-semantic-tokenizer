@@ -19,6 +19,8 @@ The [cross-device rate study](scripts/fit_open_zenodo_record_transport.py) fits 
 
 The [first-day calibration replay](scripts/score_open_zenodo_first_day_anchor.py) evaluates later dates from the same seven participants. The [six-label enrollment study](scripts/fit_open_mi_enrollment_order.py) decodes offline trial order across original motor imagery recordings.
 
+The [visuomotor source pilot](scripts/audit_open_visuomotor_timing.py) verifies the original Curry, Hitachi and joystick event identities for [prestimulus latency prediction](configs/physiology_semantic_tokenizer/open_visuomotor_latency_v1.yaml) and [eight-bit sensor states](configs/physiology_semantic_tokenizer/open_visuomotor_state_packet_v1.yaml).
+
 ## Task navigation
 
 | Task | Start here |
