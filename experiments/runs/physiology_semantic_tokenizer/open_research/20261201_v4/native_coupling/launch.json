@@ -1,0 +1,21 @@
+{
+  "unit": "pst-open-native-coupling-v1.service",
+  "cwd": "/SSD_2/pid-mcm-implementation",
+  "invocation": [
+    "/usr/bin/taskset",
+    "-c",
+    "27",
+    "/SSD_2/pid-mcm-implementation/.venv/bin/python",
+    "/SSD_2/pid-mcm-implementation/experiments/scripts/fit_open_native_coupling.py"
+  ],
+  "environment": {
+    "PYTHONPATH": "/SSD_2/pid-mcm-implementation",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CUDA_VISIBLE_DEVICES": ""
+  },
+  "supervisor": "systemd --user, lingering",
+  "log": "run.log",
+  "resource_reason": "Bounded analytic regularized grid; one physical node-1 CPU to avoid oversubscription."
+}

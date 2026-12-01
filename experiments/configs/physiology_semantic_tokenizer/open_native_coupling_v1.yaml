@@ -1,0 +1,50 @@
+experiment_id: TK-OPEN-NATIVE-COUPLING-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/native_coupling
+source: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/native_spatial
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+task: mental_arithmetic
+target:
+  local: FpzAFz
+  posterior: [OzPOz, OzO1, OzO2]
+  colors: [HbO, HbR]
+  baseline_slots: [0, 2]
+  outcome_slots: [6, 10]
+  unit: relative_Hb_repo_approximation
+  no_shared_optodes: true
+source_features:
+  eeg_slots: [2, 6]
+  hb_slots: [0, 6]
+  degree: 4
+  view: template normalized unit chord
+selection:
+  person_folds: 3
+  inner_folds: 2
+  alpha: [0.01, 0.1, 1, 10]
+  source_weight: [0, 0.125, 0.5, 1]
+  min_nmse_reduction: 0.02
+  positive_people_fraction: 0.75
+  bootstrap_draws: 2000
+  seed: 92107
+estimand: >
+  Predict the event's frontal FpzAFz sensor response minus the mean of three
+  posterior Oz sensor responses, for both Hb colors, using two-second slot
+  means from +7 to +15 seconds. Target values are referenced to their own pre-cue
+  two slots during scoring. Both the target pair and all of its optode-sharing
+  pairs are wholly unavailable to prediction. Only off-target Hb history and raw
+  baseline-referenced EEG descriptors are supplied. Condition is a common covariate.
+mechanism: >
+  Train separate matched EEG kernels from the closest and most distant degree-four
+  template groups. Retain geometry-invariant native mean/SD and all-ordered native
+  EEG models at their full coverage. An independently fitted intact donor
+  control uses disjoint same-participant/record/class events. Compare all fits
+  against an independently trained identical Hb-only kernel floor. Tune EEG/Hb
+  kernel mixing including zero and the ridge penalty jointly on training people.
+detectability: >
+  Before interpreting trial prediction, measure same-record versus wrong-record
+  opposite-half repeatability of the matching measured MA-minus-BL contrast.
+  This measures separate trial averages. Event-level prediction and same-condition
+  donors answer a different question about trial dependence.
+interpretation: >
+  Frozen training-person-only exploratory analysis. The normalized geometry is
+  a sensor layout and the cached signal is offline. Whole-record filtering,
+  shared physiology and measurement effects constrain timing and cortical claims.
