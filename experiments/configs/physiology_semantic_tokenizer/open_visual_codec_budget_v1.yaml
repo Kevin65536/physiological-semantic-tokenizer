@@ -1,0 +1,11 @@
+experiment_id: TK-OPEN-VISUAL-CODEC-BUDGET-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/visual_codec_budget
+visual_parent: open_visual_codec_scale_v1.yaml
+source_parent: open_codec_budget_v1.yaml
+scope: exact registered Visual ordinary-validation clips and retained Visual training calibration; no test/protected signals
+comparison: At each prespecified calibration, replay fixed local, ordered DCT, and temporally permuted DCT at 640 fitted dictionary coefficients plus the same 4 normalization quantities and 12 emitted bits/site/6 s. Use unrestricted whole (7,840 coefficients, same emitted bits) as an expressiveness reference. No model is fitted or selected here.
+rationale: Visual full-rank whole improved both colors after scale sensitivity. Matched rank-4 six-second coarse DCT basis and phase-permuted DCT (DC fixed) distinguish chronological shape from generic word allocation on the new acquisition.
+primary: Within-person centered waveform NMSE, ordered-versus-permuted and ordered-versus-local, also uncentered and signed slope metrics. Report each source/calibration/color and all three held participants. Conditional association with memory is outside this ablation.
+calibrations: [0, 0.5, 1]
+seeds: [1301, 1327, 1361]
+cases: Registered worst reference clip from previous Visual review; read its measured trajectory and conditional failures explicitly.
