@@ -1,0 +1,53 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={DLR 短光路与逐包选码}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{3mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\p}[1]{#1\par}
+\newcommand{\pic}[2]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2mm}}
+\newcommand{\figcaption}[1]{\par{\footnotesize\color{muted}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\newcommand{\tablefit}[1]{\par\begin{center}\small #1\end{center}\par}
+\pagestyle{plain}
+\begin{document}
+\color{ink}
+\sect{DLR 飞行任务 · 固定码本}{短光路参与重建，同一光源的残差编码仍有误差代价}
+\p{近红外仪器在同一时刻记录长、短两种收发距离。本实验研究接收端能否用压缩的短光路波形预测长光路的一部分，再用离散码补足余量。以仪器记录的事件为起点，先按每条光路各自前 6 秒的强度中位数计算光密度变化，再换算为相对氧合与脱氧血红蛋白指标（HbO、HbR）。两种颜色均保留事件后 6 秒的 60 个时间点。}
+\p{9 名参与者共提供 791 段观测。每段最多含 8 条短光路和 17 条长光路，按每条光路独立核查质量后，共有 6,150 个有效短光路片段和 13,397 个有效长光路片段。训练使用按参与者分开的三折和两个初始种子。每折只用训练人员估计码本、回归系数和两种颜色的归一化尺度。}
+\labelp{接收端实际获得什么}
+\p{每包共 42 字节，含 4 位模式编号、25 个 12 位波形码、25 个可用标记和 7 个填充位。同源方案先解出同一光源短光路的双色轨迹，据此预测长光路，再加上残差码解出的轨迹。缺少短光路时，该项在标准化坐标中取零。独立方案直接以相同位数编码长光路。}
+\pic{1}{figures/fixed.png}
+\figcaption{点表示参照误差减去同光源方案误差的逐人平均。向右表示同光源有利，横线为 4,000 次按人重采样的描述性 95\% 区间。最后两行只改变已训练模型的接收端，其余行分别训练。}
+\p{先在每人每条可用光路内计算归一化均方误差（NMSE），再平均光路、颜色和参与者。独立编码为 2.72600，同源残差编码为 2.78842，两者差值为 -0.06242，9 人中有 6 人改善。去掉已训练模型的短光路项，9 人的误差均上升，平均增加 0.13029。该项确实参与了重建；重新训练的独立编码在总体平均上更精确。}
+\src{开放数据 DLR，OSF YXRKE。固定码本、完整性核验与对照表见同级目录 \texttt{dlr\_short\_codec\_v2/}。所有目标均为相对血红蛋白变化。}
+\newpage
+\sect{DLR 飞行任务 · 逐包选择}{同样的 42 字节，逐段选码降低了离线压缩误差}
+\p{发送端看到完整 6 秒观测，分别用预装码本编码并解码，再选择这一段有效长光路双色误差最小的模式。接收端只凭包头选择解码器。预装更多码本增加接收端存储和发送端计算，每段仍发 42 字节。本实验冻结上一页的全部训练结果。}
+\tablefit{\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+接收端预装的方案 & 码本方案数 & 完整波形 NMSE & 去均值 NMSE\\\midrule
+仅独立编码 & 1 & 1.39310 & 1.29939 \\
+独立编码或时间模板 & 2 & 1.38687 & 1.29550 \\
+独立编码或错位短光路 & 2 & 1.38262 & 1.29433 \\
+独立编码或全局短光路 & 2 & 1.37843 & 1.29133 \\
+独立编码或同源短光路 & 2 & 1.38324 & 1.29512 \\
+全部模式 & 5 & 1.37019 & 1.28715 \\
+\bottomrule\end{tabularx}}
+\p{逐包选择按当前段做一次决定，故先对该段所有有效长光路、两种颜色和时间点平均平方误差，再在每人内平均各段和两个种子，最后等权平均 9 人。两页均用训练人群的颜色标准差，但平均次序不同。去均值项先从各光路、各颜色的误差中减去本段时间均值，单独评分波形变化。}
+\pic{1}{figures/selection.png}
+\figcaption{左图比较各参照与同源双方案的逐人误差差，零线右侧为同源有利。右图表示在两种可选码本中，发送端选择第二种的包数占比。fixed 为独立，template 为时间模板，rotated 为错位短光路，global 为全局短光路，local 为同源短光路，full 可选全部五种。}
+\p{同源方案在 965/1,582 个事件与种子组合中被选中。相对只装独立码本，9 名参与者均改善，平均改善 0.00986。两码本之间的公平比较更接近：同源相对错位的平均改善为 -0.00063，相对全局为 -0.00481。数据支持逐包选择的工程用途，同源空间关系的独特收益仍缺少证据。}
+\src{逐包结果见同级目录 \texttt{dlr\_packet\_selection\_v1/summary.json}。6 种策略共 9,492 个包，每包按头字段独立重放。本实验评价完整可见波形的压缩。}
+\end{document}
