@@ -1,0 +1,56 @@
+{
+  "config": {
+    "experiment_id": "TK-OPEN-TASK-GATING-v1",
+    "output": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/task_gating",
+    "parent": "open_task_v1.yaml",
+    "scope": {
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "test": "forbidden",
+      "protected": "forbidden"
+    },
+    "views": [
+      "full",
+      "eeg",
+      "hb"
+    ],
+    "arms": [
+      "dedicated_raw",
+      "dedicated_calibrated",
+      "equal",
+      "constant",
+      "reliability"
+    ],
+    "settings": {
+      "outer_folds": 3,
+      "crossfit_folds": 3,
+      "ridge_penalty_folds": 2,
+      "cal_penalty": 0.01,
+      "gate_penalty": [
+        0.005,
+        0.02,
+        0.1,
+        0.5
+      ],
+      "atypicality_clip_squared": 25
+    },
+    "hypothesis": "The ordered raw descriptor ridge outperformed the phase-pooled temporal network. A small confidence-dependent mixture of cross-fitted ridge experts preserves descriptor order and may handle unusual observations without a high-capacity model.\n",
+    "mechanism": "Each view uses two or three available experts: independent ordered EEG, Hb, or joint ridge. Missing inputs to joint ridge are filled by fitting-coordinate means. Fit probability calibration on held-training-person scores. Equal and learned constant weights control the effects of ensembling and static modality preference. The reliability gate uses the standardized absolute expert margin and feature atypicality, the logarithm of one plus the mean clipped squared train-standardized coordinate. This score quantifies novelty relative to fitting measurements.\n",
+    "selection": "Use three training-person outer folds to select gate regularization by mean subject- and class-balanced NLL. Within every outer fit, learn expert calibration and gating on scores cross-fitted by training person. Within each fit of a score expert, tune ridge on separate nested training folds. Fit all training people before evaluating the reused development people once at three availability views.\n",
+    "decision": "Report BA, macro F1, and calibrated NLL per participant and paired uncertainty against the dedicated, equal and constant controls. A benefit over equal and constant that extends across tasks motivates an independent missing-input repeat. Feature novelty and model confidence do not identify biological signal quality.\n"
+  },
+  "identity": {
+    "experiment": "TK-OPEN-TASK-GATING-v1",
+    "source_summary": "00c0da91c90844a604720955dac80b44a9eec8dca05e9901c70fb3630f581f1f",
+    "source_features": "8cb4123e6d7517b79f41d1a852732e82eb96867ef01d495bc3e80cc215a348a4",
+    "source": "427a800cb0f66f28974f942f54f5e2e829995b636589efa28e94f5f8a955b044",
+    "config": "626351638ca7822b59954863a36d2a3b01a8edea10ff9aa88a45c7fd7bf0bf21"
+  },
+  "head": "9e46eda87dd2808aa35070f7b24c6e82fca9ea5a",
+  "affinity": [
+    27,
+    28
+  ]
+}

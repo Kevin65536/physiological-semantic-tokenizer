@@ -1,0 +1,36 @@
+experiment_id: TK-OPEN-TASK-GATING-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/task_gating
+parent: open_task_v1.yaml
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+views: [full, eeg, hb]
+arms: [dedicated_raw, dedicated_calibrated, equal, constant, reliability]
+settings:
+  outer_folds: 3
+  crossfit_folds: 3
+  ridge_penalty_folds: 2
+  cal_penalty: 0.01
+  gate_penalty: [0.005, 0.02, 0.1, 0.5]
+  atypicality_clip_squared: 25
+hypothesis: >
+  The ordered raw descriptor ridge outperformed the phase-pooled temporal network.
+  A small confidence-dependent mixture of cross-fitted ridge experts preserves
+  descriptor order and may handle unusual observations without a high-capacity model.
+mechanism: >
+  Each view uses two or three available experts: independent ordered EEG, Hb, or
+  joint ridge. Missing inputs to joint ridge are filled by fitting-coordinate means.
+  Fit probability calibration on held-training-person scores. Equal and learned
+  constant weights control the effects of ensembling and static modality preference.
+  The reliability gate uses the standardized absolute expert margin and feature
+  atypicality, the logarithm of one plus the mean clipped squared train-standardized
+  coordinate. This score quantifies novelty relative to fitting measurements.
+selection: >
+  Use three training-person outer folds to select gate regularization by mean
+  subject- and class-balanced NLL. Within every outer fit, learn expert calibration
+  and gating on scores cross-fitted by training person. Within each fit of a score
+  expert, tune ridge on separate nested training folds. Fit all training people
+  before evaluating the reused development people once at three availability views.
+decision: >
+  Report BA, macro F1, and calibrated NLL per participant and paired uncertainty
+  against the dedicated, equal and constant controls. A benefit over equal and
+  constant that extends across tasks motivates an independent missing-input repeat.
+  Feature novelty and model confidence do not identify biological signal quality.

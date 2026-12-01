@@ -1,0 +1,51 @@
+experiment_id: TK-OPEN-TASK-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/task
+source: fixed_expanded_four_site_v1
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tasks:
+  mental_arithmetic: {dataset: eeg_fnirs_single_trial, labels: [BL, MA]}
+  wg: {dataset: simultaneous_eeg_nirs, labels: [BL, WG]}
+tensor: {modalities: [eeg, hb], sites: 4, slots: 15, attributes: 8}
+arms: [late_full, cross_full, late_dropout, cross_dropout, eeg_only, hb_only]
+training:
+  seeds: [1201, 1217]
+  folds: 3
+  epochs: [1, 2, 4, 8, 12, 20, 32]
+  nll_tolerance: 0.005
+  batch: 64
+  width: 24
+  learn_rate: 0.003
+  weight_decay: 0.005
+  clip: 2.0
+  view_probability: [0.6, 0.2, 0.2]
+  ridge: [0.01, 0.1, 1, 10]
+evaluation:
+  bootstrap_draws: 2000
+  seed: 261201
+  practical_ba: 0.02
+  outage_views: [full, eeg, hb]
+  donor: same participant, record and class at disjoint matched event windows
+  denominator: all complete events by person and class, plus a common separate donor subset
+selection: >
+  Group the fixed split's training participants in three folds. From-scratch learned reads
+  receive the same event draws and maximum optimization budget. For each arm choose the
+  earliest epoch within 0.005 nats of its minimum mean held-person normalized class NLL
+  across both initializations. Multimodal NLL uses the declared view mixture; unimodal NLL
+  uses its assigned view. Select EEG/Hb/full ordered raw ridge on the same grouped training
+  people and descriptor order through the retained trace-scaled ridge implementation.
+intervention: >
+  The temporal encoders read eight measured attributes at each of four native sites and
+  fifteen two-second slots. Three ordered five-slot phase means enter each modality logit.
+  Additive and interaction heads have equal learnable parameter counts and identical
+  missing-modality capacity. The interaction adds products of paired latent attributes.
+  Independent categorical event masks hide whole modalities before either encoder.
+endpoint: >
+  Reused development participants provide exploratory person-paired balanced accuracy,
+  macro F1, class-balanced NLL, outage contrasts with dedicated unimodal models, and
+  common-support intact-event vs donor contrasts. View a donor substitution alone as a
+  prediction dependence check; it does not identify anatomical coupling or lag.
+stopping: >
+  Complete both seeds and all arms at the frozen maximum on training folds, select on
+  training people, refit to the selected epoch on the full training population and score
+  fixed public development once. Use the paired evidence to decide whether to test
+  lower label counts, more native sites, or transfer the dropout schedule to a tokenizer.

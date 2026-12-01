@@ -1,0 +1,133 @@
+{
+  "config": {
+    "experiment_id": "TK-OPEN-TASK-v1",
+    "output": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/task",
+    "source": "fixed_expanded_four_site_v1",
+    "scope": {
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "test": "forbidden",
+      "protected": "forbidden"
+    },
+    "tasks": {
+      "mental_arithmetic": {
+        "dataset": "eeg_fnirs_single_trial",
+        "labels": [
+          "BL",
+          "MA"
+        ]
+      },
+      "wg": {
+        "dataset": "simultaneous_eeg_nirs",
+        "labels": [
+          "BL",
+          "WG"
+        ]
+      }
+    },
+    "tensor": {
+      "modalities": [
+        "eeg",
+        "hb"
+      ],
+      "sites": 4,
+      "slots": 15,
+      "attributes": 8
+    },
+    "arms": [
+      "late_full",
+      "cross_full",
+      "late_dropout",
+      "cross_dropout",
+      "eeg_only",
+      "hb_only"
+    ],
+    "training": {
+      "seeds": [
+        1201,
+        1217
+      ],
+      "folds": 3,
+      "epochs": [
+        1,
+        2,
+        4,
+        8,
+        12,
+        20,
+        32
+      ],
+      "nll_tolerance": 0.005,
+      "batch": 64,
+      "width": 24,
+      "learn_rate": 0.003,
+      "weight_decay": 0.005,
+      "clip": 2.0,
+      "view_probability": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "ridge": [
+        0.01,
+        0.1,
+        1,
+        10
+      ]
+    },
+    "evaluation": {
+      "bootstrap_draws": 2000,
+      "seed": 261201,
+      "practical_ba": 0.02,
+      "outage_views": [
+        "full",
+        "eeg",
+        "hb"
+      ],
+      "donor": "same participant, record and class at disjoint matched event windows",
+      "denominator": "all complete events by person and class, plus a common separate donor subset"
+    },
+    "selection": "Group the fixed split's training participants in three folds. From-scratch learned reads receive the same event draws and maximum optimization budget. For each arm choose the earliest epoch within 0.005 nats of its minimum mean held-person normalized class NLL across both initializations. Multimodal NLL uses the declared view mixture; unimodal NLL uses its assigned view. Select EEG/Hb/full ordered raw ridge on the same grouped training people and descriptor order through the retained trace-scaled ridge implementation.\n",
+    "intervention": "The temporal encoders read eight measured attributes at each of four native sites and fifteen two-second slots. Three ordered five-slot phase means enter each modality logit. Additive and interaction heads have equal learnable parameter counts and identical missing-modality capacity. The interaction adds products of paired latent attributes. Independent categorical event masks hide whole modalities before either encoder.\n",
+    "endpoint": "Reused development participants provide exploratory person-paired balanced accuracy, macro F1, class-balanced NLL, outage contrasts with dedicated unimodal models, and common-support intact-event vs donor contrasts. View a donor substitution alone as a prediction dependence check; it does not identify anatomical coupling or lag.\n",
+    "stopping": "Complete both seeds and all arms at the frozen maximum on training folds, select on training people, refit to the selected epoch on the full training population and score fixed public development once. Use the paired evidence to decide whether to test lower label counts, more native sites, or transfer the dropout schedule to a tokenizer.\n"
+  },
+  "identity": {
+    "config_sha256": "259ec9b930f1f619373d5e399066a7f2db534bf5531f1e9538c4dee435373361",
+    "panel": {
+      "schema": "fixed_expanded_four_site_v1",
+      "parent_seed": 17,
+      "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+      "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+      "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+      "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+    },
+    "waveform_sha256": {
+      "train": "d79fbbcebc7214938be4d157769168f13e019d81f27bee44033e83fcfc1dcc68",
+      "validation": "35ab8dfc777fee40c96209f17fe7a0d68e2bb98bcac3c427de1afe4a6a92144e"
+    },
+    "sources": {
+      "experiments/scripts/train_open_task_reader.py": "edcf2b819e190305530771a4999190014e69126c08e94977d8734b8a4bcf5e53",
+      "src/foundation/open_task_reader.py": "1f2bb5368cdcf1cdf1ce5b791d8b6089b44abfaad032e9201ec1f772f7cbe3d8",
+      "experiments/scripts/train_fixed_span_reader.py": "e4f75cfbc396b6e3690f64b3b214154f8cdbde296946977514138aa1cdfd34cc",
+      "experiments/scripts/evaluate_four_stream_readout_capacity.py": "e6691310ef88b126ca5b983d0d1d5e77cd000cba30eff3e9d51fc0ed48fc965a",
+      "experiments/scripts/evaluate_four_stream_tasks.py": "e7967e3eac91834a0fe79bfee772feb036bb6c0b89b69e2fd240565eb8e67e55",
+      "src/foundation/typed_span.py": "48dda2f284eee241526a35f0ce454e1f45cf43ddb40db719ac321ac06e5ad37e"
+    },
+    "head": "352680496f9d7ca4f23c6a10d394d86ecb5eb9ac"
+  },
+  "pid": 4104653,
+  "jobs": 6,
+  "cpu_affinity": [
+    27,
+    28,
+    30,
+    33,
+    34,
+    35
+  ],
+  "omp_threads": "1",
+  "cuda_visible_devices": ""
+}
