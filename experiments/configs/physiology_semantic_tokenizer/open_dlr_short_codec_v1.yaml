@@ -1,0 +1,62 @@
+experiment_id: TK-OPEN-DLR-SHORT-CODEC-v1
+source_contract: open_dlr_source_v5.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_short_codec
+scope:
+  split: train
+  expected_records: ['01', '04', '06', '08', '11', '14', '16', '17', '18']
+  planned_code2_events: 791
+  intent: public_exploratory_grouped_person_out
+  dimensions: {short_paths: 8, long_paths: 17, colors: [HbO, HbR]}
+  excluded_inputs: [test, protected, analysis_derivative, behavioral_labels]
+measurement:
+  recorded_anchor: native_shared_code2_optical_origin
+  reference_seconds: [-6, 0]
+  target_seconds: [0, 6]
+  grid_hz: 10
+  samples: 60
+  endpoint_grid_centering: within_clip_bin_midpoints
+  resampling: linear_between_samples_with_nearest_inside_support_at_edges
+  optical_reference: own_path_own_wavelength_preevent_median_intensity
+  extinction: repository_approximate_relative
+  differential_pathlength: 6
+  maximum_abs_od: 1
+  common_support: bounded_by_same_native_block_pass_all_25_paths_both_wavelengths
+model:
+  packet_bytes: 38
+  mode_bits: 4
+  path_bits: [6, 2, 2, 2]
+  order: lexicographic_by_source_detector_all_shorts_then_all_longs
+  decoder_inputs: packet_and_preinstalled_fold_book_mapping_and_color_scales
+  short_book: shared_short_fit
+  long_book: shared_long_residual_fit_per_mode
+  temporal_basis_rank: 4
+  local_basis_rank: 16
+  decoder_parameters_per_book: 640
+  trained_short_mapping_parameters_per_long_pair: 6
+  wrong_source_rule: rotate_ordered_short_sources_by_four
+  modes: [independent, temporal_template, same_source, wrong_source, global_short]
+  low_rank_template: first_three_DCT_coefficients_per_long_color
+  short_predictor: color_levels_and_backward_own_color_difference_no_extra_intercept
+training:
+  folds: 3
+  paired_seeds: [1201, 1207]
+  max_iterations: 60
+  ridge: 0.01
+  workers: 6
+  weights: equal_person_then_events_and_paths
+evaluation:
+  primary: normalized_full_referenced_long_waveform_MSE_by_person
+  secondary: [within_clip_centered_MSE, end_minus_start_MSE, short_association, residual_association]
+  common_scale: two_color_long_variance_on_each_fold_fit_people
+  fixed_decoder_interventions: [no_short_predictable_term, wrong_short_reference]
+  positive_min_fraction: 0.75
+  minimum_mean_nmse_gain: 0.02
+  bootstrap_draws: 4000
+  bootstrap_seed: 6084
+  cases: first_seeded_random_and_max_independent_waveform_error_in_common_held_records
+interpretation: >
+  Offline relative Hb compression from fully visible optical windows. The
+  pre-event intensity reference defines the encoded target and is never sent
+  to the decoder. Across candidate modes no unencoded source amplitude or
+  receiver-side source sample is available. Distortion refers to relative
+  changes and receives no biological source or neural isolation interpretation.

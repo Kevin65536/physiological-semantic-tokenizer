@@ -1,0 +1,32 @@
+experiment_id: TK-OPEN-DLR-DETECTABILITY-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_detectability
+parent_contract: open_dlr_coupling_v1.yaml
+source: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_coupling
+scope:
+  representation: retained_public_DLR_descriptors_and_out_of_fold_predictions
+  split: train
+  endpoint: shared_raw_long_at_S1_D1_and_S1_D6
+  participants: 9
+  matched_events: 758
+simulation:
+  drives: [paired_theta, scrambled_theta, paired_late_short]
+  additive_powers: [0.02, 0.05, 0.10, 0.20]
+  seeds: [26120201, 26120202, 26120203, 26120204, 26120205, 26120206, 26120207, 26120208, 26120209, 26120210, 26120211, 26120212, 26120213, 26120214, 26120215, 26120216]
+  envelope: [[0.20, -0.20], [0.90, -0.90], [1.00, -1.00], [0.55, -0.55]]
+  scale: event-average additive mean square with unperturbed fitting-cell SD and an RMS-one signed two-color envelope
+  background: unchanged measured late long Hb on the original support
+  short_driver: linear score of the associated measured late short bins, used only in synthetic target construction
+  scrambled_driver: independently drawn one-to-one assignment within original person, block and phase, disjoint on both clocks
+inference:
+  refit: original nested participant folds, independent regularizer and mixing selection for every path, arm and constructed endpoint
+  main_references: [history, history_capacity, donor]
+  secondary_references: [wrong_geometry, early_donor_test, early_reverse_test]
+  minimum_nmse_reduction: 0.02
+  minimum_people_fraction: 0.75
+  intervals: original 4000-draw percentile bootstrap across independent participants per scenario and contrast
+  interpretation: >
+    Sensitivity to the specified planted linear alternatives on the retained
+    measurement background. Unperturbed outcomes can contain unobserved effects.
+    Matched permutations and measured short outcomes are conditional stress
+    controls. Varying constructed directions reuses the same nine people.
+    The observed frequencies are not prospective power or proof of a mechanism.

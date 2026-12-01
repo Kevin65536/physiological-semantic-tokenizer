@@ -1,0 +1,9 @@
+experiment_id: TK-OPEN-DLR-SHORT-CODEC-v2
+predecessor: open_dlr_short_codec_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_short_codec_v2
+source_contract: open_dlr_source_v5.yaml
+scope: {split: train, planned_subjects: 9, planned_events: 791, role: exploratory_grouped_person}
+amendment: The v1 all-path requirement removed two entire participants before fitting. Preserve the original temporal, intensity, gain, geometry and OD quality tests separately for each pair. Retain every planned event. Score only measured paths. No class labels, test or protected records.
+packet: {bytes: 42, header_bits: 4, data_bits: 300, measured_path_flags: 25, padding_bits: 7}
+prediction: The receiver reads the short path words and masks from the packet itself. If a local or rotated reference is absent, its contribution is zero in standardized coordinates. Global reference is an average over available decoded short paths. All methods transmit identical availability flags. The codec represents relative Hb changes from the encoder's pre-event intensity reference.
+scoring: Participant-equal, then equally weighted supported path/color scores. Primary comparisons on available long paths. Additional common-support comparison requires the local and rotated references both present. Two colors and whole/centered scores reported separately. Registered practical margin, paired seeds, person folds, iteration count, codebooks and controls held from v1.
