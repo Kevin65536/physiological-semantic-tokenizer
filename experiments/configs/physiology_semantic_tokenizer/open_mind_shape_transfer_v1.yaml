@@ -1,0 +1,14 @@
+experiment_id: TK-OPEN-MIND-SHAPE-TRANSFER-v1
+parent: direction_vendor_v5_1
+parent_summary_sha256: f6936d01672ff733036f0c05d8a77eada448fe378cae3447f085d51e18b40242
+source: hb_factorized/fits/mental_arithmetic
+source_seeds: [1301, 1327, 1361]
+duration: Six complete one-second native optical means at 5.5 through 11.5 s after each direction marker, eight optically qualified sites per trial. Use the parent's exact participant partitions and common trials.
+shape: Remove the six-bin mean separately for each color and divide by that color's within-clip RMS. Score only paired shapes with both colors nonconstant. Source prototypes are averaged in six groups of ten samples and transformed by the same rule. No concentration scale, measured amplitude or level is transmitted.
+rate: One of sixteen shapes per qualified site and event, four bits at a known slot. Pack two identifiers per byte and verify reconstruction from stored bytes.
+controls: [frozen_arithmetic, permuted_source_time, fitted_mind_joint, fitted_mind_separate]
+permutation: [0, 3, 1, 4, 2, 5]
+local_training: Train 16 joint shape centroids, and separately 4 per color for 16 possible color pairs, on MIND fitting people only. Equal weight per fitting participant and normalize centroid shapes to unit RMS.
+primary: Paired participant reduction in two-color normalized shape MSE versus permuted frozen source prototypes; independently fitted same-rate alternatives characterize the cost of transfer. Also report mean shape correlation, coverage and occupied families. Average by slot within event, class within half, run and participant, then seeds within participant.
+replication: Align independently seeded codebooks by minimum total prototype waveform distance. Compare measured cross-seed assignment agreement to the product of assignment marginals within participant, run, direction and site slot. Use all three seed pairs.
+interpretation: Late measured relative-Hb shape retention with one-second resolution. No absolute concentration, full 10-Hz waveform recovery, direction discrimination or multimodal coupling is inferred.
