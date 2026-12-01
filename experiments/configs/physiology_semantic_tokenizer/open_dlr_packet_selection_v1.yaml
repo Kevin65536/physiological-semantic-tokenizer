@@ -1,0 +1,16 @@
+experiment_id: TK-OPEN-DLR-PACKET-SELECTION-v1
+parent: dlr_short_codec_v2
+parent_verification_sha256: 802588788721b4188eabaade703278aea7a9a0795af3dafcf0b9084725ebba26
+output: dlr_packet_selection_v1
+scope: Reuse all completed v2 grouped-person held clips and both frozen seeds. Offline lossy compression of the complete 6-second window. No EEG, labels, raw data access, new fitting or data exclusions.
+packet_bytes: 42
+modes:
+  fixed: [independent]
+  local: [independent, same_source]
+  rotated: [independent, wrong_source]
+  global: [independent, global_short]
+  template: [independent, temporal_template]
+  full: [independent, temporal_template, same_source, wrong_source, global_short]
+distortion: Mean squared reconstruction error of every finite long-path sample, using its training fold's two color scales. Each packet is one decision. Ties choose the first declared mode. Average events within person, seeds within person, then people equally. Report within-window centered error separately.
+primary: Local-reference policy versus rotated-reference and global-reference policies, each with two installed residual books and identical payload. Contrast against a two-book temporal template and the fixed independent codec. Full inventory is a descriptive capacity check.
+interval: Unadjusted descriptive paired-person percentile interval, 4000 draws, seed 61026.

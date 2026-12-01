@@ -9483,6 +9483,12 @@
       "label": "MIND 全体厂商光学与双设备事件核验",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/mind/vendor_source_qualification_v5_1/public_summary.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_dlr_packet_selection",
+      "label": "固定载荷下逐包选择短光路码本的回放",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_packet_selection_v1/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22661,7 +22667,7 @@
       "execution": "running",
       "scientific_verdict": "unreviewed",
       "analysis_intent": "exploratory",
-      "summary": "DLR 的真实早期 EEG 未改善长光路预测。同光源短通道能够解释部分长光路变化，但在传输位数相等时，残差码的平均重建误差高于独立编码。MIND 已从厂商原始文件核验两种模态、辅助通道和事件时钟。",
+      "summary": "DLR 的真实早期 EEG 未改善长光路预测。同光源短光路对长光路重建有贡献。发送端在固定 42 字节内逐段选择码本改善 9 人的离线重建，但双码本对照未显示同光源位置的优势。MIND 已从厂商原始文件核验两种模态、辅助通道和事件时钟。",
       "evidence_ids": [
         "e.open_v5_protocol",
         "e.open_v5_mind_source",
@@ -22671,14 +22677,15 @@
         "e.open_v5_dlr_coupling",
         "e.open_v5_dlr_masked_codec",
         "e.open_v5_dlr_detectability",
-        "e.open_v5_mind_native_optical_census"
+        "e.open_v5_mind_native_optical_census",
+        "e.open_v5_dlr_packet_selection"
       ],
       "supersedes": [],
       "depends_on": [
         "main.open_research_v4"
       ],
       "headline": false,
-      "updated_at": "2026-12-02T01:16:00+08:00",
+      "updated_at": "2026-12-02T02:10:00+08:00",
       "next_step": "在完整原始 EEG 到位后核对双模态共同支持，完成预设的方向判别、早期 EEG 和供体预测及眼动、肌电和心电对照。"
     }
   ]
