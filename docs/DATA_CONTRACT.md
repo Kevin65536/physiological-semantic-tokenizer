@@ -103,6 +103,10 @@ full task time support, and a separated voltage excursion. The loader retains
 a reason when this evidence is unavailable. Within-device task order and elapsed
 time enter a separate nuisance diagnostic only when both header clocks
 agree on the visit chronology. Absolute acquisition metadata remain internal.
+The [exported-file rank audit](../experiments/scripts/audit_open_cmx_context_header_rank.py)
+compares relative ordering independently within each device's files and tests
+its association with task labels on the same held blocks. This ordering
+describes the published file headers.
 `load_cmx_context_optical_record` checks the same cohort contract and reads
 only the selected optical signal and its sidecars for temporal morphology studies.
 
