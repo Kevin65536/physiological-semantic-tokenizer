@@ -1,0 +1,60 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,graphicx,booktabs,tabularx,array,hyperref}
+\setmainfont{Liberation Sans}
+\setCJKmainfont[BoldFont={Noto Sans CJK SC Bold}]{Noto Sans CJK SC}
+\hypersetup{pdfencoding=auto,colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={单比特双色关系的跨仪器实测}}
+\definecolor{ink}{HTML}{17262D}
+\definecolor{teal}{HTML}{006B68}
+\definecolor{muted}{HTML}{405963}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.13}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\vspace*{1mm}{\color{teal}\small\bfseries #1}\par\vspace{2mm}{\color{ink}\LARGE\bfseries #2}\par\vspace{3mm}}
+\newcommand{\labelp}[1]{\par\vspace{1mm}{\large\bfseries\color{teal}#1}\par}
+\newcommand{\p}[1]{#1\par}
+\newcommand{\pic}[2]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2}\end{center}\vspace{-2mm}}
+\newcommand{\figcaption}[1]{\par{\footnotesize\color{muted}#1}\par}
+\newcommand{\src}[1]{\par\vfill\noindent\textcolor{teal}{\footnotesize 保留证据}\quad{\footnotesize\color{muted}#1}\par}
+\newcommand{\tablefit}[1]{\par\begin{center}\small #1\end{center}\par}
+\pagestyle{plain}
+\begin{document}
+\color{ink}
+\sect{跨仪器双色形态 · 原型迁移}{MIND 中有利的双色配对结构，在 DLR 长短光路上均反转}
+\p{同一测点的氧合与脱氧血红蛋白（HbO、HbR）在六秒内可以同向或反向变化。MIND 本地实验已确认，以真实配对训练的 16 个联合原型，比保持两色边际轨迹但打乱配对的同容量模型更能重建真实形态。本实验冻结全部原型，考察这种优势能否跨仪器保留。}
+\p{MIND 训练样本为 13 人、7,680 个有效位点片段。评估包括另外 6 名 MIND 参与者、DLR 飞行任务 9 人和 CMx 心算任务 20 人。MIND 使用方向提示后 5.5 至 11.5 秒的光学均值，DLR 使用原生共同事件后 0 至 6 秒，CMx 沿用公开开发组中已冻结的六秒片段。三库各取六个一秒均值，每色去除本段时间均值并除以本段均方根幅度。评价对象是归一化形态。}
+\tablefit{\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+实测面板 & 参与者 & 可评分片段 & 双色同向（\%） & 平均双色相关\\\midrule
+MIND 留出 & 6 & 1,920 & 4.64 & -0.745 \\
+DLR 长光路 & 9 & 13,397 & 61.00 & +0.178 \\
+DLR 短光路 & 9 & 6,150 & 71.36 & +0.348 \\
+CMx 公开开发 & 20 & 4,321 & 31.56 & -0.313 \\
+\bottomrule\end{tabularx}}
+\p{同向指六对实测均值的相关系数非负。MIND 和 DLR 在每段内平均可用光路，再平均事件和参与者。CMx 先在每个位点内平均各段，再平均位点和参与者。CMx 原有 4,640 段，其中 5 人的 319 段两种颜色均恒定，形态分母为零。三库的方向和幅度都按各自已核验的观测变换保留。}
+\pic{1}{figures/transport.png}
+\figcaption{每个点是 1 名 DLR 参与者，长、短光路分别汇总。横坐标为参照误差减去原 MIND 联合码本误差，负值表示参照更准。菱形为逐人均值。MIND 错配、分色和心算码本都采用每个有效片段 4 位。}
+\p{在 MIND 上，真实与错配训练的误差分别为 0.52261 和 0.79010。移到 DLR 后，长光路变为 1.02498 和 0.62161，短光路变为 1.14716 和 0.65030。两种距离均有 9/9 人出现反转。不同仪器所得双色相关分布的差异为改造码本提供了具体依据，分布差异本身尚不能确定生理或仪器成因。}
+\src{\texttt{mind/shape\_color\_pairing\_v1/summary.json} 与 \texttt{dlr\_shape\_transport\_v1/summary.json}。MIND v4.0.0（CC BY-NC 4.0），DLR OSF YXRKE（CC BY 4.0），CMx7-MM ds007554 v1.0.0（CC0）。}
+\newpage
+\sect{跨仪器双色形态 · 4 位重新分配}{一位记录双色关系能改善跨库重建，但会损失本库细节}
+\p{发送端先判断 HbO 与 HbR 的六点相关系数是否为负。若为负，在编码时将 HbR 反号，让全部训练片段朝同一方向对齐，再从八个训练原型中选择最近的一项。高位记录原始关系，低三位记录原型编号。接收端读出原型并按高位恢复 HbR 方向。每个有效片段仍为 4 位，接收端保存 $8\times6\times2=96$ 个原型数值，普通 16 原型模型为 192 个。}
+\tablefit{\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+编码方法，形态误差越低越好 & MIND & DLR 长 & DLR 短 & CMx\\\midrule
+MIND 原生 16 个联合原型 & 0.52261 & 1.02498 & 1.14716 & 0.73600 \\
+实测符号位与八个形态 & 0.67965 & 0.62572 & 0.65079 & 0.48020 \\
+同八种形态，自由选符号 & 0.67391 & 0.61506 & 0.64042 & 0.47389 \\
+普通八原型，推理时允许反号 & 0.67385 & 0.70605 & 0.70912 & 0.64211 \\
+MIND 分色各四个原型 & 0.83026 & 0.54336 & 0.56764 & 0.44280 \\
+冻结的心算双色码本 & 0.90046 & 0.43833 & 0.48410 & 0.25170 \\
+\bottomrule\end{tabularx}}
+\p{形态均方误差先平均同一位点两种颜色和六个时间点，再按上一页的层次汇总。训练仅使用 MIND 训练人群。DLR 曾用于发现迁移反转，CMx 的同一公开开发组在 v4 已用于其他压缩端点，本次在检验新编码之前固定输入、模型及比较。}
+\labelp{相对原 MIND 联合码本的收益与代价}
+\p{显式传输关系符号后，DLR 长光路平均误差降低 0.39926，按人的 95\% 区间为 $[0.32896,0.47248]$。短光路降低 0.49638，区间为 $[0.42042,0.57251]$。CMx 降低 0.25580，20 人中 19 人改善，区间为 $[0.20237,0.31331]$。MIND 本地误差却增加 0.15705，6 人均退化。区间按人重采样 4,000 次，两个 DLR 面板共用同一组 9 人。}
+\p{另一个对照使用完全相同的八个原型，允许发送端自由选择是否反转 HbR，以最小化整段形态误差。它在四个面板都略优于强制保留实测符号的编码，符号一致率为 93.37\% 至 96.70\%。显式关系位在 77,364 个“位点片段与种子”的独立字节重放中全部恢复了实测符号。两者量化了准确记录关系符号与最小化整段误差之间的取舍。}
+\p{冻结的心算码本在 DLR 与 CMx 三个外部面板上仍有最低的形态误差，MIND 原生联合码本在本库最准确。不同观测条件下，追踪双色关系和重建整体波形这两项用途需要分别选择编码。}
+\src{\texttt{hb\_shape\_polarity\_v1/summary.json}、本地逐人对照及四位字节回放。独立单元为参与者，位点片段数和三个训练种子均未作为独立人数。}
+\end{document}

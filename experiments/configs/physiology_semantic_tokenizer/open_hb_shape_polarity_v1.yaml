@@ -1,0 +1,12 @@
+experiment_id: TK-OPEN-HB-SHAPE-POLARITY-v1
+motivation: The intact MIND joint four-bit code beat equal-capacity mispaired training locally but lost to it on all nine DLR participants. Compare explicit allocation to the observed sign of the within-window HbO/HbR correlation.
+parents: {mind: 3a00ca73f9af6ea6d33288b6001045215d646c76c209cb1f83ff7752d33662be, dlr: 86da4e13d3d699f631c0da453bcbc27f6739a84e1be9bec5f711956c4d0b0f99}
+scope: Train only on the registered 13 MIND fitting participants. Freeze all three seeds and evaluate on the 6 MIND held people, all 9 DLR people with long and short paths separate, and the original public CMx7-MM development assessment ledger. CMx is prospective for this mechanism and has been examined in v4 for different questions. No new raw acquisition or selection on target people.
+format: Four bits at a known slot. The high bit is one if the measured six-bin color correlation is negative, zero otherwise. Flip HbR by that bit to canonicalize the training example, learn eight 6-by-2 prototypes, normalize them and orient each to nonnegative color correlation. The three low bits encode the nearest canonical prototype. The receiver restores the sign using only the high bit.
+controls: Original sixteen MIND joint shapes, sixteen separately combined MIND shapes, and frozen mental-arithmetic shapes. For identical decoder size compare a nearest-of-sixteen reconstruction from the same eight reflected templates with unconstrained sign, and eight ordinary MIND templates with free reflection at inference. Freeze all books and target coordinates before scoring.
+endpoints: Participant-equal full shape MSE, mean waveform correlation, squared error in within-window HbO/HbR correlation, and sign agreement. MIND/DLR average slots within event then events within person. CMx follows its original clip-within-site, site-within-person rule. Average model seeds within person. Preserve all planned and scorable slots, including flat colors. Only normalized shape is reconstructed; report packet length and verify every decoded payload.
+budget: Three parallel one-thread MIND fits, one per source seed [1301,1327,1361]. Twelve-center or higher-rate replacements are outside this comparison.
+cmx_receipts:
+  summary.json: 72a85cdc7a3259476b23a8f9449de0f7a464534b3945fbf586f84016080db1ee
+  assessment_clips.npz: b6adf2d692a2a1c4ec4f1a1e829797c636c9a5f3de77552eac1c5eae15224faa
+  assessment_support.csv: f8323a47f4d3a7d586eff692bc6d511872c7226c2b86a9bcb627317526363e1d

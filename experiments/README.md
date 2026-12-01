@@ -7,6 +7,8 @@ come from the [project registry view](../docs/PROJECT_STATUS.md).
 
 The [open research protocol](configs/physiology_semantic_tokenizer/open_research_v4.yaml) links the versioned branch designs. The two-color trajectory codec, missing-instrument task reader and forecast-dispersion entrypoints are [Hb shape](scripts/train_open_hb_shape.py), [task reader](scripts/train_open_task_reader.py) and [strict n-back dispersion](scripts/train_open_dispersion.py). Their targeted suites are [Hb](../tests/test_open_hb_shape.py), [task](../tests/test_open_task_reader.py) and [dispersion](../tests/test_open_dispersion.py).
 
+The [MIND and DLR research protocol](configs/physiology_semantic_tokenizer/open_research_v5.yaml) leads to the [device-qualified MIND fits](scripts/train_open_mind_direction.py), [same-rate optical shape comparisons](scripts/score_open_mind_shape_transfer.py), [external transfer](scripts/score_open_dlr_shape_transport.py), and [four-bit color-sign model](scripts/fit_open_hb_shape_polarity.py). The [MIND input and inference tests](../tests/test_open_mind_direction.py) and [sign-bit packet tests](../tests/test_open_hb_shape_polarity.py) exercise the relevant contracts.
+
 ## Task navigation
 
 | Task | Start here |

@@ -9555,6 +9555,12 @@
       "label": "冻结 MIND 形态原型向 DLR 的跨仪器检验",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_shape_transport_v1/summary.json",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v5_shape_polarity",
+      "label": "四位编码显式传输双色相关符号的跨仪器比较",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/hb_shape_polarity_v1/summary.json",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22764,6 +22770,57 @@
       "headline": false,
       "updated_at": "2026-12-02T02:54:00+08:00",
       "next_step": "检验在 4 位中显式分配双色关系的方向位能否改善跨仪器可迁移性，并测量本地形态精度代价。"
+    },
+    {
+      "state_id": "main.open_research_v5@2026-12-02.reviewed",
+      "entity": "main.open_research_v5",
+      "label": "独立同步运动想象和光学干扰对照",
+      "track": "main",
+      "order": 294,
+      "entity_kind": "aggregate",
+      "execution": "completed",
+      "scientific_verdict": "mixed",
+      "analysis_intent": "exploratory",
+      "summary": "在 MIND，四位联合形态码保留同窗双色 Hb 关系。真实配对训练优于等容量错配，但冻结后在 DLR 反转。一位传输实测相关符号改善同一 MIND 编码器向 DLR 和 CMx 的迁移，代价是本库形态误差增大；既有心算码在两外库仍更准确。双模态方向识别、实际供体和强历史预测均未支持稳定的试次 EEG 增益。DLR 逐段选码改善固定 42 字节的离线重建。",
+      "evidence_ids": [
+        "e.open_v5_protocol",
+        "e.open_v5_mind_source",
+        "e.open_v5_mind_direction",
+        "e.open_v5_dlr_alignment",
+        "e.open_v5_mind_optical_qc",
+        "e.open_v5_dlr_coupling",
+        "e.open_v5_dlr_masked_codec",
+        "e.open_v5_dlr_detectability",
+        "e.open_v5_mind_native_optical_census",
+        "e.open_v5_dlr_packet_selection",
+        "e.open_v5_mind_native_inputs",
+        "e.open_v5_mind_results",
+        "e.open_v5_mind_schedule",
+        "e.open_v5_mind_lag_state",
+        "e.open_v5_mind_history_residual",
+        "e.open_v5_mind_shape_transfer",
+        "e.open_v5_mind_color_pairing",
+        "e.open_v5_mind_shape_forecast",
+        "e.open_v5_mind_shape_calibration",
+        "e.open_v5_mind_shape_transition",
+        "e.open_v5_dlr_shape_transport",
+        "e.open_v5_shape_polarity"
+      ],
+      "supersedes": [
+        "main.open_research_v5@2026-12-01.running"
+      ],
+      "depends_on": [
+        "main.open_research_v4"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T03:02:00+08:00",
+      "next_step": "新的联合建模研究应针对能独立区分试次脑电与提示、系统活动和光学历史的测量条件，另行复核实际任务序列及两台设备的原生时钟。",
+      "outcome_counts": {
+        "mind_held_people_better_shape_with_native_color_pairing": 6,
+        "dlr_held_people_worse_long_shape_with_frozen_mind_pairing": 9,
+        "cmx_people_better_shape_with_explicit_sign_vs_mind_joint": 19,
+        "mind_people_worse_shape_when_reallocating_one_bit_to_sign": 6
+      }
     }
   ]
 }

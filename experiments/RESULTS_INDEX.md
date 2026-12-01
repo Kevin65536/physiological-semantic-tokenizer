@@ -54,6 +54,9 @@ The [EEG frozen-decoder run](runs/physiology_semantic_tokenizer/eeg_frozen_decod
 
 [开放研究协议](configs/physiology_semantic_tokenizer/open_research_v4.yaml)串联不同问题的实测证据。[等码率与参数的时间结构对照](runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_budget/summary.json)及[跨任务词表复验](runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_transfer/summary.json)评价双色轨迹。[同词表的任务读出](runs/physiology_semantic_tokenizer/open_research/20261201_v4/codec_utility/summary.json)比较压缩后的双模态输入与原始有序读出。[时滞训练与来源替换](runs/physiology_semantic_tokenizer/open_research/20261201_v4/lag/summary.json)和[按被试校准的 n-back 区间](runs/physiology_semantic_tokenizer/open_research/20261201_v4/dispersion_calibration/summary.json)分别检验 EEG 对测量值与预测误差的贡献。 独立心算采集的[预设主要比较](runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_transfer/codec/summary.json)和[等参数次要比较](runs/physiology_semantic_tokenizer/open_research/20261201_v4/cmx_transfer/budget/summary.json)分别保留校准及逐人证据。[九页中文报告](runs/physiology_semantic_tokenizer/open_research/20261201_v4/report_v1/report.pdf)汇总本阶段的实测结果。[五页补编](runs/physiology_semantic_tokenizer/open_research/20261201_v4/report_supplement_v1/report.pdf)对照同词表效用、独立采集的任务与重复记录、实际传输位数和运动想象的双侧复测。
 
+
+The v5 public research reports cover [MIND direction and timing](runs/physiology_semantic_tokenizer/open_research/20261201_v5/report_mind_v1/report.pdf), [measured shape families and future-state prediction](runs/physiology_semantic_tokenizer/open_research/20261201_v5/report_mind_shape_atlas_v1/report.pdf), [fixed-rate DLR telemetry](runs/physiology_semantic_tokenizer/open_research/20261201_v5/report_dlr_packet_v1/report.pdf), and [cross-instrument transfer of the color relationship](runs/physiology_semantic_tokenizer/open_research/20261201_v5/report_shape_transport_v1/report.pdf). Each report identifies its measurement, model and score sources.
+
 ## Git reading package and local archive
 
 Git keeps the linked conclusions, endpoint/comparison tables, compact run and
