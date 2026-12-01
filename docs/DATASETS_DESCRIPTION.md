@@ -67,6 +67,15 @@ timestamps determine each fNIRS sample grid. This project records the
 published BIDS phase and includes the original sensor pair identities.
 [Publisher data descriptor](https://doi.org/10.1038/s41597-026-08125-y) · [Pinned OpenNeuro release](https://doi.org/10.18112/openneuro.ds007554.v1.0.0) · [Pinned mirror and original README](https://nemar.org/dataset/on007554) · [Project input contract](DATA_CONTRACT.md#cmx7-mm-public-native-release)
 
+## DLR simulated flight public raw release
+
+Hamann et al. recorded EEG and optical signals during simulated flight. Native
+EEG uses BrainVision at 500 Hz. Native fNIRS uses continuous-wave dual-wavelength
+amplitude with optode geometry and short source–detector pairs. The authors used
+the short distances as regressors in their hemodynamic analysis. The repo uses
+the published raw modalities and keeps their recorded stimulus codes separate
+from the release's derivative event coordinates. [Original study](https://doi.org/10.3389/fphys.2026.1893570) · [CC BY 4.0 OSF release](https://doi.org/10.17605/OSF.IO/YXRKE)
+
 ## 数据集总览
 
 | 数据集名称 | 包含的模态 | 被试数量 | 刺激素材类型 | 任务类型 | 采样率 | 标签类型 | 说明文件 |

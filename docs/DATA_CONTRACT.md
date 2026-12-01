@@ -49,6 +49,33 @@ Read the original dataset documentation listed in
 [`DATASETS_DESCRIPTION.md`](DATASETS_DESCRIPTION.md) before changing a loader
 or interpreting units, task labels, timing, or licensing.
 
+## DLR raw paired optical-distance release
+
+The [pinned source contract](../experiments/configs/physiology_semantic_tokenizer/open_dlr_source_v5.yaml)
+owns the CC BY 4.0 OSF archive identities, exact public member roles, candidate
+scope and clock tolerances. Its [input receipt](../experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_coupling/input/source_manifest.json)
+owns the acquired and rejected recording identities. The native loader verifies
+that receipt, the member checksums and the registered public train scope before
+opening a waveform. Grouped person folds inside that scope supply exploratory
+held-person scores. Header calendar fields and the downloaded signal files stay
+local.
+
+The [native entry](../src/data/dlr_native.py) returns six calibrated scalp
+voltages in µV with their original EEG grid. It returns positive and finite
+optical support separately from dual-wavelength intensity at each native
+source–detector pair. Distance classes come from SNIRF optode coordinates in
+millimetres. Long measurements retain the associated short detector at the
+same source when it exists. Optical amplitudes retain the published continuous-wave
+signal coordinate. A downstream concentration transform or nuisance regression
+requires its own stated unit, geometry and calibration.
+
+The adapter fits the cross-device affine clock on shared raw S2 markers and
+checks the fitted map on S8, with S1 and S8 bounding the registered native
+blocks. Unpaired anchors retain an explicit count and block-relative support
+where available. An S2 code identifies a repeated released event. The raw
+release has no verified per-event command identity or n-back label map for this
+scope.
+
 ## CMx7-MM public native release
 
 The [public acquisition contract](../experiments/configs/physiology_semantic_tokenizer/open_cmx_source_v1.yaml)

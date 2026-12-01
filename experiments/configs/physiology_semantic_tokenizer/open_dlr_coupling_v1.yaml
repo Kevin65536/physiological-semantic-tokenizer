@@ -1,0 +1,61 @@
+experiment_id: TK-OPEN-DLR-COUPLING-v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_coupling
+source:
+  DOI: 10.17605/OSF.IO/YXRKE
+  license: CC BY 4.0
+  role: public exploratory train only
+  accepted_pseudonyms: ['01', '03', '04', '05', '06', '08', '11', '14', '16', '17', '18', '19', '20']
+  recorded_events: same-code EEG S2 and SNIRF 2
+  published_protocol_commands: 104
+timing:
+  early_eeg: [0, 1, 2]
+  eeg_reference: [-2, -1, 0]
+  optical_history: [-6, -4, -2, 0]
+  optical_late_target: [2.25, 4.25, 6.25, 8.25, 10.25]
+  optical_pre_control_history: [-10, -8, -6, -4]
+  optical_pre_control_target: [-4, -2, 0]
+  complete_episode: [-10, 10.25]
+  max_clock_mismatch_seconds: 0.2
+features:
+  frontal_eeg: [F3, Fz, F4]
+  remote_eeg: [P3, Pz, P4]
+  primary_long: [[1, 1], [1, 6]]
+  primary_short: [1, 8]
+  band_hz: [4, 8]
+  relative_mbll_assumed_dpf: 6
+  max_abs_od: 1.0
+  max_eeg_robust_peak_uv: 250
+  max_eeg_delta_uv: 125
+  short_mm: [5, 15]
+  long_mm: [20, 50]
+fitting:
+  outer_folds: 3
+  inner_folds: 2
+  kernels: [0, 0.125, 0.5, 1]
+  alpha: [0.01, 0.1, 1, 10]
+  minimum_event_pairs_per_person: 16
+  minimum_people: 8
+  minimum_nmse_gain: 0.02
+  positive_participant_fraction: 0.75
+  bootstrap_draws: 4000
+  bootstrap_seed: 261201
+protocol: >
+  Record and qualify all permitted marked participants by source geometry and native
+  clocks before fitting. Stimulus code 2 defines repeated acquisition events.
+  Publisher command semantics and intended counts are retained separately.
+  The late primary target is baseline-referenced relative Hb in the two stated
+  long hardware paths. Score pair, color and time separately before averaging.
+  Disjoint intact cross-event donors come from the same person, block and phase.
+  Both clocks require the complete planned episode. The maximum qualified clock
+  disagreement must be less than the gap between EEG cutoff and late Hb target.
+  Forecasts use only past long and short measurements, per-event early EEG and
+  common block-phase covariates. Candidate contrasts are against pure Hb, equal
+  capacity Hb, independently trained donor EEG, and equal-size remote EEG.
+  A fixed fitted frontal model also receives a held EEG donor or reversed
+  within-event order as inference interventions. The future short target and
+  pre-event time-reversal control are separate fitted endpoints. The nuisance
+  sensitivity uses projected long Hb, subtracting the local short prediction
+  learned on fitting participants' pre-event bins. Held future short values enter
+  that scoring transform only. The primary remains raw measured long Hb.
+  All qualified long paths form a secondary sensor-level inventory. No model
+  inference uses block labels from the hand-edited optical derivative.

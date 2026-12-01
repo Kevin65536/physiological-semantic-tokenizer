@@ -1,0 +1,46 @@
+experiment_id: TK-OPEN-DLR-SOURCE-v5
+dataset: dlr_osf_yxrke
+source_qc: open_dlr_alignment_v1.yaml
+provider: OSF
+deposition_doi: 10.17605/OSF.IO/YXRKE
+article_doi: 10.3389/fphys.2026.1893570
+license: CC BY 4.0
+root: data/DLR_OSF_yxrke_raw_v1
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v5/dlr_coupling/input
+scope:
+  split: train
+  intent: public exploratory grouped held-people folds inside train
+  candidate_people: ['01','03','04','05','06','08','11','14','16','17','18','19','20']
+  independently_ineligible: ['02']
+  roles: [vhdr, vmrk, nirs, eeg]
+  forbidden: [test, protected, demographic, MATLAB_stimuli, derivative_markers, auxiliary_signal_decoding, absolute_participant_dates_in_evidence]
+directory_sha256:
+  eeg: d8c0cb76b49b9ebc28757338a55958dee1da8755ca591314c45847abc4833ef2
+  nirs: 6c9334ea1d09f8f890df51fa7c71ce0efb369cdf2f73abc8746ba9858440bce8
+caps:
+  wire_total_max_bytes: 2446056564
+  expanded_total_max_bytes: 4002036920
+  range_chunk_bytes: 8388608
+  workers_max: 4
+native:
+  rate_eeg_hz: 500
+  eeg_channels: [F3, Fz, F4, P3, Pz, P4]
+  wavelengths_nm: [760, 850]
+  distance_short_mm: [5, 15]
+  distance_long_mm: [20, 45]
+  optical_input: continuous_wave_amplitude
+alignment:
+  fit_code: S 2
+  held_code: S 8
+  block_start_code: S 1
+  expected_eeg_fit_counts: [87, 88]
+  expected_eeg_held_count: 8
+  drift_max_ppm: 250
+  residual_optical_frames: 2.5
+  residual_max_s: 0.2
+  missing: Allow one uniquely missing fit marker or extra optical markers outside fitted EEG recording extent. Preserve absolute residuals and failures using only native time coordinates and public recording codes.
+  evidence: Acquisition-level native timestamp correspondence. The shared numeric code carries no inferred command, direction, n-back condition or EEG source semantics.
+storage:
+  compressed_archive: exact byte ranges only
+  integrity: ZIP local name+header, archive ETag and exact HTTP range, bounded expansion, CRC32 and SHA-256
+  privacy: Source native headers stay local. Evidence uses two-digit publisher codes, redacted file roles, relative device time and UTC service lifecycle.

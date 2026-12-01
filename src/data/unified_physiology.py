@@ -671,6 +671,13 @@ def load_cmx_record(project_root: Path, subject: str, *, split: str, include_eeg
     return load_native_cmx_record(project_root, subject, split=split, include_eeg=include_eeg)
 
 
+def load_dlr_record(project_root: Path, subject: str, *, split: str):
+    """Read the verified DLR OSF native optical geometry and paired EEG."""
+    from .dlr_native import load_dlr_record as read_native
+
+    return read_native(project_root, subject, split=split)
+
+
 def load_native_eeg_record(project_root: Path, record: CleanCacheRecord) -> NativeEEGRecord:
     if record.dataset_id == "eeg_fnirs_single_trial":
         return _single_trial_eeg(project_root, record)
