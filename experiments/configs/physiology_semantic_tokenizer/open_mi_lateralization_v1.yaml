@@ -1,0 +1,46 @@
+experiment_id: TK-OPEN-MI-LATERALIZATION-v1
+research_version: TK-OPEN-RESEARCH-v4
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/mi_lateralization
+source_panel: task_pattern_expansion_v1.yaml
+original_source: https://doi.org/10.1109/TNSRE.2016.2628057
+scope: {dataset: eeg_fnirs_single_trial, task: motor_imagery, splits: [train, validation], test: forbidden, protected: forbidden}
+sites:
+  eeg_motor: [FCC3h, FCC4h]
+  eeg_frontal: [F3, F4]
+  eeg_posterior: [P3, P4]
+  hb_motor: [FC3C3, FC4C4]
+  hb_frontal: [AF3Fp1, AF4Fp2]
+  auxiliary: [HEOG, VEOG]
+timing:
+  markers: use paired native event indices and separate EEG/Hb clock origins
+  baseline_s: [-5, -2]
+  cue_s: [-2, 0]
+  early_eeg_s: [2, 6]
+  late_hb_s: [6, 12]
+  prior_hb_s: [-2, 2]
+  donor_separation_s: 30
+  sessions: [session_00, session_02, session_04]
+  pair: Original ordinals (0,1), (2,3), …, (18,19). Require one LMI and one RMI on both verified native source clocks. Keep unavailable rows and never re-pair after exclusion.
+measurement:
+  eeg: Baseline-subtracted Hann-window 8–13 Hz band power in dB at each released native EEG sensor. The cue control uses the same band. EOG retains genuinely released HEOG/VEOG with signed mean changes, RMS and maximum detrended excursion in the reference, cue and early intervals.
+  hb: Native cache relative Hb; signed bilateral late level differences after subtracting each site and color's own pre-cue mean. Positive directions are more HbO and less HbR on the contralateral side, and greater mu suppression on the contralateral side. Use mirrored nonmotor sensors and out-of-site optode-disjoint frontal common Hb as measurement controls. Cache Hb was filtered on full records and measures offline association.
+  movement_limits: The intended hand and the central arrow share a label. Released EOG directly tests ocular alternatives. The locally verified records have no mapped synchronized ECG, breathing, EMG or short-separation signals for attributing systemic, superficial or actual-movement activity.
+research:
+  purpose: Test reproducible hand-dependent sensor physiology and then early EEG information for trial-varying later Hb within the known cue paradigm.
+  mechanism: Assign anatomical left/right labels once, sign by intended hand and average an original two-trial randomized block. Repeat native session 00 against the mean of independent sessions 02 and 04. Hold paired device clocks, support and affinity fixed across controls.
+  prior: The previous exploratory pooled MI screen found no prioritized scalar pattern and generic EEG-to-Hb coupling underperformed Hb, so raw amplitude and reproducibility are the first qualification.
+  controls: Compare motor-versus-frontal mirror means and train-person-only nuisance-conditioned true motor contrast against condition, original order, prior Hb, frontal common Hb and real EOG plus model variants with frontal/posterior lateralization or unilateral opposite-side motor EEG. Use a separately fitted intact same-person/session/label EEG donor model with at least 30 s separation on both device clocks. Hold target and nuisance channels fixed in donor inference. The contemporaneous frontal optical level and low-EOG stratum are diagnostics.
+  first_run: CPU, no neural refit. Fixed original-block raw phenotype and subject-grouped ridge models where raw supported. Paired scores, raw signed effects, candidate-minus-baseline errors, counts, failures, charts and fixed/random/difficult traces. If detector passes, replay actual frozen MA six-second hard codes without target fitting.
+  decisions: Positive raw repeatability alone permits a measurement-retention check. Further reproducible trial-pair gain beyond nuisance and controls is needed for modality utility. Inconclusive or negative raw Hb phenotype stops further Hb decoder or task model fitting on this endpoint.
+evaluation:
+  primary_hb_color: HbO
+  repeat_min_people: 8
+  repeat_min_pairs_per_session: 3
+  repeat_positive_fraction: 0.6666666666666666
+  min_paired_nmse_gain: 0.02
+  person_folds: 3
+  inner_folds: 2
+  ridges: [0.01, 0.1, 1, 10]
+  bootstrap_draws: 4000
+  bootstrap_seed: 61257
+  case_seed: 673

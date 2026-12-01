@@ -1,0 +1,25 @@
+experiment_id: TK-OPEN-FACTORIZED-UTILITY-v1
+source: open_hb_factorized_v1.yaml
+reference: open_codec_utility_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261201_v4/factorized_utility
+scope:
+  tasks: {mental_arithmetic: eeg_fnirs_single_trial, wg: simultaneous_eeg_nirs}
+  splits: [train, validation]
+  test: forbidden
+  protected: forbidden
+  intent: exploratory_reused_development
+codec: factorized_fit_grid
+index_bits_per_6s: [4, 2, 2, 4]
+seeds: [1301, 1327, 1361]
+training:
+  folds: 3
+  ridge: [0.01, 0.1, 1, 10]
+  hyperparameters: ordered_utility_on_training_people_only
+  fold_codebooks: refit_label_free_with_fit_only_color_scale
+  final_codebooks: exact_completed_factorized_checkpoint
+evaluation:
+  bootstrap_seed: 26127
+  bootstrap_draws: 4000
+  views: [hb, full, full_shuffled_hb]
+  lineage: compare_MA_checkpoint_digests_to_completed_CMx_transfer
+  primary: person_paired_BA_and_macro_F1_on_the_same_Hb_and_EEG_panels

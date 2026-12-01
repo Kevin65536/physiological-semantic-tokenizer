@@ -1,0 +1,754 @@
+{
+  "status": "completed",
+  "experiment": "TK-OPEN-FACTORIZED-UTILITY-v1",
+  "provenance": {
+    "data": {
+      "panel": {
+        "schema": "fixed_expanded_four_site_v1",
+        "parent_seed": 17,
+        "checkpoint_sha256": "6d8018d6d11bc9da61b45376bcce508bf96bc73b8a19519518f8a32615df159a",
+        "scores_sha256": "e3a799b63d4a54a996923f1c59e59322f85bda2c999bdf35946e047be629b55a",
+        "ledger_sha256": "2c608daae4a8cf0ac39a4bf0507e2f2167bb31b62dc60d895fdd561ee69577a0",
+        "cache_verification_sha256": "22cab8e9619ab19e6b06c613c832a4811f1f9377f55ab5b04be0fb4a0bb4e5cc"
+      },
+      "codec_summary": "1a3d5cc3ef4cdf7165616e08833ea1cddb4ab8679f66d8a3a7f7cdd38d2d1ed2",
+      "task_summary": "00c0da91c90844a604720955dac80b44a9eec8dca05e9901c70fb3630f581f1f",
+      "config": "8cc4a9953241e348df9707dcf9e2d814445f1e755b1469fcd09e3d89476c32be",
+      "retained_task_descriptors": "8cb4123e6d7517b79f41d1a852732e82eb96867ef01d495bc3e80cc215a348a4",
+      "codec_weights": {
+        "mental_arithmetic/1301": "c4b36eac958485db605538c09700e918265aedd0804ab187b0d820878ea01741",
+        "mental_arithmetic/1327": "ec9452b5d9e6c82d72fa903c25db53d650065af5637de8cbae0f00fb1002ecf3",
+        "mental_arithmetic/1361": "0466db73d068827d6d3d869c5bfc8674c32f05e8eeaa9caf5a5fc86784d20168",
+        "wg/1301": "599363ebeb9f40356a8fbd9216cc87b77b8e7f3acd493a9f21831ea80d8093e2",
+        "wg/1327": "e9a3d7675539fbb153df7dc67c42225255f4cc2807dea509180825db06c474bd",
+        "wg/1361": "deb8fcf840ee5bc2680cff304abf0f39f49ba135739d90d61e37fc2689be5a32"
+      },
+      "waveforms": {
+        "mental_arithmetic": {
+          "train": "21d13d06efe8f90e2002c957bda2254772b6bc32866259a6882de98abdd90a27",
+          "validation": "d60661d7a5c96fcef1712eb894f16b38fc7392ee30a62f8e1674bc6801924501"
+        },
+        "wg": {
+          "train": "4ad3f05b068ad13920ff49e9a1d01ab1c086cb44c8c785bef16c82f36173aff1",
+          "validation": "b9becc63b534af66351821e3376e76345308e7f035c73eac27752f7b47f67c3d"
+        }
+      },
+      "hard_id_replays": {
+        "mental_arithmetic": "255bf33589751662b32bb013ee576a1c79c85179c2b31273fe3d9bfc0fa25f46",
+        "wg": "ff096c5eb9384b2e47602e65c22cd5f7f5f56f54f24c39d50077aba4db73bc2a"
+      },
+      "sources": {
+        "experiments/scripts/score_open_codec_utility.py": "5dfff4407827f67979b5d76d95f6d863b74cd52622a1cab0ea0fcff2af02ec7e",
+        "experiments/scripts/train_open_hb_shape.py": "7367f024e8d3c557e20be84e482967e97c3ba108f061811f746c8d75878c6c7c",
+        "src/foundation/hb_trajectory_codec.py": "7029976ba4c1e8b5db0e5c37b227788e6d8a56b395f13dd74b5bf8fc968e3720",
+        "experiments/scripts/train_open_task_reader.py": "edcf2b819e190305530771a4999190014e69126c08e94977d8734b8a4bcf5e53",
+        "experiments/scripts/evaluate_four_stream_readout_capacity.py": "e6691310ef88b126ca5b983d0d1d5e77cd000cba30eff3e9d51fc0ed48fc965a",
+        "experiments/scripts/evaluate_four_stream_tasks.py": "e7967e3eac91834a0fe79bfee772feb036bb6c0b89b69e2fd240565eb8e67e55",
+        "src/foundation/typed_span.py": "48dda2f284eee241526a35f0ce454e1f45cf43ddb40db719ac321ac06e5ad37e"
+      }
+    },
+    "sources": {
+      "checkpoints": {
+        "mental_arithmetic/1301": "8a09696732dfd5115b6b24ddf334714b3d8bf3ff22d9298df1ef501cff2fc484",
+        "mental_arithmetic/1327": "1f68bfd1caa2e6cf4f56d063029d4d9fee9e923df5a28c08d680218a6bd73c1d",
+        "mental_arithmetic/1361": "780c1eebf9f554af41f7a4cea743da748bc8d7b15551eb3a92117136ccfb1019",
+        "wg/1301": "58670f63d9d51c5cfbf6f92ae27f2be8bb120449bdfd1ce66b79be199419fca8",
+        "wg/1327": "6112b828c6546379c4e28f06b72a2fd72ed7e185b589d7fa247ffb7e1bfe6727",
+        "wg/1361": "6f1831f51c5adeac6f468cc860077ff9b64d5a650cff4bab37d539cd6e475cb7"
+      },
+      "factorized_summary": "ec739809cac8de93768005a0750fec3bac9e7be1af3adf149dd5868614ae12a5",
+      "cmx_transfer_summary": "72a85cdc7a3259476b23a8f9449de0f7a464534b3945fbf586f84016080db1ee"
+    },
+    "reference": {
+      "utility_summary": "041cffe1635552b5289ad44239c0b02d00e7b391fd2acc2282a9396e1ba42ef8",
+      "predictions": {
+        "mental_arithmetic/1301": "99d11d231a085e9540268370075dd8469acf7dafe82c040dadb69b8289c11351",
+        "mental_arithmetic/1327": "2b91c5a209761677eb46bc28b7855faeddc368f7b14c23475bc7b53a440e1d49",
+        "mental_arithmetic/1361": "dd6f12926c0a0c8e5fb04892d6d7e86d63d2e3ec408339fdf856a4cbe9e25006",
+        "mental_arithmetic/-1": "b3c7c3e391491de07ee1cc201f53f9ef1706936c7a9cdf768b9a6bafe9a3c4f2",
+        "wg/1301": "9b3403edeb397850dc80ed93e4fb0e3dc92ee4f29c105949ecad30858423a7e5",
+        "wg/1327": "f00a2c6761ad1b45ef4c2efddb5522a35caf2761d07a0c54d4ed8eab88652920",
+        "wg/1361": "38148539ab104cf60867dd7ad43ba3dcb7da5bd83456e3ef4c19d9f600c45cd6",
+        "wg/-1": "7042fc55f479a0f18f6d3ac031ad3900f1969df008c234e83d6b1fe234975eec"
+      }
+    },
+    "config": "9b2d5fa87129a92375c08688727f746805a19f86ef625783a2522002371430c2",
+    "runner": "e53b6734bd1b59d5c09020724c68c33fe2afefa8a704936eba2b79bffb465900"
+  },
+  "scope": {
+    "tasks": {
+      "mental_arithmetic": "eeg_fnirs_single_trial",
+      "wg": "simultaneous_eeg_nirs"
+    },
+    "splits": [
+      "train",
+      "validation"
+    ],
+    "test": "forbidden",
+    "protected": "forbidden",
+    "intent": "exploratory_reused_development"
+  },
+  "development": {
+    "mental_arithmetic": {
+      "events": 192,
+      "people": 4
+    },
+    "wg": {
+      "events": 238,
+      "people": 5
+    }
+  },
+  "index_bits_per_6s": [
+    4,
+    2,
+    2,
+    4
+  ],
+  "scores": [
+    {
+      "task": "mental_arithmetic",
+      "arm": "factorized_fit_grid",
+      "view": "full",
+      "ba": 0.7729166666666667,
+      "f1": 0.7736304122387545
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "factorized_fit_grid",
+      "view": "full_shuffled_hb",
+      "ba": 0.7055555555555556,
+      "f1": 0.7041250997804889
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "factorized_fit_grid",
+      "view": "hb",
+      "ba": 0.6180555555555556,
+      "f1": 0.5995976047337394
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "local_decoded",
+      "view": "full",
+      "ba": 0.7694444444444445,
+      "f1": 0.7691063505924187
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "local_decoded",
+      "view": "full_shuffled_hb",
+      "ba": 0.7055555555555555,
+      "f1": 0.705030366274474
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "local_decoded",
+      "view": "hb",
+      "ba": 0.6402777777777777,
+      "f1": 0.6231450014451095
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw_eeg",
+      "view": "eeg",
+      "ba": 0.7645833333333334,
+      "f1": 0.7560351161307561
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw_hb",
+      "view": "full",
+      "ba": 0.79375,
+      "f1": 0.7937496801946929
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw_hb",
+      "view": "full_shuffled_hb",
+      "ba": 0.7166666666666667,
+      "f1": 0.7125100958982538
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw_hb",
+      "view": "hb",
+      "ba": 0.646875,
+      "f1": 0.6184728502545258
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw_wave",
+      "view": "full",
+      "ba": 0.8375,
+      "f1": 0.83189439214653
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "raw_wave",
+      "view": "hb",
+      "ba": 0.6104166666666666,
+      "f1": 0.5967727636493585
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "whole_residual_decoded",
+      "view": "full",
+      "ba": 0.7444444444444445,
+      "f1": 0.7387505837108018
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "whole_residual_decoded",
+      "view": "full_shuffled_hb",
+      "ba": 0.7222222222222222,
+      "f1": 0.7203297576303578
+    },
+    {
+      "task": "mental_arithmetic",
+      "arm": "whole_residual_decoded",
+      "view": "hb",
+      "ba": 0.6291666666666667,
+      "f1": 0.6117594431263835
+    },
+    {
+      "task": "wg",
+      "arm": "factorized_fit_grid",
+      "view": "full",
+      "ba": 0.6849130329015386,
+      "f1": 0.6810231790965293
+    },
+    {
+      "task": "wg",
+      "arm": "factorized_fit_grid",
+      "view": "full_shuffled_hb",
+      "ba": 0.6236149121206592,
+      "f1": 0.613221568942592
+    },
+    {
+      "task": "wg",
+      "arm": "factorized_fit_grid",
+      "view": "hb",
+      "ba": 0.5990102171136653,
+      "f1": 0.5924266912385912
+    },
+    {
+      "task": "wg",
+      "arm": "local_decoded",
+      "view": "full",
+      "ba": 0.7040716414279633,
+      "f1": 0.6991375054244564
+    },
+    {
+      "task": "wg",
+      "arm": "local_decoded",
+      "view": "full_shuffled_hb",
+      "ba": 0.6424071033266435,
+      "f1": 0.6315220137653947
+    },
+    {
+      "task": "wg",
+      "arm": "local_decoded",
+      "view": "hb",
+      "ba": 0.6555327494982668,
+      "f1": 0.6530150917434051
+    },
+    {
+      "task": "wg",
+      "arm": "raw_eeg",
+      "view": "eeg",
+      "ba": 0.6459724502827952,
+      "f1": 0.6402830472530181
+    },
+    {
+      "task": "wg",
+      "arm": "raw_hb",
+      "view": "full",
+      "ba": 0.6929757343550447,
+      "f1": 0.6857133651841699
+    },
+    {
+      "task": "wg",
+      "arm": "raw_hb",
+      "view": "full_shuffled_hb",
+      "ba": 0.6203566867359971,
+      "f1": 0.6029327982472477
+    },
+    {
+      "task": "wg",
+      "arm": "raw_hb",
+      "view": "hb",
+      "ba": 0.5953201970443349,
+      "f1": 0.5916335787653114
+    },
+    {
+      "task": "wg",
+      "arm": "raw_wave",
+      "view": "full",
+      "ba": 0.6566867359970808,
+      "f1": 0.6556426665587707
+    },
+    {
+      "task": "wg",
+      "arm": "raw_wave",
+      "view": "hb",
+      "ba": 0.64584017515052,
+      "f1": 0.6451148675611604
+    },
+    {
+      "task": "wg",
+      "arm": "whole_residual_decoded",
+      "view": "full",
+      "ba": 0.6902709359605911,
+      "f1": 0.6852529546453976
+    },
+    {
+      "task": "wg",
+      "arm": "whole_residual_decoded",
+      "view": "full_shuffled_hb",
+      "ba": 0.6661497293681202,
+      "f1": 0.6495994428443356
+    },
+    {
+      "task": "wg",
+      "arm": "whole_residual_decoded",
+      "view": "hb",
+      "ba": 0.6699887490117374,
+      "f1": 0.6661167754710435
+    }
+  ],
+  "paired": [
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "raw_hb",
+      "reference_view": "full",
+      "metric": "ba",
+      "delta": -0.02083333333333337,
+      "people": 4,
+      "positive": 1,
+      "low": -0.06250000000000003,
+      "high": 0.00555555555555548
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "raw_hb",
+      "reference_view": "full",
+      "metric": "f1",
+      "delta": -0.02011926795593849,
+      "people": 4,
+      "positive": 1,
+      "low": -0.06125822711330678,
+      "high": 0.007386025319381734
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "raw_wave",
+      "reference_view": "full",
+      "metric": "ba",
+      "delta": -0.06458333333333338,
+      "people": 4,
+      "positive": 1,
+      "low": -0.15763888888888894,
+      "high": 0.022222222222222143
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "raw_wave",
+      "reference_view": "full",
+      "metric": "f1",
+      "delta": -0.058263979907775515,
+      "people": 4,
+      "positive": 1,
+      "low": -0.13947603055204966,
+      "high": 0.022948070736498627
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "local_decoded",
+      "reference_view": "full",
+      "metric": "ba",
+      "delta": 0.003472222222222182,
+      "people": 4,
+      "positive": 2,
+      "low": -0.02986111111111117,
+      "high": 0.04027777777777772
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "local_decoded",
+      "reference_view": "full",
+      "metric": "f1",
+      "delta": 0.004524061646335814,
+      "people": 4,
+      "positive": 2,
+      "low": -0.02945149861405663,
+      "high": 0.041902373731948606
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "whole_residual_decoded",
+      "reference_view": "full",
+      "metric": "ba",
+      "delta": 0.02847222222222215,
+      "people": 4,
+      "positive": 4,
+      "low": 0.01388888888888884,
+      "high": 0.04305555555555546
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "whole_residual_decoded",
+      "reference_view": "full",
+      "metric": "f1",
+      "delta": 0.034879828527952655,
+      "people": 4,
+      "positive": 4,
+      "low": 0.013020419483696533,
+      "high": 0.05908988679765112
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "hb",
+      "reference": "raw_hb",
+      "reference_view": "hb",
+      "metric": "ba",
+      "delta": -0.028819444444444453,
+      "people": 4,
+      "positive": 1,
+      "low": -0.0864583333333333,
+      "high": 0.03611111111111104
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "hb",
+      "reference": "raw_hb",
+      "reference_view": "hb",
+      "metric": "f1",
+      "delta": -0.018875245520786427,
+      "people": 4,
+      "positive": 1,
+      "low": -0.049803818774683845,
+      "high": 0.03505590759298971
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "hb",
+      "reference": "local_decoded",
+      "reference_view": "hb",
+      "metric": "ba",
+      "delta": -0.0222222222222222,
+      "people": 4,
+      "positive": 2,
+      "low": -0.08611111111111108,
+      "high": 0.041666666666666685
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "hb",
+      "reference": "local_decoded",
+      "reference_view": "hb",
+      "metric": "f1",
+      "delta": -0.02354739671137021,
+      "people": 4,
+      "positive": 2,
+      "low": -0.08611518018533937,
+      "high": 0.039020386762598946
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "hb",
+      "reference": "whole_residual_decoded",
+      "reference_view": "hb",
+      "metric": "ba",
+      "delta": -0.0111111111111111,
+      "people": 4,
+      "positive": 3,
+      "low": -0.11805555555555552,
+      "high": 0.056944444444444436
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "hb",
+      "reference": "whole_residual_decoded",
+      "reference_view": "hb",
+      "metric": "f1",
+      "delta": -0.012161838392644175,
+      "people": 4,
+      "positive": 3,
+      "low": -0.11737727805212098,
+      "high": 0.05549443262292761
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "raw_eeg",
+      "reference_view": "eeg",
+      "metric": "ba",
+      "delta": 0.008333333333333276,
+      "people": 4,
+      "positive": 2,
+      "low": -0.0861111111111112,
+      "high": 0.12916666666666662
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "raw_eeg",
+      "reference_view": "eeg",
+      "metric": "f1",
+      "delta": 0.017595296107998315,
+      "people": 4,
+      "positive": 2,
+      "low": -0.09334948691280054,
+      "high": 0.17055682593276345
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "factorized_fit_grid",
+      "reference_view": "full_shuffled_hb",
+      "metric": "ba",
+      "delta": 0.06736111111111107,
+      "people": 4,
+      "positive": 4,
+      "low": 0.031944444444444386,
+      "high": 0.11041666666666664
+    },
+    {
+      "task": "mental_arithmetic",
+      "view": "full",
+      "reference": "factorized_fit_grid",
+      "reference_view": "full_shuffled_hb",
+      "metric": "f1",
+      "delta": 0.06950531245826558,
+      "people": 4,
+      "positive": 4,
+      "low": 0.0318887229751838,
+      "high": 0.10824242156653852
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "raw_hb",
+      "reference_view": "full",
+      "metric": "ba",
+      "delta": -0.008062701453506071,
+      "people": 5,
+      "positive": 3,
+      "low": -0.07122787812442985,
+      "high": 0.04941008331812926
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "raw_hb",
+      "reference_view": "full",
+      "metric": "f1",
+      "delta": -0.004690186087640625,
+      "people": 5,
+      "positive": 3,
+      "low": -0.06824770599759016,
+      "high": 0.056293902366216765
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "raw_wave",
+      "reference_view": "full",
+      "metric": "ba",
+      "delta": 0.028226296904457816,
+      "people": 5,
+      "positive": 3,
+      "low": -0.027418962476433717,
+      "high": 0.08483784893267698
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "raw_wave",
+      "reference_view": "full",
+      "metric": "f1",
+      "delta": 0.025380512537758616,
+      "people": 5,
+      "positive": 3,
+      "low": -0.03317401157549775,
+      "high": 0.08369293426927113
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "local_decoded",
+      "reference_view": "full",
+      "metric": "ba",
+      "delta": -0.019158608526424637,
+      "people": 5,
+      "positive": 2,
+      "low": -0.05159034239494007,
+      "high": 0.016266800462202656
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "local_decoded",
+      "reference_view": "full",
+      "metric": "f1",
+      "delta": -0.018114326327927133,
+      "people": 5,
+      "positive": 1,
+      "low": -0.05250304826288081,
+      "high": 0.022058414443699846
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "whole_residual_decoded",
+      "reference_view": "full",
+      "metric": "ba",
+      "delta": -0.0053579030590525266,
+      "people": 5,
+      "positive": 3,
+      "low": -0.052910052910052977,
+      "high": 0.03291370187921907
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "whole_residual_decoded",
+      "reference_view": "full",
+      "metric": "f1",
+      "delta": -0.004229775548868342,
+      "people": 5,
+      "positive": 3,
+      "low": -0.05393049738083304,
+      "high": 0.03532148097755126
+    },
+    {
+      "task": "wg",
+      "view": "hb",
+      "reference": "raw_hb",
+      "reference_view": "hb",
+      "metric": "ba",
+      "delta": 0.003690020069330435,
+      "people": 5,
+      "positive": 4,
+      "low": -0.03576902025177882,
+      "high": 0.02884510125889441
+    },
+    {
+      "task": "wg",
+      "view": "hb",
+      "reference": "raw_hb",
+      "reference_view": "hb",
+      "metric": "f1",
+      "delta": 0.0007931124732797445,
+      "people": 5,
+      "positive": 4,
+      "low": -0.03807376564104888,
+      "high": 0.025627420069844132
+    },
+    {
+      "task": "wg",
+      "view": "hb",
+      "reference": "local_decoded",
+      "reference_view": "hb",
+      "metric": "ba",
+      "delta": -0.056522532384601386,
+      "people": 5,
+      "positive": 2,
+      "low": -0.12382776865535487,
+      "high": 0.0012771392081736277
+    },
+    {
+      "task": "wg",
+      "view": "hb",
+      "reference": "local_decoded",
+      "reference_view": "hb",
+      "metric": "f1",
+      "delta": -0.06058840050481394,
+      "people": 5,
+      "positive": 1,
+      "low": -0.12954314281647214,
+      "high": -0.0010399044376445566
+    },
+    {
+      "task": "wg",
+      "view": "hb",
+      "reference": "whole_residual_decoded",
+      "reference_view": "hb",
+      "metric": "ba",
+      "delta": -0.07097853189807213,
+      "people": 5,
+      "positive": 0,
+      "low": -0.13333333333333336,
+      "high": -0.014346530438484485
+    },
+    {
+      "task": "wg",
+      "view": "hb",
+      "reference": "whole_residual_decoded",
+      "reference_view": "hb",
+      "metric": "f1",
+      "delta": -0.07369008423245237,
+      "people": 5,
+      "positive": 1,
+      "low": -0.13882295574217202,
+      "high": -0.015572087942514001
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "raw_eeg",
+      "reference_view": "eeg",
+      "metric": "ba",
+      "delta": 0.03894058261874354,
+      "people": 5,
+      "positive": 3,
+      "low": -0.014630845952685,
+      "high": 0.10560724928541013
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "raw_eeg",
+      "reference_view": "eeg",
+      "metric": "f1",
+      "delta": 0.04074013184351115,
+      "people": 5,
+      "positive": 3,
+      "low": -0.011062654570600272,
+      "high": 0.10726904748273489
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "factorized_fit_grid",
+      "reference_view": "full_shuffled_hb",
+      "metric": "ba",
+      "delta": 0.06129812078087933,
+      "people": 5,
+      "positive": 4,
+      "low": 0.006682174785622985,
+      "high": 0.10461594599525625
+    },
+    {
+      "task": "wg",
+      "view": "full",
+      "reference": "factorized_fit_grid",
+      "reference_view": "full_shuffled_hb",
+      "metric": "f1",
+      "delta": 0.06780161015393724,
+      "people": 5,
+      "positive": 4,
+      "low": 0.015126711375357687,
+      "high": 0.11607060942462896
+    }
+  ],
+  "seconds": 14.226237006019801
+}
