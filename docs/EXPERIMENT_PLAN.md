@@ -9,6 +9,8 @@ execution and scientific verdicts live in `research_state/registry.json`._
 
 独立采集迁移以 [CMx7-MM 光学来源](../experiments/configs/physiology_semantic_tokenizer/open_cmx_source_v1.yaml)、[冻结词表主比较](../experiments/configs/physiology_semantic_tokenizer/open_cmx_codec_v1.yaml)与[预设等参数次要比较](../experiments/configs/physiology_semantic_tokenizer/open_cmx_budget_v1.yaml)为准。外部校准被试与评估被试分开。另行登记的[公开任务组合](../experiments/configs/physiology_semantic_tokenizer/open_cmx_context_utility_v2.yaml)按人和同一访视内的会话分组，比较两种任务记录，并核对顺序、按键和任务开始前的信号。两项研究的研究对象、来源边界和判据分别冻结。
 
+[新采集的时序与光学对照研究](../experiments/configs/physiology_semantic_tokenizer/open_research_v5.yaml)使用同一右上肢的方向任务。分类按固定日程内随机出现的两个方向评价，生理比较单独使用已知指令及双设备事件时间。飞行任务的短间距光学参考先核对原生通道及指令是否可配对。
+
 ## 四分支固定词表的生理与任务读出
 
 本轮沿用 expanded v2 公开训练和开发事件、每模态四个原生位置、两秒锚点及三十秒上下文。以保留的完整输入整数为评分目标。[reader 训练合同](../experiments/configs/physiology_semantic_tokenizer/fixed_span_reader_v1.yaml)固定训练曝光，对比四路径、关闭跨模态的独立训练和源序列简单池化；只在学习曲线支持时延长训练。初始化复核保留同预算对照和相同抽样。任务读出在训练人内选择正则，按开发被试配对比较。实测属性校准在每个训练折内拟合，两个已有词表分别建立读出。任务和完整波形的对应关系由[读出合同](../experiments/configs/physiology_semantic_tokenizer/four_stream_task_readout_v1.yaml)及[实测属性合同](../experiments/configs/physiology_semantic_tokenizer/four_stream_attribute_readout_v1.yaml)持有。
