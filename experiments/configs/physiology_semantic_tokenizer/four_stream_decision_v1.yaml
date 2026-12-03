@@ -1,0 +1,82 @@
+experiment_id: TK-FOUR-STREAM-DECISION-v4
+base_commit: 231f60a3a2f26b8c0a8a72a90bd726577411a8be
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v4
+predecessor: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/summary.json
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+reader_seeds: [1201, 1217]
+training: {epochs: 8, landmarks: [1, 2, 4, 8], monitor_fold: 0, auxiliary_fraction: 0.1, device: cuda}
+parents:
+  original: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/shared_task_reader/original/tokenizer_inputs.json
+  independent: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/shared_task_reader/independent/tokenizer_inputs.json
+inherit: >-
+  Use A6's shared task backbone and branch projections, per-task ordered EEG and Hb heads,
+  average logits, four actual sites and fifteen two-second slots. Freeze both complete tokenizers.
+  Use the retained public splits (MA 14 train/4 validation, WG 15 train/5 validation);
+  terminal 8 epochs from the historical train-person comparison; draw and AdamW settings
+  from A6/A1 with equal person/class mass in each task. Full 30-second window, offline only.
+arms:
+  baseline: {loss: split, width: 8, init: fresh, architecture: fixed, pairing: matched}
+  fusion: {loss: fused, width: 8, init: fresh, architecture: fixed, pairing: matched}
+  fusion_aux: {loss: fused_aux, width: 8, init: fresh, architecture: fixed, pairing: matched}
+  wide: {loss: split, width: 32, init: fresh, architecture: fixed, pairing: matched}
+  transfer: {loss: split, width: 8, init: transfer, architecture: fixed, pairing: matched}
+  current: {loss: split, width: 8, init: current, architecture: fixed, pairing: matched}
+  current_mismatch: {loss: split, width: 8, init: current_mismatch, architecture: fixed, pairing: matched}
+  b1_gate: {base: selected, architecture: conditional}
+  b1_generic: {base: selected, architecture: generic}
+  b1_gate_paired_only: {base: selected, architecture: conditional, pairing: paired_only}
+  b1_gate_mismatch: {base: selected, architecture: conditional, pairing: mismatched}
+selection: >-
+  Select the B1 common A1/A2 arm only from candidate parent-original, seed 1201 held-training-person
+  fold 0 terminal BA, class-balanced within person, mean over people then equally over the two tasks.
+  Among arms within 0.005 absolute BA of the maximum use the fixed order baseline, fusion, fusion_aux, wide.
+  Report terminal NLL and all curves. Compare both B1 alternatives on the same held people and apply
+  the same tolerance with incumbent, conditional gate, generic control priority. Freeze choices before
+  any corresponding development scores. A3 has its own single-variable comparison to baseline and
+  transfer. No 64-wide search. Do not select cases, epochs, arms or parameters on development people.
+pretraining: >-
+  Use the same current codebook and current raw-masked IDs as the downstream role. Match exposure and
+  compare to fresh supervision and old-codebook transfer. Additional mismatched pretraining is eligible
+  for a role improving either task's held-development mean BA by 0.02 over fresh; explicitly exploratory.
+mechanism: >-
+  Compare conditional path gating to original gates and matched parameter-count generic capacity.
+  Primary positive-direction contrast is fused classification NLL(wrong donor) minus NLL(true)
+  on the same people/events, for Hb-to-EEG messages. Compare actual message ablations, S/O source
+  interaction, temporal and spatial rearrangements on identical target support, condition-matched donors,
+  and measured or decoder attributes. Positive effects must appear in actual outputs. For B1 run the
+  wrong-donor training control when the conditional gate wins the training-person choice, improves either
+  task's development BA by at least 0.02 against incumbent, or improves mean NLL by 0.01 on either task.
+  Retain C5 as an independent near/far Hb decoder probe. Interpret complete-window relationships as offline.
+endpoints: >-
+  Primary per-task paired fused BA. Report macro-F1, NLL, confidence and failures across people,
+  per-head and fused logits and outcomes. Use raw ordered, single-modality, late fusion and same-ID
+  kernel references. Historical practical reference +0.02 BA, 75% people improved, F1 loss <=0.01 and
+  other-task BA loss <=0.01. Report each criterion separately. Reused validation is exploratory.
+budget: >-
+  At most 48 complete or held-training supervised fits of eight epochs (8 inherited from A3/A6),
+  at most 8 masked fits of 1152 updates, and 6 one-epoch throughput pilots across the batches.
+  Inherit 32-event supervised batches per task. Two RTX 4090 cards are shared with other jobs;
+  use supervised CUDA jobs sized after pilots and resource checks. Retain elapsed time, peak memory,
+  available affinity and unit log. No new datasets. Repeat the selected comparison at seed 1217 and
+  independent tokenizer parent. Optional combination only if both components add value on training people.
+stop: >-
+  Historical all-endpoint joint bars still apply to a joint claim. Route-specific engineering, S/O,
+  cross-source and fidelity findings can be retained independently, which admits this direct decision
+  supervision and exact-codebook pretraining test after the prior joint stop. B2 requires localized
+  evidence of inaccessible decoded measured attributes. B3 requires persisting representation loss after
+  reader repair. Keep fixed-K bit families, motif search, and budget-only extensions closed.
+transfer:
+  source_task: mental_arithmetic
+  target_task: wg
+  parent: original
+  role: candidate
+  seed: 1201
+  epochs: 8
+  arm_selection: held_training_only
+  initialization: fresh
+  target_update: forbidden
+  mapping: MA and WG use their respective active-versus-baseline logit. The frozen tokenizer previously saw WG training windows. Evaluate the complete learned source decision on WG development with zero target-task head updates.
+physical_accessibility:
+  scope: Same original-candidate selected monitor checkpoint, training people only; measured and decoded total EEG come from the entire EEG-S plus EEG-O voltage, with the historical alpha energy and within-window centering.
+  trigger: On held MA training people, mean direct measured-centered NMSE <=0.90, advantage >=0.05 over the fit-person ridge on post-projection EEG S/O jointly, with a strict majority improved. Test just one decoded EEG alpha descriptor if met.

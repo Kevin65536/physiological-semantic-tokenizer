@@ -1,0 +1,39 @@
+experiment_id: TK-FOUR-STREAM-DECISION-PRETRAIN-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v4/pretraining
+scope: {splits: [train], test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+tokenizer_parent: original_D1
+roles: {candidate: alpha, control: waveform}
+reader_seeds: [1201, 1217]
+pairings: [matched, mismatched, no_cross]
+training:
+  schedule_seed: 1201
+  steps: 1152
+  batch: 8
+  learning_rate: 0.001
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  checkpoint_interval: 48
+  monitor_fold: 0
+mask: {cycle: [span, region, whole], span_slots: [3, 6], region_sites: 1, raw_before_tokenizer: true, shared_so: true}
+design: >-
+  Fit fresh readers using the same architecture, six-cell mask cycle and exposure
+  budget as the fixed-span continuation. Restrict MA and WG to their retained
+  training participants with disjoint same-record, same-condition donors, and
+  use the same deterministic event order and raw masks in every pairing and
+  tokenizer arm. The monitor fits omit all participants held by the downstream
+  A6 training-person fold. The matched arm supplies the paired opposite
+  modality, the mismatched arm supplies the donor's complete hard IDs and
+  positions, and the no-cross arm omits cross messages. Full-window hard IDs
+  from the corresponding frozen tokenizer checkpoint supply targets only.
+visibility: >-
+  Mask the cached observation before Hb window reference and contextual
+  tokenization. Cache scales and Hb gain were frozen on training records.
+  Full-record measurement preprocessing remains part of the offline coordinate.
+  The reader receives hard-ID lookups and scores the masked slots. A decoder
+  has no input role in this fit.
+endpoint: >-
+  Use the terminal fixed-budget checkpoint for the same downstream training as
+  the fresh and older-reader-transfer arms. Compare task results on the same
+  development people. Retain within-codebook training loss and accuracy,
+  but do not use scoring across vocabularies as evidence of downstream gains.

@@ -1,6 +1,6 @@
 {
   "schema": "research_state_registry_v1",
-  "updated_at": "2026-12-02T01:17:19+08:00",
+  "updated_at": "2026-12-02T02:30:30+08:00",
   "tracks": [
     {
       "id": "main",
@@ -9255,6 +9255,24 @@
       "label": "四路表示修复的逐路线实验、复核与资源",
       "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/summary.json",
       "role": "decision"
+    },
+    {
+      "id": "e.four_stream_decision_v4_protocol",
+      "label": "固定四路融合决策与实际路径贡献的训练协议",
+      "path": "experiments/configs/physiology_semantic_tokenizer/four_stream_decision_v1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.four_stream_decision_v4_summary",
+      "label": "固定四路决策的逐人终点、模型身份与机制证据",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v4/summary.json",
+      "role": "decision"
+    },
+    {
+      "id": "e.four_stream_decision_v4_report",
+      "label": "固定四路融合决策和路径干预的结论报告",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v4/REPORT.md",
+      "role": "diagnostic"
     }
   ],
   "records": [
@@ -22367,6 +22385,34 @@
       "outcome_counts": {
         "parent_lineages_passing_c5_regional_retention": 2,
         "parent_lineages_without_qualifying_shared_task_reader": 2
+      }
+    },
+    {
+      "state_id": "main.four_stream_decision_v4@2026-12-02.completed",
+      "entity": "main.four_stream_decision_v4",
+      "label": "固定四路的融合决策、码本适配与消息干预",
+      "track": "main",
+      "order": 293,
+      "entity_kind": "aggregate",
+      "execution": "completed",
+      "scientific_verdict": "mixed",
+      "analysis_intent": "exploratory",
+      "summary": "冻结 D1 下，32 维投影使原始父模型的词生成平衡准确率在两个读出初始化内平均提高 2.69 个百分点，5 人中 4 人改善，负对数似然上升 0.0576。训练人选择保留原读出。错配预训练保留单次词生成增益的大部分，实际消息干预未支持稳定的 S/O 分工或正确配对增量。逐人结果、波形、GPU 预算和历史独立父码本审计见本周期证据。",
+      "evidence_ids": [
+        "e.four_stream_decision_v4_protocol",
+        "e.four_stream_decision_v4_summary",
+        "e.four_stream_decision_v4_report"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.four_stream_repair_v3"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T02:30:30+08:00",
+      "next_step": "保留投影增宽的局部工程结果和原共同配置。有许可的独立人群时按预先冻结的读出与校准方案复核词生成收益。",
+      "outcome_counts": {
+        "retained_local_engineering_findings": 1,
+        "prespecified_mechanism_levels_without_support": 2
       }
     }
   ]
