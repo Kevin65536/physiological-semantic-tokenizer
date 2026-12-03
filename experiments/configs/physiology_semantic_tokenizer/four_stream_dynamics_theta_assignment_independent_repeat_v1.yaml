@@ -1,0 +1,14 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: theta_assignment_independent_second_seed
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+training:
+  reader_seeds_by_parent: {independent: [1217]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  fit_arms: [historical_baseline8]
+  assignment_tags: {nearest: r10-nearest, theta: r10-theta, shuffled: r10-shuffled, matched: r10-matched}
+scope_note: >-
+  Repeat the same four corrected independent hard grids under reader seed 1217 on exactly
+  the same person folds and eight epochs. Match the newly trained 8D and 32D controls in
+  the seed-1217 historical phase. Public development and protected data are excluded.

@@ -1,0 +1,42 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-CONDITIONAL-HB
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/conditional_hb_dynamics
+parent: original
+role: candidate
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+folds: [0, 1, 2]
+shape: {sites: 4, slots: 15, seconds_per_slot: 2, first_edge_seconds: -5}
+slots: {hb_offsets: [-2, -1, 0, 1, 2], eeg_offsets: [-3, -2, -1], score_start: 3, score_stop: 13}
+ridge_penalty: 0.01
+bootstrap: {replicates: 4096, seed: 4201}
+hypothesis: >
+  Preceding hard EEG alpha energy adds held measured HbO or HbR slope information after
+  local hard Hb slope features. The primary comparison is correctly paired training and
+  scoring versus training and scoring with same-person, record, task and condition
+  matched, temporally disjoint trials. Each variant uses the same support and ridge penalty.
+hb_context: >
+  Per target optical site, the code-only sums of Hb-S and Hb-O yield slope in each color.
+  Use both colors from the target site and the mean of the other three sites at the current
+  and neighbouring slots. Relative time and its square account for window phase.
+eeg_context: >
+  Compute centered 8–13 Hz log-band energy from the hard-decoded EEG-S + EEG-O voltage.
+  Average the four admitted native EEG sites, without assigning them to Hb positions.
+  Compare the actual earlier bins with matched disjoint donor EEG and with a reversal
+  of source-bin order within the same event. Exact untouched replay is a pipeline sham.
+primary: >
+  Color- and task-specific effect of correct EEG pairing relative to matched wrong-pair
+  training and replay, correctness-sensitive donor substitution at inference, and
+  increment over Hb-only. Report held ordinary native MAE and fit-RMS-scaled NMSE.
+  Weight participant and condition equally and carry all donors and failures in support accounting.
+secondary: >
+  Report each trained model under matched and donor inference, including timing sham.
+  Descriptive percentile intervals resample people, not trials. Intervals for the
+  four primary task/color outputs are unadjusted. Inspect color- and fold-specific directions.
+stop: >
+  One diagnostic, fixed slots and penalty, no reader or development selection here.
+  Assess whether existing-path optimization has grounds alongside other pre-registered routes.
+interpretation: >
+  All inputs originate in complete-window encoding and record preprocessing, centered EEG
+  uses the complete event, and Hb context includes following slots. This is offline evidence.
+  Nominal alpha bin offsets describe supplied features, not physiological delays.

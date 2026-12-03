@@ -1,0 +1,91 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5
+base_commit: 0d824abf3edef07e0786a1ec9157a95aa2e1e287
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5
+predecessor: experiments/configs/physiology_semantic_tokenizer/four_stream_decision_v1.yaml
+tasks: [mental_arithmetic, wg]
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parents: [original, independent]
+role: candidate
+reader_seeds: [1201, 1217]
+interface:
+  streams: [EEG-S, EEG-O, Hb-S, Hb-O]
+  sites: 4
+  slots: 15
+  seconds_per_slot: 2
+  decoding: Within each modality sum S and O, retaining total voltage and both Hb colors.
+  inference: Only native four-stream integer IDs and original geometry, complete offline context.
+training:
+  folds: [0, 1, 2]
+  landmarks: [1, 2, 4]
+  epochs: 4
+  device: cuda
+  sampling: Paired subject/class-balanced event draws and AdamW settings of the v4 split-loss reader.
+  selection: >
+    Use every held training participant once to compare common landmarks, with equal weight to each
+    participant within each task, then equal weight to the two tasks and to the two baseline widths.
+    Among landmarks within 0.005 BA of the highest baseline mean, choose lowest mean balanced NLL,
+    then earliest epoch. Compare all first-round arms at the same landmark, initialization and exposure.
+  objective: >
+    Original per-head supervision plus the indicated weight times a mean of per-modality normalized
+    squared errors on fit participants. EEG uses centered 8–13 Hz log energy. Hb uses two within-slot
+    slopes, one for each color. Fit scales only on the current fold's fitting participants.
+arms:
+  baseline8: {width: 8, dynamic_weight: 0.0, architecture: fixed}
+  baseline32: {width: 32, dynamic_weight: 0.0, architecture: fixed}
+  dynamic8: {width: 8, dynamic_weight: 0.10, architecture: fixed}
+  dynamic32: {width: 32, dynamic_weight: 0.10, architecture: fixed}
+  local_so8: {width: 8, dynamic_weight: 0.0, architecture: local_so}
+  local_independent8: {width: 8, dynamic_weight: 0.0, architecture: local_independent}
+dynamics:
+  targets: [centered_EEG_alpha, local_HbO_slope, local_HbR_slope]
+  support: >
+    400 EEG samples at 200 Hz, 20 Hb samples at 10 Hz, four sites per modality, 15 slots per event.
+    Center EEG log energy across slots within the event and site, preserve scope and mask of the source.
+  probe: >
+    Fit post-task-projection ridge models only on fit people, compare in held people to the same
+    model on raw hard-ID code vectors, direct hard decode, and a flat reference. Report measured
+    and decoder targets separately by person, task and descriptor. Decoded reproduction alone
+    cannot establish measurement correspondence.
+selection:
+  primary: Paired task-specific fused balanced accuracy (BA).
+  secondary: Class-balanced NLL and macro-F1 within participants, paired differences and improvement counts.
+  physiological: Held measured descriptor NMSE, controlled change in task outputs, hard decoder fidelity.
+  controls: >
+    Use both v5 width-matched and alternate-width task baselines, matched independent nonlinear
+    S/O capacity, and v4 retained full-budget task, strong hard-ID, raw-signal and C5 region references.
+    S/O local residual precedes query/context. Compare same-position companion from matched vs
+    disjoint same-person, recording and condition donor; coordinate changes must affect actual logits.
+  decision: >
+    A task effect of 0.02 absolute BA is the practical reference. Review both tasks separately. Favor a
+    candidate if its width-matched effect has consistent participant directions (historical reference 75%),
+    lower or equal balanced NLL, macro-F1 and opposite-task BA no more than 0.01 lower.
+    Compare to the alternate width explicitly. When no candidate satisfies the joint goal, choose the
+    route for the next experiment by locating the measured information loss. For a descriptive final
+    comparison among mixed candidates prioritize width-matched practical task gain with least
+    opposite-task and NLL cost, then measured dynamic retention and simpler model. Register the
+    decision and all ties before development scoring. An exploratory confirmation is allowed for a
+    negative or mixed selection; label it accordingly.
+adaptation:
+  - >
+    If dynamics are easier to recover but do not improve held decisions, change how adjacent slots
+    enter the actual decision. Compare short temporal residual to parameter-matched slotwise MLP and
+    to an order-destroying control. If task benefit raises NLL, use grouped training out-of-fold logits
+    to fit a positive scalar temperature per task; compare uncalibrated and calibrated candidates and
+    baselines, holding each person's own fold out when judging the training-person correction.
+  - >
+    If independent vs companion S/O produce equal benefits or donor/slot controls preserve the gain,
+    close the S/O-specific explanation. Where the two frozen-reader rounds miss the joint target,
+    execute an actual local tokenizer update; use matched training budget, frozen books and decoder,
+    fresh hard assignments, reader adaptation, S/O/total/dual-color fidelity and code use. Retain each
+    result and freeze each subsequent design after inspecting training evidence, before its runs.
+confirmation:
+  exposure: Freeze selected epochs, architectures, calibration, interventions and parents before scoring validation.
+  repeats: At least two reader initializations; repeat promising contrasts on the corrected independent D1 tokenizer.
+  population: Same 4 MA and 5 WG public development participants as before; repeats do not add people.
+  uncertainty: Paired resampling over people within task, repeated seeds first averaged within person. Descriptive intervals.
+  pairing: Require matched wrong-pair training and correct-vs-matched-donor output effects for a pairing-specific claim.
+budget:
+  start_local: '2026-12-02T02:58:04+08:00'
+  deadline_local: '2026-12-02T08:58:04+08:00'
+  reserve_for_confirmation_minutes: 45
+  rule: Continue result-driven cycles while an important actionable issue remains and the six-hour cap permits.

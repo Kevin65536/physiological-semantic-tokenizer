@@ -1,0 +1,44 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: round2
+rationale: >
+  All 18 first-round fits ended. Joint measured auxiliary supervision on the 8D projections improved
+  held WG BA by 0.00580 and NLL by 0.00183; the matched 32D auxiliary did not improve WG. The early
+  S/O adapter changed actual task scores by less than 0.002 BA. Held-person descriptor-only classifiers
+  gained 0.0901 WG BA from temporally ordered measured EEG vs within-event permutation training, but
+  only 0.0025 with hard-decoded EEG. MA measured and hard-decoded Hb slopes gained 0.0356 and 0.0331.
+  Test the decision interface where all time slots still exist; separately test task-specific auxiliary
+  allocation against its swapped assignment while retaining both modality heads at inference.
+evidence:
+  held_selection: selections/round1.json
+  task_signal: dynamic_task_signal/summary.json
+  early_so: mechanisms/ma_wg/round1_local_summary.json
+training:
+  parent: original
+  seed: 1201
+  folds: [0, 1, 2]
+  epochs: 2
+  paired_reference: dynamic8
+  loss_weight: 0.10
+arms:
+  temporal8: {width: 8, dynamic_weight: 0.10, architecture: temporal}
+  pointwise8: {width: 8, dynamic_weight: 0.10, architecture: pointwise}
+  shuffled8: {width: 8, dynamic_weight: 0.10, architecture: temporal_shuffled}
+  focused8: {width: 8, dynamic_weight: 0.10, architecture: fixed, dynamic_modalities: focused}
+  swapped8: {width: 8, dynamic_weight: 0.10, architecture: fixed, dynamic_modalities: swapped}
+placement: >
+  For each of four post-GELU branch projections, use a rank-two nonlinear change-of-slot residual at
+  the ordered head input. The adjacent-slot version sees the center and previous/next differences;
+  the equally parameterized slotwise version uses only each center, and the permuted version uses a
+  fixed nonlocal ordering in the interior. Preserve slot identities, endpoints, and all 15 outputs.
+  Use projection/head learning rate. A candidate timing claim requires gains over both matched controls
+  and held actual-output sensitivity to event-specific randomized neighbor replay.
+modality_assignment: >
+  focused8 uses the two-color Hb slope loss on MA and the EEG alpha loss on WG; swapped8 uses EEG
+  on MA and Hb on WG. Set the active auxiliary modality weight to 0.10 in both, preserve all four
+  streams, two task heads and split task loss. Directly compare to dynamic8 and width-only references.
+selection: >
+  Evaluate whole-participant held predictions and actual measured readout. Require an effect beyond
+  parameter-matched and nonlocal controls for any temporal specificity claim. If no model jointly
+  resolves task and measurement, continue to the frozen-book local encoder update. WG measured alpha
+  timing surviving substantially less well after hard decode makes EEG pre-VQ direct hard-trajectory
+  supervision the first local-update hypothesis.

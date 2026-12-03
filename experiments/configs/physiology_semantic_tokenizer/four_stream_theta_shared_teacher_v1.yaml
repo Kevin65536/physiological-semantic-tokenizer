@@ -1,0 +1,34 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R11-THETA-SHARED-TEACHER
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_shared_teacher
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parents: {original: [1201, 1217], independent: [1201]}
+tasks: [mental_arithmetic, wg]
+residual_task: wg
+outer_folds: [0, 1, 2]
+inner_folds: 3
+reader_epoch: 8
+grids: [historical, nearest, theta, shuffled, matched]
+teacher_controls: ["true", target_shuffled, time_shuffled]
+teacher_C: 0.10
+scale_C: 0.10
+tensor: {observed: [event, 4, 15, 1], hard_ids: [event, 4, 4, 15], theta: [event, 4, 15], coefficients: 60}
+design: >
+  On each inner fit roster learn standalone class- and person-balanced zero-bias measured
+  WG theta weights after within-event site centering and fit-person RMS scaling. Fit the same
+  teacher once per cohort across all reader seeds and grids, independent of nominal logits.
+  Apply its weights to the held person's hard theta from the exact fit-only R10 emitting map,
+  pairing those values with signed inner held e8 base logits from the same coherent grid.
+  Refit the standalone teacher once on the outer fit roster. Keep the base temperature frozen.
+  Compare zero, unit and nonnegative proper-score residual weights using the same logistic
+  penalty convention. Target-shuffled labels preserve each person's target counts, while
+  time-shuffled measured trajectories preserve each event's site and mean. Both shams receive
+  their own fitted scalar using real fit labels. Chronology and mean lesions hold the selected
+  coefficients and scalar fixed. No orthogonalization, alpha or weight search.
+references: [same-grid nominal8, old-calibrated32, fixed-R9-conditional-teacher]
+primary: [wg_balanced_accuracy, wg_person_mean_binary_NLL]
+secondary: [wg_macro_F1, ma_balanced_accuracy, ma_person_mean_binary_NLL, timing_margin_agreement]
+adjudication: >
+  Report paired person bootstrap limits and both original seeds. Assess honest scale against
+  unit, zero and matched nulls. Consider corrected independent replication if train-person
+  original shows properly scored improvement on both seeds. Retain γ zero and all failures.

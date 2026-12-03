@@ -1,0 +1,33 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-TASK-CONDITIONAL-POOL
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5-R7-PROBABILITY-POOL
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/rank_skip/task_conditional
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parents: [original, independent]
+tasks: [mental_arithmetic, wg]
+reader_seeds: [1201, 1217]
+outer_folds: [0, 1, 2]
+nominee:
+  mental_arithmetic: nominal_shared_baseline8
+  wg: nominal_shared_baseline8_plus_ordered_rank4_probability_pool
+reason: >
+  The original probability pool supported a WG accuracy gain while its fixed physiology
+  ablation and ordinary reader comparison did not show a retained physiological advantage.
+  MA NLL was worse under this mixture. Keep the exact nominal baseline path on MA and the
+  simpler ordinary probability pool for WG. Freeze this routing before independent replay.
+independent:
+  parent: corrected_independent_D1_alpha
+  calibrate: >
+    Recompute ordered and matched event-scrambled rank4 on independent D1 train IDs.
+    Choose each ridge regularizer using training people inside the corresponding fitting
+    fold. Fit rank temperatures and nominal-reader probability weights on grouped nested OOF
+    rows from the outer fit set. Use the same 2-epoch shared R6 baseline reader exposure and
+    rank4 factorization. Compare 8D and 32D nominal readers, calibrated controls, and pure
+    rank4 and full hard-ID models on exactly the same outer held rows.
+  exact_ma_route: >
+    The same nominal baseline8 heads directly supply unscaled MA probabilities. Check every
+    decision and margin against the matched baseline8 in each outer fit.
+endpoints: >
+  Report each task and initialization separately, then paired within-person repeat summaries.
+  Across original/independent tokenizers the persons are repeated, so retain parent identity in
+  each comparison. Support an engineering-only interpretation of order use and calibration.
+  Neither physiological attribution nor public development selection are made here.

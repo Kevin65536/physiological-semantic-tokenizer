@@ -1,0 +1,17 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R12-CONSTRAINED-THETA-PAIRING-FULL
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_constrained_assignment/shared_teacher/pairing
+scope: {fit_splits: [train], replay_splits: [validation], test: forbidden, protected: forbidden}
+parent: original
+reader_seeds: [1201, 1217]
+reader_epochs: 8
+assignment: constrained
+reader_arm: historical_baseline8
+train_comparison: four_stream_theta_constrained_shared_teacher_pairing_v1.yaml
+teacher_deployment: four_stream_constrained_theta_deployment_v1.yaml
+freeze_jobs: theta_source_pairing_jobs
+design: >-
+  Apply the full-train R11 paired-source design to the exact prospectively selected
+  R12 constrained four-code grid, retaining the calibrated full-train R12 standalone
+  θ score including its fixed measured projection, temperature and nonnegative scale.
+  The existing unified freeze binds this condition to the same original public
+  events and matched source intervention. Use original reader initializations only.

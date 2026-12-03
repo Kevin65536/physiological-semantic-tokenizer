@@ -1,0 +1,35 @@
+schema: four_stream_theta_evidence_assignment_draft
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R11-THETA-EVIDENCE-ASSIGNMENT
+basis: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_v1.yaml
+operator: src/tokenizers/eeg_theta_evidence_assignment.py
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+task: wg
+template:
+  fit: R9 calibrated measured-theta oracle on the corresponding fitting people
+  seed: 1201
+  evaluation_seeds: [1201, 1217]
+  control_rotation_slots: 5
+  coordinates: Fixed per-site coefficients in inverse native dB, centered over the 15 slots.
+rule: >-
+  Reuse the original R10 top-six joint EEG neighbor settings, 20 percent
+  per-branch squared-distance limit, and at most three replaced slots per site.
+  Each simultaneous S/O pair replacement must decrease squared prediction error
+  at its own centered theta slot and in the whole trajectory, and decrease the
+  squared discrepancy between measured and predicted scalar template evidence.
+  Across sites and eligible pairs, choose the largest decrease in this scalar error.
+  Recompute centering and evidence after each replacement. The only observation
+  input to encoding is the original EEG, and only the four integer flows are emitted.
+comparators:
+  - Live nearest original D1
+  - R10 trajectory-directed selection
+  - Identical evidence rule using a five-slot circular rotation of all template weights
+  - Strong original D1 measured-trained template on hard theta applied downstream
+primary: >-
+  Improve grouped-person held evidence agreement versus R10 under the same
+  fixed R9 verification template, then check the exact coherent hard-only e8
+  classifiers, including signed active-minus-baseline evidence and proper scores.
+controls: >-
+  Verify against actual hard-decoded waveforms and separately fit hard theta models.
+  Retain waveform, component, vocabulary and unchanged Hb thresholds from R10.
+  Report realized edits and matched temporal/spatial support for all arms. Scope
+  MA to its unchanged comparator and preserve the same four-stream interface.

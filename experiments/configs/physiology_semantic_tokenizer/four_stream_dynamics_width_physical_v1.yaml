@@ -1,0 +1,37 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: width_physical
+rationale: >
+  On the original D1 parent, two held-training reader initializations averaged a gain of 0.691
+  percentage points in MA BA and a 0.00131 reduction in NLL relative to the 8D baseline.
+  The gain was 0.291 points with lower NLL on average relative to the stronger 32D baseline.
+  Correct phase order and correct measured slot supervision outperformed matched R4 sham controls
+  mainly at seed 1201. The corrected independent tokenizer favored WG (1.083 points over its 8D
+  baseline) and lost 1.211 points in MA. Test whether the learned physical phase signal complements
+  the stronger 32D engineering reader while preserving the same physical map and four integer streams.
+evidence:
+  initial: selections/round4.json
+  repeated: selections/round4_reader_repeat.json
+  first_independent: selections/round4_independent.json
+  measure_implementation: four_stream_dynamics_round4_v1.yaml
+training:
+  reader_seeds_by_parent: {original: [1201, 1217]}
+  folds: [0, 1, 2]
+  epochs: 2
+  paired_reference: baseline32
+arms:
+  physical32: {width: 32, dynamic_weight: 0.0, architecture: physical}
+  physical_target_shuffled32: {width: 32, dynamic_weight: 0.0, architecture: physical_target_shuffled}
+  physical_phase_shuffled32: {width: 32, dynamic_weight: 0.0, architecture: physical_phase_shuffled}
+controls: >
+  The sole difference from the corresponding R4 8D arms is the established per-branch projection
+  width of 32. Reuse the exact fold-local physical ridge, both sham transformations, four sites,
+  three time intervals and bias-free 144 additional decision weights. Compare existing width-matched
+  baseline32, baseline8, the corresponding physical8, and prior strong held-training references on
+  the same events. Pair the optimizer, grouped folds, seeds, event draws, task heads and split loss.
+decision: >
+  Evaluate prespecified arm and controls with equal participant weight per task. Review paired BA,
+  macro-F1 and NLL within each initialization, then first average repeated results within people.
+  Establish whether an improvement over baseline32 exceeds both sham alternatives and meets the
+  prior practical reference. For evidence of actual use confirm output sensitivity to phase
+  replay and descriptor correspondence on the same finalist. Score only held training participants
+  in this phase. Freeze any future public development evaluation separately.

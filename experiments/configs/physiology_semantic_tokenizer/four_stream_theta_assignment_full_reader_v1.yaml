@@ -1,0 +1,14 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-FULL-TRAIN-EXACT-ASSIGNMENT
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+assignment_seeds: {original: [1201, 1217], independent: [1201, 1217]}
+assignment_arms: [nearest, theta, shuffled, matched]
+new_reference_seeds: {independent: [1217]}
+new_reference_arms: [historical_baseline8, historical_baseline32]
+epochs: 8
+fit: >-
+  Prepare ordinary matured task readers with all 29 admitted fitting people and their exact
+  signed complete-training hard word grids. Fit both independent seed-1217 width controls
+  freshly. Bind unchanged historical full draw hashes where archived. Retain train-only weights
+  and roster, with no development logits or scores. Deployment must consume the exact signed
+  reader and assignment after the separate single final freeze.

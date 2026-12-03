@@ -1,0 +1,32 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-ASSIGNED-THETA-READER
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_assignment/downstream
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+theta_residual_task: wg
+seeds: [1201, 1217]
+outer_folds: [0, 1, 2]
+inner_folds: 3
+reader_epoch: 8
+assignment_arms: [nearest, theta, shuffled, matched]
+references: [historical_baseline8, historical_baseline32]
+design: >
+  Apply the same staged measured- and estimated-template WG residual to each exact assignment
+  grid. For each arm and outer fold, use freshly generated inner-fit-only assignment grids and
+  truly held e8 ordinary scores within the outer fit group. Use exact inner-held integer codes
+  to fit physical features and evaluate offset objectives. Refit only physical maps on the
+  outer fit people. Keep each ordinary e8 term and its frozen temperature bound to the same
+  exact grid, with the R9 objective, C and coefficients. Ordinary MA remains the exact same
+  assignment-fitted model. EEG-only residual leaves its calibrated WG Hb head unchanged.
+references_design: >
+  Include the old e8 8D and 32D references under their own nested calibration. Also run the old
+  8D reader on each current grid at its old temperature as a strictly fixed reader diagnostic.
+  Compare directed assignments with nearest, whole-target-shuffled and displacement-matched grids.
+task_margin_diagnostic: >
+  Keep the original R9 measured teacher coefficient and measured fit RMS unchanged per fold/seed.
+  Compare q estimated from each held assignment grid using both the fixed original R9 physical
+  map and the corresponding new fit-side map, against q from held measurements.
+  Record conditioned signed means, sign agreement, RMS and correlation on the same held events.
+  This diagnostic separates a change in a physically relevant scalar from an ordinary reader
+  reacting to different IDs. It is never the candidate's training score.

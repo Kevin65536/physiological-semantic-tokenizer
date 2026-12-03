@@ -1,0 +1,12 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-INDEPENDENT-HISTORICAL-NOMINAL-OOF-1217
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_historical_nominal_oof_v1.yaml
+parent: independent
+reader_seeds: [1217]
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/historical_nominal_oof/independent
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+prefix_epochs: 0
+scope_note: >-
+  Train the newly repeated independent nominal 8D and 32D readers on each actual inner
+  fitting cohort. Check the two widths and all same-seed four-grid comparisons against
+  exactly the same eight-epoch draw traces. No historical seed-1217 independent fit or
+  two-epoch prefix is claimed. Retain all genuine inner-held predictions.

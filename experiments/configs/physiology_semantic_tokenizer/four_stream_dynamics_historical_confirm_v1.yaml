@@ -1,0 +1,25 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: historical_v4_parent_replication_and_complete
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+training:
+  reader_seeds_by_parent: {independent: [1201]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  reuse_v4:
+    - {parent: original, seed: 1201, fold: null}
+    - {parent: original, seed: 1217, fold: null}
+    - {parent: independent, seed: 1201, fold: null}
+rationale: >
+  Prepare training-only held predictions on the corrected independent tokenizer to obtain its
+  own nominal temperature. Keep the original and independent v4 complete readers for previously
+  scored public development people. Once a distinct final plan specifies the exact job, replay
+  the signed v4 checkpoint and compare its full ordered decisions and logits to its retained
+  score archive. Use its unchanged original training exposure and corrected dictionary identity.
+scoring: >
+  Fit a separately named scalar temperature per task, parent, width and reader seed using all
+  corresponding held-training out-of-fold predictions. Freeze temperatures with the final
+  evaluation record before applying either historical complete reader to a new candidate comparison.
+scope_note: >
+  Complete evaluation requires the frozen final plan. No scored development row enters the
+  historical reference fit, temperature, or candidate selection.

@@ -1,0 +1,14 @@
+extends: four_stream_theta_assignment_downstream_v1.yaml
+comparison: fixed_emitter_teacher
+evidence: theta_assignment/downstream/measurement_bridge/summary.json
+rationale: >
+  The directed held q correlation is .540 and RMS error .660 with the original physical map,
+  compared with .516 and .709 when refitting that map on reassigned codes. Test the exact
+  map used to emit the IDs with the measured R9 template.
+fit: >
+  Freeze the archived float64 encoder slope, original R9 measured template and measured-side
+  RMS. Use each assignment arm's own retrained e8 ordinary head and its genuine nested nominal
+  temperature. Read all paths from the same integer grid. Compare against the unchanged
+  original-set R9 assignment-domain map diagnostic and the two newly fitted R10 orientations.
+scope: All four original-D1 assignment arms, three training-person folds, two reader seeds, no dev.
+future_diagnostic: A one-slope fit requires a separately genuinely held q bank and is deferred.

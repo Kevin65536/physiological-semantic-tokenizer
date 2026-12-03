@@ -1,0 +1,86 @@
+schema: four_stream_observation_allocation_v1
+experiment_id: TK-FOUR-STREAM-OBSERVATION-ALLOCATION-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/observation_allocation
+basis: experiments/configs/physiology_semantic_tokenizer/four_stream_observation_perturbation_v1.yaml
+scope: {splits: [train], test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+folds: [0, 1, 2]
+shape: {sites: 4, slots: 15, sample_rate_hz: 200, eeg_samples: 400, vocabularies: [8192, 8192, 1024, 1024]}
+training:
+  seed: 1529
+  steps: 128
+  checkpoints: [32, 64, 128]
+  pilot_steps: 4
+  crops_per_task: 2
+  validation_crops_per_person: 6
+  learning_rate: 0.0001
+  gradient_clip: 1.0
+  drift_weight: 0.1
+  waveform: {sum_weight: 0.5, derivative_weight: 0.1}
+  quantizer_surrogate: {top_k: 8, temperature: 0.1}
+  weights: {total_delta: 0.5, offslot_delta: 0.2, perturbed_commitment: 0.1}
+arms:
+  augmentation: {scope: pre_vq, transient_O_weight: 0.0}
+  allocate_o: {scope: pre_vq, transient_O_weight: 0.25}
+  augmentation_output: {scope: pre_vq_terminal_output, transient_O_weight: 0.0}
+  allocate_o_output: {scope: pre_vq_terminal_output, transient_O_weight: 0.25}
+injections:
+  slot: 7
+  fit_amplitudes_uV_rms: [6.0, 10.0]
+  held_amplitude_uV_rms: 8.0
+  fit_transient: {half_support_s: 0.40, gaussian_sd_s: 0.085}
+  fit_alpha: {carrier_hz: [9.0, 11.0], half_support_s: 0.65}
+selection:
+  max_normal_macro_nmse_increase: 0.02
+  max_normal_component_nmse_increase: 0.05
+  max_alpha_sum_delta_nmse_increase_vs_augmentation: 0.02
+  best_held_O_delta_nmse_equivalence: 0.01
+  practical_O_delta_nmse_gain_vs_augmentation: 0.02
+  positive_people_fraction: 0.75
+attribute: {band_hz: [8, 13], absolute_db_floor: 1.e-20}
+identity: {baseline_eeg_replay_minimum: 0.99, min_train_patches: 10, min_train_people: 3}
+design: >-
+  Cross allocation supervision with permission to update the final waveform map. The preliminary
+  top-eight word shortlist admitted no improved hard alpha increment under the waveform and
+  off-slot constraints. Include frozen terminal maps and the existing final convolution alone
+  in each EEG branch, with no new parameters. The pre-VQ projections update in all four arms.
+  Draw the same two G0 anchor windows per task after the fit-person roster is applied to each
+  dataset's metadata. Both arms see the same event, site, voltage polarity, amplitude and
+  artificial physiological pattern on each update. Perturb one site in slot 7 of a thirty-second
+  preprocessed EEG window. Calculate the conventional X, S and O loss on unperturbed windows.
+  Add losses on the change in hard-decoded total voltage relative to the same model's unperturbed
+  output, using the injected voltage as the target and zero off-slot
+  change. The allocation candidate alone asks for local O change to follow the transient.
+  Alpha-like pairs supervise only the total voltage. Exact nearest IDs form the forward values
+  in both models. A top-eight soft weighting supplies a gradient through the code embedding
+  during training, while the full-vocabulary nearest integer determines all forward outputs.
+perturbation_scope: >-
+  Fit transients are bipolar Gaussian derivatives with a finite cosine taper. Fit alpha-like
+  signals are tapered 9 or 11 Hz bursts over a 1.3-second support. Use 6 or 10 µV RMS of the
+  full two-second slot for both forms. Evaluate the previous 24 Hz Gaussian transient and
+  10 Hz, 1.6-second alpha-like burst at both fit amplitudes and the held 8 µV RMS intensity.
+  Evaluate the fit morphology at 8 µV RMS separately. Previously measured windows remain the
+  paired reference, while each added trace is known. Inputs retain the recorded reference,
+  scaling and preprocessed sample coordinate. Keep the distinction between artificial waveform
+  shape and natural physiology when interpreting the effects.
+selection_rule: >-
+  On grouped held G0 participants, require the candidate's unperturbed normal X/S/O mean NMSE
+  to increase at most 2% over step zero, each component to increase at most 5%, and alpha-like
+  total-delta normalized MSE to increase at most 0.02 over equal-exposure augmentation within
+  each task and both update scopes. Measure the gain in transient O-delta NMSE on held people
+  using fit morphologies and amplitudes, comparing allocation with the corresponding augmentation
+  control. Average people within each task, then average tasks and update scopes. Use one common
+  step for all four arms, taking the earliest step within 0.01 NMSE of the best eligible
+  mean gain. Score novel shapes and intensities after selecting the step. Use a lowest-normal-harm landmark for descriptive scoring if none is
+  eligible. For a mechanism claim require a gain of 0.02 and at least 75% improvement in the
+  task used, and examine waveform gain, signed per-branch and off-slot change on task events,
+  ordinary matching reader classification, and predeclared reconstruction and coverage guards.
+null: Targeted O consistency fails to improve out-of-training-shape component allocation beyond the same ordinary augmentation and hard-code exposure.
+evaluation: >-
+  Compare the two trained arms and frozen D1 on the same filtered EEG trials. Score exact
+  integer S/O re-encoding, summed local response, branch projections on the known voltages,
+  local response fidelity and out-of-slot/site response. Measure normal unperturbed X/S/O,
+  paired HbO/HbR and dictionary identity and usage by held person. Fit and score normal
+  decisions on the same MA/WG three-fold training-person panel with the reserved common
+  reader settings. The current scope is public train only and describes offline relationships.

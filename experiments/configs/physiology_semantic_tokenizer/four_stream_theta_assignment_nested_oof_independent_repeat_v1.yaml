@@ -1,0 +1,11 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-THETA-ASSIGNMENT-NESTED-OOF-INDEPENDENT-1217
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_nested_oof_v1.yaml
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_theta_assignment_independent_repeat_v1.yaml
+parent: independent
+reader_seeds: [1217]
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_assignment_nested_oof/independent
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+scope_note: >-
+  Repeat all four historical-width reader contrasts at seed 1217 with the corrected
+  independent integer grids and genuine inner-fitted assignment banks. Verify every
+  inner draw against the newly fit same-seed independent nominal controls.

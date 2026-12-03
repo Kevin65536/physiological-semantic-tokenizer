@@ -1,0 +1,12 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R11-SHARED-THETA-INDEPENDENT-REPEAT
+parent: independent
+seed: 1217
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_shared_teacher/independent_repeat
+calibrated_bundle: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_shared_teacher/deployment/independent_1217
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+design: >
+  Repeat the same R11 shared measured teacher on all five corrected independent grids with
+  the new e8 nominal initialization and exact inner reader outputs. Preserve the original
+  1201 fit-side shared teacher and physical maps, which precede and are independent of
+  nominal reader initialization. Fit only arm-specific score scales using the genuinely
+  new fit-side raw reader logits and exact same hard features.

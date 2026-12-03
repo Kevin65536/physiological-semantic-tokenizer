@@ -1,0 +1,25 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-STRONG-OOF
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/strong_references
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+tokenizer: {parent: original, role: candidate, treatment: D1_alpha}
+historical_readout: experiments/configs/physiology_semantic_tokenizer/four_stream_readout_capacity_v2.yaml
+outer_folds: [0, 1, 2]
+shuffle_seed: 61202
+bootstrap: {replicates: 4096, seed: 61202}
+fit: >
+  Use the v5 outer participant splits and the historical full ordered capacity fit,
+  with three inner participant folds to select trace-scaled ridge on the current outer
+  fitting people. Fit standardization per ordered coordinate. First listed penalty
+  wins an exact tie. A different regularizer may be selected per arm and outer fold.
+features: >
+  Use the v2 retained raw_ordered per-site/slot attributes and the exact four-stream D1
+  hard vectors as in alpha_fusion__full. No PCA, other projection, or reader state.
+  Train and held control inputs use an independent deterministic slot permutation by event,
+  shared across both modalities, all sites and all attributes within each event.
+endpoints: >
+  Out-of-fold class-balanced accuracy and macro-F1 within held people. Compare each ordered
+  representation with its capacity-matched shuffled fit and raw ordered with hard ordered.
+  Descriptive paired uncertainty resamples people. Uncalibrated ridge scores are saved
+  for replay diagnostics as scores.

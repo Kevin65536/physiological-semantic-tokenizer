@@ -1,0 +1,26 @@
+schema: four_stream_theta_public_pulse_v1
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-PUBLIC-THETA-PULSE
+scope: {fit_splits: [train], replay_splits: [validation], test: forbidden, protected: forbidden}
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_perturbation/public
+basis: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_perturbation_v1.yaml
+deployment: experiments/configs/physiology_semantic_tokenizer/four_stream_shared_theta_deployment_v1.yaml
+selection: {trials_per_person_class: 4, slot: 7, salt: 8879}
+expected_people: {mental_arithmetic: 4, wg: 5}
+fixed_cases: [fixed_theta, fixed_nearest, fixed_matched, fixed_time_words, fixed_time_teacher, fixed_zero_gamma, fixed_restore_s, fixed_restore_o]
+design: >
+  Apply the frozen training-pulse frequency pair with identical 1.6-second Hann taper,
+  4 and 8 µV full-slot RMS, balanced quadrature phases, and one fixed two-second slot
+  from 9 to 11 seconds after the recorded event marker. Use the four events per class and
+  participant with lowest SHA-256 of the fixed salt and ID. Rank phases separately by event
+  ID hash. Retain all eligible counts, selected identities and selection times.
+  Use the existing single final freeze, full-trained encoder, exact trained reader,
+  measured theta teacher and one proper-score gamma from the same signed normal candidate.
+  Require the previously emitted normal word archive from that freeze to verify each sham.
+  Replay nearest, displacement-matched, and time-shuffled word grids on fixed candidate
+  weights, together with the time-shuffled teacher, gamma-zero and branch recoveries.
+  Replay all three separately fitted grid controls per parent and initialization named
+  by that freeze. Also replay the same candidate with fresh raw unchanged Hb words.
+  Reuse identical observations for both reader initializations of a parent. Bootstrap
+  participants after averaging paired contrasts over the two initializations.
+  No public event enters calibration or selection of model settings. Corpus labels retain
+  their recorded natural condition under every input. A voltage pulse has no new cognitive label.

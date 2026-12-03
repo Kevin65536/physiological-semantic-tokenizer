@@ -1,0 +1,13 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R12-THETA-CONSTRAINED-NESTED-OOF
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_nested_oof_v1.yaml
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_theta_constrained_reader_v1.yaml
+parent: original
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_constrained_assignment/nested_oof
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+assignment_arms: [nearest, constrained, rotated_constrained]
+fit: >-
+  Fit each reader on the exact three newly emitted same-MA grids and the historical e8
+  optimizer. The constrained encoder's teacher and its lower nominal OOF are fit only
+  inside each corresponding inner fitting cohort. Verify the complete eight-epoch draw
+  schedule. Reuse the retained R10 theta nested reader where actual four-stream words
+  are identical for both tasks, with the same cohort and exposure.

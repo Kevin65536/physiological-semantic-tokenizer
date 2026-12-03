@@ -1,0 +1,25 @@
+schema: four_stream_theta_evidence_assignment_v1
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R11-THETA-EVIDENCE-ASSIGNMENT
+design: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_evidence_assignment_draft.yaml
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_evidence_assignment
+sources:
+  q: theta_assignment/downstream/measurement_bridge/summary.json
+  task: theta_assignment/downstream/evidence/summary.json
+parent: original
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+folds: [0, 1, 2]
+seed: 1201
+arms: [nearest, theta, shuffled, matched, evidence, rotated_template]
+selection:
+  min_fixed_q_RMSE_reduction: 0.025
+  max_actual_q_RMSE_relative_increase_vs_theta: 0.02
+  max_fresh_q_RMSE_relative_increase_vs_theta: 0.02
+  max_fresh_theta_NMSE_absolute_increase_vs_theta: 0.08
+rationale: >-
+  R10 improved q agreement with the fixed R9 measured direction, while WG
+  active-minus-baseline q went from 0.187 nearest to 0.174 directed, below the
+  measured 0.327. Fully coherent reencoded readers and conditional coefficients
+  improved balanced accuracy by 0.19 points over the strongest old deployable
+  comparator, with NLL increasing by 0.00774. Test whether the same sparse
+  slots can convey more teacher-aligned evidence while preserving the original
+  R10 native voltage, G0 component, vocabulary and Hb bounds.

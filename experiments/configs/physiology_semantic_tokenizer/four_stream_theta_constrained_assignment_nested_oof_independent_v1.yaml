@@ -1,0 +1,12 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R12-THETA-CONSTRAINED-NESTED-OOF-INDEPENDENT
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_nested_oof_v1.yaml
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_theta_constrained_reader_v1.yaml
+parent: independent
+reader_seeds: [1201]
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_constrained_assignment_independent/nested_oof
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+assignment_arms: [nearest, constrained, rotated_constrained]
+fit: >-
+  Repeat the same exact eight-epoch reader and inner procedure on the certified independent
+  parent. Reuse R10 theta only with verified four-stream outer and inner equality and matched
+  same-parent exposure. Keep independent and original assignments and cohorts separately signed.

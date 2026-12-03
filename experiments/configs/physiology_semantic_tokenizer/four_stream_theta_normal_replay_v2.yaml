@@ -1,0 +1,19 @@
+schema: four_stream_theta_normal_replay_v2
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_normal_replay_v1.yaml
+owner: experiments/scripts/four_stream_theta_normal.py
+batch: 24
+mha_fastpath: {historical_eeg: true, stock_hb: true, assignment_eeg: false}
+staging: >-
+  Use the same complete split ledger, native task order, normalized observations,
+  and consecutive batches as v1. The historical EEG and stock Hb passes use the
+  historical attention fastpath. Exact R10 nearest, directed, shuffled and
+  displacement-matched EEG use the same attention backend as the signed R10
+  arrays. Run the stock Hb branch once per batch and share those emitted words
+  across all fresh models. The primary portfolio retains the receipt-bound Hb
+  source, with results from the genuinely fresh input provided in parallel.
+training_basis: >-
+  Reconstructed historical batches covering 1,488 eligible MA and WG training
+  events have exact archived Hb words with the historical attention fastpath
+  for both parents. Turning that fastpath off reproduces the small discrepancies
+  before the readout. The normal replay reports both word and task-output
+  differences on the frozen complete validation roster after the existing unlock.

@@ -1,0 +1,25 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R12-CONSTRAINED-SHARED-THETA-PAIRING
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_constrained_assignment/shared_teacher/pairing
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+grid: constrained
+teacher: four_stream_theta_constrained_shared_teacher_v1.yaml
+pairing_engine: four_stream_theta_shared_teacher_pairing_v1.yaml
+folds: [0, 1, 2]
+seeds: [1201, 1217]
+epochs: 8
+design: >-
+  Use the exact R12 constrained four-code grid and nominal 8D e8 architecture. Reuse the
+  R11 pairing engine with equal initialized fit bodies, recipient labels, class/person
+  sampling, sites, codebooks and signed donor-eligible training support. Swap only existing
+  cross-path source streams during the wrong-pair trained body's optimization.
+  Restore the R12 teacher's held-person T and nonnegative scale from its signed inner
+  out-of-fold fit and fixed shared measured θ weights. Both paired bodies receive exactly
+  the same recipient hard-derived θ residual. The held check first reproduces existing
+  constrained learned logits from the signed nominal archive, then replays actual
+  condition-matched disjoint donor path messages under both newly trained bodies.
+evaluation: >-
+  Report intact advantages and training-by-replay interactions in each direction and
+  jointly. Score the learned candidate and an otherwise identical nominal-only route.
+  Compute person-balanced BA, F1, NLL, and true-class margin, pooling seed effects within
+  each person before taking descriptive paired intervals. The public freeze is separate.

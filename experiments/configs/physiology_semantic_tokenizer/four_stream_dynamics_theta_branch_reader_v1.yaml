@@ -1,0 +1,24 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: theta_branch_assignment_reader
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+training:
+  reader_seeds_by_parent: {original: [1201, 1217]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  fit_arms: [historical_baseline8]
+  assignment_tags: {theta: r11-theta, shuffled: r11-shuffled, matched: r11-matched, theta_o: r11-theta-o}
+evidence:
+  three_fold_representation: theta_branch_assignment/summary.json
+  joint_assignment_control: theta_assignment_nested_oof/evidence/summary.json
+rationale: >-
+  S-only reassignment improved held theta and preserved native reconstruction under the
+  prespecified guards. Compare whether its downstream representation is more informative
+  than the equally constrained O-only target search and the S-only matched sham grids.
+fit: >-
+  Preserve the exact 8D split-loss reader and eight epochs, original parent and both seeds.
+  Use the actual four-stream grid coherently for all four paths. Reuse the original D1 eight-epoch
+  8D and 32D controls and the signed R10 fresh-nearest and joint-theta readers. Derive scalar
+  temperatures or a measured-centered WG offset only on genuine inner-held predictions with
+  the actual branch-scoped grid obtained from its inner fitting participants.
+scope_note: Held training people only; public development and protected data are forbidden here.

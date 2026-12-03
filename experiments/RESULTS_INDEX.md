@@ -20,8 +20,10 @@ and [data contract](../docs/DATA_CONTRACT.md).
 - Four-stream v2 · [Reviewed results](runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/summary.json)
 - Four-stream v3 · [Reviewed results](runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/summary.json)
 - Four-stream v4 · [Reviewed results](runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v4/summary.json) · [Scientific report](runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v4/REPORT.md)
+- Four-stream v5 · [Reviewed results](runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_shared_teacher/deployment/confirmation/review_20261203.json) · [Scientific report](runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/REPORT.md) · [36 frozen cells against the calibrated eight-dimensional reader](runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_shared_teacher/deployment/confirmation/cell_contrasts_20261203.csv)
 
 Run-relative references in dated reports include local evidence. The full research-server archive is `experiments/archive/worktree_consolidation_20261203/four_stream_full_4eda637b/four_stream_iteration/`.
+The accompanying `main-through-4eda637b.bundle` restores the original five version trees and their commit identities. From a clone containing `69c6bfe7`, fetch the bundle’s `refs/heads/main` into `FETCH_HEAD` for inspection with `git show` or export with `git archive`.
 
 The [physiology and sequence atlas](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/REPORT.pdf)
 traces frozen EEG and Hb words back to their measured waveforms, sequence controls,

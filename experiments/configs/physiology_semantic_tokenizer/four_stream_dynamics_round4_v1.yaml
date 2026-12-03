@@ -1,0 +1,53 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: round4
+rationale: >
+  Auxiliary training made measured short Hb trajectories easier to recover from final task projections
+  but changed WG BA by only 0.0058. A generic temporal residual and its equal-capacity alternatives
+  were close. Test whether exposing a low-dimensional, measurement-linked description directly in the
+  decision lets the reader use dynamics already present in hard IDs.
+evidence:
+  round1_decisions: selections/round1.json
+  round2_registration: four_stream_dynamics_round2_v1.yaml
+  measured_and_decoded_task_signal: dynamic_task_signal/summary.json
+training:
+  parent: original
+  seed: 1201
+  folds: [0, 1, 2]
+  epochs: 2
+  paired_reference: baseline8
+arms:
+  physical8: {width: 8, dynamic_weight: 0.0, architecture: physical}
+  physical_target_shuffled8: {width: 8, dynamic_weight: 0.0, architecture: physical_target_shuffled}
+  physical_phase_shuffled8: {width: 8, dynamic_weight: 0.0, architecture: physical_phase_shuffled}
+features: >
+  For each task, native site and modality, fit a penalty-0.01 ridge from the concatenated S and O
+  hard-ID code vectors to the appropriate measured per-slot descriptors on equal-weight fit participants.
+  For EEG center code vectors and measured 8–13 Hz log energy within each event, then use a fitted
+  population intercept. For Hb fit both measured slope colors with population intercepts and retain
+  event-level and temporal slope variation. Pool predicted 2-second slots into the fixed [-5,5),
+  [5,15), [15,25) second intervals. Center and scale the phase values at each site and descriptor
+  using fit-participant predicted phase moments pooled over the three phase positions. The frozen
+  map and per-site scale use no scored-person measurements. Feed 12 EEG and 24 Hb features to
+  independent, bias-free, zero-initialized linear residuals in their existing two-class head logits.
+  Keep split-task loss, event draws, main task-projection width, and fusion unchanged.
+controls: >
+  Match all trainable parameters and task exposure between the three augmented arms. The target-shuffled
+  control fits to a deterministic event-specific permutation of measured 2-second slots common to both
+  modalities, sites, and Hb colors. The phase-shuffled control uses the correct same-slot ridge and
+  per-event phase permutations drawn deterministically from the four-stream hard IDs. It preserves the
+  three phase vectors, their site and modality alignment and whole-window mean. Also replay the same
+  permutation and residual removal in the properly ordered fit, holding original logits fixed.
+  Compare both unmodified widths and selected prior representations on the same event ids.
+mechanism: >
+  Score errors in native descriptor units and NMSE on slots and phase means against the actual
+  measured values. Fit normalization on the current fold fit participants and average people.
+  Compare chronology and target controls, and inspect actual fused logits after phase permutation
+  or replacing one S/O branch at a time from same-person, same-record, same-condition disjoint events
+  solely in the added readout, on donor-common support. Evidence of correspondence with measured
+  dynamics and task utility require different outputs, evaluated on the same candidate fit.
+selection: >
+  Apply the core per-task BA/F1/NLL rule and report compatible reference, matched-capacity control,
+  and timing-replay effects. A positive branch timing claim requires held proper-phase benefit over
+  matched shuffled training and matched replay. Pool descriptive paired differences over people.
+  Use training out-of-fold temperatures if confidence degrades. Freeze any subsequent development
+  assessment and independent parent replication without considering development results.

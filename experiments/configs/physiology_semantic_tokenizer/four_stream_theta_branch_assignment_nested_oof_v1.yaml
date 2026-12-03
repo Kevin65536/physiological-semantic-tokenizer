@@ -1,0 +1,12 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R11-THETA-BRANCH-NESTED-OOF
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_nested_oof_v1.yaml
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_theta_branch_reader_v1.yaml
+parent: original
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_branch_assignment/nested_oof
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+assignment_arms: [theta, shuffled, matched, theta_o]
+fit: >-
+  Preserve the exact 8D split-loss model and eight-epoch draw traces. Obtain held logits
+  from each of four branch-scoped assignment grids emitted by operators fitted only within
+  the corresponding inner training participants. Reuse nominal controls and signed joint
+  and nearest R10 calibration and checkpoint evidence.

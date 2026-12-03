@@ -1,0 +1,12 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-SHARED-THETA-MA-CALIBRATION
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+task: mental_arithmetic
+epoch: 8
+folds: [0, 1, 2]
+parents: {original: [1201, 1217], independent: [1201, 1217]}
+method: >
+  Fit a single positive MA temperature per parent, reader seed, and exact integer grid
+  from signed full-coverage grouped training raw scores. Preserve raw score snapshots
+  and MA discrete decisions. WG-only theta increments remain zero on MA. The final
+  freeze must bind these temperature bytes and use the same operation on both MA
+  modality logits; no public temperature fitting.

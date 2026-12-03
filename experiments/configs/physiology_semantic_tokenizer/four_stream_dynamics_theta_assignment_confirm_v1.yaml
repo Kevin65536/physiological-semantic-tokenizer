@@ -1,0 +1,24 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: theta_assignment_reader_independent
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+training:
+  reader_seeds_by_parent: {independent: [1201]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  fit_arms: [historical_baseline8]
+  assignment_tags: {nearest: r10-nearest, theta: r10-theta, shuffled: r10-shuffled, matched: r10-matched}
+evidence:
+  three_fold_representation: theta_assignment_independent/summary.json
+  nominal_comparison: historical_nominal_oof/independent
+rationale: >
+  Test whether the learned reassignment transfers to the restored independent checkpoint and
+  EEG dictionaries on the same eligible training people. Work with the four exact grids
+  emitted separately from this parent and compare to its own historical 8D and 32D readers.
+  Seed 1201 matches both independent historical references. Seeds 1201 and 1217 already
+  measure reader-initialization repeatability on the original parent.
+fit: >
+  Match the original assignment reader's graph, optimization, training order, person/class
+  draws and eight epochs. Apply one verified four-stream grid to every path. Refit independent
+  reassignment inside each inner fitting cohort for nested temperature or physiological use.
+scope_note: Corrected independent parent and held training people only. Public development is forbidden for this phase.

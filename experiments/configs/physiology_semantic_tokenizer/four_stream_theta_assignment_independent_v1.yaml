@@ -1,0 +1,13 @@
+schema: four_stream_theta_assignment_independent_v1
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-THETA-ASSIGNMENT-INDEPENDENT
+basis: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_assignment_independent
+parent: independent
+design: >-
+  Repeat the original sparse encoding rule on the corrected independently
+  initialized D1 parent. Refit the additive per-site absolute theta map (same
+  ridge and equal-person standardization as the original map) on each outer
+  fitting cohort, and emit actual words from the restored independent quantizer.
+  Use the same decoded and measured waveform, code usage and matched-sham audits.
+  Preserve actual independent Hb dictionaries, hard IDs and C5 regional identity.
+  The same measurements and grouped people are reused.

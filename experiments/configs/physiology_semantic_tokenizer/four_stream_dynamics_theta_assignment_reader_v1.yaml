@@ -1,0 +1,31 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: theta_assignment_reader
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+training:
+  reader_seeds_by_parent: {original: [1201, 1217]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  fit_arms: [historical_baseline8]
+  assignment_tags: {nearest: r10-nearest, theta: r10-theta, shuffled: r10-shuffled, matched: r10-matched}
+evidence:
+  three_fold_representation: theta_assignment/summary.json
+  historical_comparison: selections/historical_budget_controls.json
+rationale: >
+  All three released training folds passed the predefined waveform and hard-word support
+  checks. The independent theta probe found substantially lower error for directed assignment
+  than both fresh nearest and dropout-free turnover-matched assignment. Test whether the
+  same eight-epoch task reader can use that retained measurement-linked change in the actual
+  four hard streams, and whether it adds value over the original calibrated reference.
+fit: >
+  Reuse the historical nominal 8D split-loss graph, full architecture and data order, and
+  equal person/class draws for both reader seeds. For each theta assignment release choose
+  one coherent verified grid for all four paths. Do not alter dictionaries or Hb. Compare
+  fresh nearest, directed theta, measured-slot-shuffled and word-turnover-matched assignments.
+  Compare the original frozen-D1 8D/32D eight-epoch controls and direct exact same-ID reference.
+calibration: >
+  For promising task contrasts, obtain training-person inner OOF temperatures and centered
+  theta coefficients on actual input words. Refit any learned reassignment and physical map
+  on each inner fitting cohort before obtaining its held predictions. Keep outer held outcomes
+  separate from all parameter fits and restrict public evaluation to the later frozen plan.
+scope_note: Original parent held training people only. Do not use scored public development here.

@@ -1,0 +1,37 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R11-SHARED-THETA-PAIRING
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_shared_teacher/original/pairing
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+source_teacher: four_stream_theta_shared_teacher_v1.yaml
+source_reader: four_stream_dynamics_theta_assignment_reader_v1.yaml
+parent: original
+assignment: theta
+reader_arm: historical_baseline8
+folds: [0, 1, 2]
+reader_seeds: [1201, 1217]
+reader_epochs: 8
+training: >-
+  Use the R10 exact θ-directed four-code grid and corrected D1 dictionaries. On each grouped
+  outer fit roster restrict both arms to events with a retained one-to-one donor of the same
+  person, recording, condition and task, disjoint by at least 30 seconds on both clocks. Fit
+  ordinary e8 readers with identical initial weights, draws, losses and target queries. The
+  wrong-pair arm substitutes only the source inputs to the existing cross-path channels in both
+  directions. The original tokenizer, recipient query, task label and ordinary architecture
+  stay the same in each fit.
+augmentation: >-
+  Both fitted bodies receive the same intact frozen teacher and scalar, including the original
+  temperature fitted on honest nested out-of-fold predictions. For WG the final fused margin
+  is m/T + γq for the exact frozen measured-θ template q, using the unchanged recipient hard
+  codes. Verify it against the signed R11 predictions before comparing pairing-control fits.
+  MA uses the ordinary e8 output. No parameter is refitted on held people or separately on
+  the swapped-source inference paths.
+evaluation: >-
+  On common held donor support, score intact and wrong donor messages separately for Hb to
+  EEG, EEG to Hb and their joint substitution. The same actual fitted checkpoint sees both
+  replay conditions. Report intact paired-trained advantage and paired-minus-mismatched
+  training by donor-substitution interaction for BA, macro-F1, balanced NLL and true margin.
+  Average reader seeds within participant before paired participant resampling. Keep the
+  originally recorded sham and measured θ perturbation bank as a separate causal test.
+null: >-
+  Correct training pairs and intact source replay show no compatible, practically useful
+  benefit beyond exposure-matched wrong pairing. The exact fixed scalar comparison assesses
+  the ordinary source path around the nominated physiological reader.

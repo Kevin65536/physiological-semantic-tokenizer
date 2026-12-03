@@ -1,0 +1,54 @@
+schema: four_stream_hb_feasibility_v2
+experiment_id: TK-FOUR-STREAM-HB-FEASIBILITY-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/hb_feasibility_v2
+scope: {splits: [train], test: forbidden, protected: forbidden}
+parents: [original, independent]
+tasks: [mental_arithmetic, wg]
+shape: {sites: 4, slots: 15, samples_per_slot: 20, colors: [HbO, HbR], sample_rate_hz: 10}
+roster: {trials_per_person_class: 2, salt: 7291, folds: 3}
+injections:
+  slots: [5, 9]
+  shapes: [tapered_plateau, raised_cosine]
+  directions: {common: [1, 1], opposite: [1, -1], hbo_only: [1, 0], hbr_only: [0, 1]}
+  amplitudes_fit_pooled_color_sd: [0.5, 1.0]
+training_scale: >-
+  Invert both the stored training-position divisor and the task gain before
+  forming a new injection scale. For each task and held-person fold, take temporal variance within each window and
+  color, average colors, windows within a person and then people equally, and
+  take the square root at each site. Only that fold's fitted training people contribute.
+  Each direction has unit color-mean squared amplitude before multiplying that scale.
+input: >-
+  Retained measured Hb before the tokenizer's first-five-second reference.
+  Change one retained native Hb site for four successive 2 s slots spanning
+  +5 to +13 s. Preserve the event reference, sampling, all other sites, and EEG.
+  MA uses relative Hb from the admitted optical transform. WG uses µM.
+primary: >-
+  Class-balanced participant contrast of (O-S) signed projection recovery under
+  the common direction minus the opposite direction under the same shape, dose,
+  sign, site and event. Positive values mean greater relative allocation to O for
+  the common-color direction. Compare the learned decomposition to fixed
+  orthogonal opponent/common color projections of the same hard sum, and to
+  a rotation whose two axes are HbO and HbR. The added single-color trials
+  are both equal-energy and aligned with the rotated axes.
+secondary: >-
+  S, O and summed signed gain, injected-waveform MSE improvement over zero response,
+  waveform cosine, local RMS ratio, orthogonal color leakage, support and HbO/HbR
+  normal reconstruction. Report other-site and off-slot RMS in native and
+  fitted training coordinates, target/off-target code flips, direction and dose.
+interpretation: >-
+  The two color directions are constructed additions on retained observed windows.
+  S is the existing conditional physical branch, O is the remainder. The
+  common-color direction can occur physiologically and the opposite-color
+  direction can have non-neural sources. Sham is an independent same-input
+  reconstruction. All scoring is offline.
+continuation: >-
+  Consider a matched small Hb projection update only if the hard sum already
+  recovers plausible injected response across the controlled shapes/doses and
+  the relative allocation is weak, mixed or responds inconsistently. Require
+  preserved normal two-color fidelity and the retained C5 regional control in
+  any future training protocol. A declaration of source truth is out of scope.
+
+revision: >-
+  Preserves the v1 diagnostic and adds the omitted task-gain inversion for native
+  amplitudes, an algebraic comparison, and independent repaired Hb parent confirmation
+  on the same training persons.

@@ -1,0 +1,31 @@
+schema: four_stream_theta_perturbation_v1
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-PERTURBATION
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_perturbation
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parents: [original, independent]
+tasks: [mental_arithmetic, wg]
+folds: [0, 1, 2]
+arms: [nearest, theta, shuffled, matched]
+selection: {trials_per_person_class: 4, slot: 7, salt: 8879}
+waveforms: {frequency_hz: [6, 10], slot_rms_uV: [4.0, 8.0], half_support_seconds: 0.8, phase_count: 4}
+timing: One four-site EEG window at the fixed 200 Hz coordinate with 400 samples per two-second slot.
+encoding: >
+  Freeze the exact fold's original or independently initialized assignment state. Rerun the
+  full 30-second encoder for sham and each addition. Each frequency uses the same 1.6-second
+  Hann taper, native full-slot RMS, phase, site and time support on the same original event.
+  Phase is balanced in quadrature within person and class. Behavioral labels are used to
+  balance samples and evaluate effects. The directed encoder sees only the preprocessed wave.
+  Nearest, whole-target temporal shuffle and displacement-matched controls use the same
+  codebooks and true full-window input. Keep both Hb words and static geometry exact.
+endpoints: >
+  Primary frequency specificity compares the 6 Hz minus 10 Hz response at 8 µV RMS on the
+  injected slot. Measure centered theta dB in the preprocessed input and hard-code vector,
+  actual hard waveform decode, native theta and alpha band power in squared µV, waveform
+  projection and gain against a fixed response, and same-site off-slot and other-site RMS.
+  Measure true and hard-estimated physiological margin and actual fused task changes only
+  where a same-grid checked fit exists. Include unchanged sham waveform and task scores.
+claims: >
+  The intervention is a matched voltage input and the outcome is a paired response on measured
+  events. The natural recorded condition continues to label each event. Added rhythmic voltage
+  is an artificial perturbation and does not induce a known cognitive state or identify a
+  clean physiological component.

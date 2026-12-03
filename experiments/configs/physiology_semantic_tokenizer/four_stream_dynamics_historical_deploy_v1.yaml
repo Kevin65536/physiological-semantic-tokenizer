@@ -1,0 +1,20 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: historical_v4_exact_complete
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+training:
+  folds: []
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  complete:
+    reader_seeds_by_parent: {original: [1201, 1217], independent: [1201]}
+    epochs: 8
+    reuse_required: true
+  reuse_v4:
+    - {parent: original, seed: 1201, fold: null}
+    - {parent: original, seed: 1217, fold: null}
+    - {parent: independent, seed: 1201, fold: null}
+scope_note: >
+  Use only the exact v4 complete checkpoint named in the frozen evaluation job. Bind the
+  signed base and phase contracts, training and replay implementation, tokenizer and calibration
+  metadata before scoring. Replay the prior probabilities on the same public development people
+  without fitting the task reader or using any development result to select it.

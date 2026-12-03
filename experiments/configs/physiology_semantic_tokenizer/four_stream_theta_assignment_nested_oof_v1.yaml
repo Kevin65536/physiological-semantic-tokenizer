@@ -1,0 +1,24 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-THETA-ASSIGNMENT-NESTED-OOF
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_theta_assignment_reader_v1.yaml
+parent: original
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_assignment_nested_oof
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+outer_folds: [0, 1, 2]
+inner_folds: 3
+reader_seeds: [1201, 1217]
+reader_arm: historical_baseline8
+epochs: 8
+assignment_arms: [nearest, theta, shuffled, matched]
+fit: >
+  Within every outer fitting subset and for every inner fold, use only its disjoint fitting
+  participants to estimate the reassignment operator. Verify both inner cohort identities.
+  Attach the corresponding exact four-stream integers to the ordinary nominal 8D reader,
+  with unchanged two-head loss, initialization and eight epochs. Retain ordered predictions
+  on each actual inner-held participant once. Reuse the historical nominal inner schedules
+  as exact checks on targets and exposure. Fit a scalar positive temperature per task.
+controls: >
+  Apply the same reader to the nearest, measured theta, matched shuffle and turnover-matched
+  integer grids. No learned assignment map fitted on an outer or inner held participant
+  is used for that participant's nested score. Use the existing paired outer fits for evaluation.
+scope_note: Separate from the public development plan; no measured validation file is opened.

@@ -1,0 +1,21 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R11-SHARED-THETA-DEPLOYMENT
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+scope: {fit_splits: [train], replay_splits: [validation], test: forbidden, protected: forbidden}
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_shared_teacher/deployment
+family: shared_theta
+epoch: 8
+task: wg
+grids: [historical, nearest, theta, shuffled, matched]
+parents: {original: [1201, 1217], independent: [1201]}
+design: >
+  Learn one full-fit measured theta timing direction and matched nulls under the R11 standalone rule.
+  Use the three signed outer-person hard theta margins and actual raw scores of each exact
+  assignment reader to fit its single positive temperature and one nonnegative residual weight.
+  Use the full-fit R10 assigning map, identical for all matched grids within parent. Ready models
+  bind the emitted all-train four-code grid, final fit checkpoint, signed calibration data,
+  coefficient state and frozen emitted-input policy from the same parent. Apply the score via
+  the exact integer lookup, WG EEG head only. Preserve the active MA task and WG Hb head.
+freeze: >
+  The existing final_freeze.json selects the complete ordinary checkpoint, exact raw-to-ID
+  provider and reader inputs, and one specialized job per selected parent/seed/grid. Match
+  model, grid fit proof, config/source digests and output policy before any public read.

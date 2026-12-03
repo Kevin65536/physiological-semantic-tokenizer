@@ -1,0 +1,29 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-LOWRANK-OOF
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/lowrank_hard_oof
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+outer_folds: [0, 1, 2]
+strong_experiment: TK-FOUR-STREAM-DYNAMICS-v5-STRONG-OOF
+rank: 2
+scale_diagnostic_rank: 4
+intervention_seed: 61202
+bootstrap: {replicates: 4096, seed: 61202}
+fit: >
+  Reproduce the scalar two-class margin of the selected full D1 ridge in each exact strong
+  reference outer fold and back-transform to original lookup vectors and intercept. Factor each
+  60 by 128 branch weight matrix by truncating its singular directions. Optimize the weighted
+  approximation by scaling dimensions with fit variance pooled across site and slot after
+  coordinate centering. Inactive fit dimensions contribute zero. Preserve the full margin
+  mean on fit events. Rank 2 is primary; rank 4 quantifies rank sensitivity. This is a
+  factorization of the original fit and uses no held outcome to select rank or penalty.
+controls: >
+  Reuse the original event-specific synchronous slot permutation. Replay each factorization
+  and the full linear readout with the actual and shuffled order. Compare to the separately
+  retrained matched-order control. Test inference from saved factors with exact integer hard IDs.
+  Where measured descriptors are available, estimate EEG alpha and dual-Hb slope-associated
+  axes exclusively on fitting people and compare held output effects to equal-rank orthogonal
+  removals matched on per-event perturbation norm in pooled fit coordinates.
+endpoints: >
+  Report pooled and per-person margin dispersion and agreement, BA, macro-F1, paired sequence
+  response and descriptive paired participant intervals. Linear ridge margins are uncalibrated.

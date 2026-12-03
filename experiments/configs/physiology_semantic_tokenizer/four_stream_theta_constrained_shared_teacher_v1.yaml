@@ -1,0 +1,16 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R12-CONSTRAINED-THETA-SHARED-TEACHER
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_constrained_assignment/shared_teacher
+parent: original
+seeds: [1201, 1217]
+independent: {seeds: [1201], output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_constrained_assignment_independent/shared_teacher}
+outer_folds: [0, 1, 2]
+grids: [nearest, constrained, rotated_constrained]
+components: [zero, learned, replay_order, encoder_unit, encoder_learned]
+comparison: >
+  Compare the locked shared theta scoring recipe on the exact constrained, rotated-template and
+  nearest assignments with the sealed R10 trajectory model with the same scoring recipe. Fit
+  one nonnegative scalar and one reader temperature using genuine inner held-person scores
+  from each grid. Retain timing lesion and the assigning coefficient's native q with unit or
+  one proper-score scale using the same feature release and fit framework.

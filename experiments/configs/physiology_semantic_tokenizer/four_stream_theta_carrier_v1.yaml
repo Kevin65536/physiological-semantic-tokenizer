@@ -1,0 +1,43 @@
+experiment_id: TK-FOUR-STREAM-THETA-CARRIER-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_carrier
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+folds: [0, 1, 2]
+support: {sites: 4, slots: 15, samples_per_slot: 400, rate_hz: 200, event_start_s: -5}
+frequency_interval_hz: [4, 8]
+ridge_penalty: 0.01
+sham_seed: 61202
+design: >-
+  Preserve the actual original D1 hard-ID streams and decoder. For the signed waveform, center
+  each 2-second patch and take the unitary real FFT coefficients at 4.0–7.5 Hz inclusive,
+  corresponding to the half-open [4,8) Hz band with 0.5-Hz spacing. Fit independent maps
+  per task and site from concatenated same-slot EEG-S and EEG-O dictionary vectors, on the
+  fitting people only. Use the fitted-person weighted feature mean/variance, one common
+  ridge penalty and separately scored real and imaginary coefficients. Estimate both the
+  actual measured complex coefficients and the complex residual from the fixed hard decoder.
+  Phase-sensitive held output uses the actual contextual D1 output plus the predicted
+  residual's inverse FFT. Each correction has near-zero sample mean, and leaves the original
+  DC component and all frequencies outside the exact interval fixed on each patch.
+controls: >-
+  Unchanged decoder, zero in the examined band with the remaining decoder held fixed,
+  fit-only per-task/site nonnegative Wiener scalar multiplying the decoder theta coefficients,
+  and an equal-parameter sham residual fitted after an independently keyed circular phase
+  offset per event/site/slot. The sham preserves the residual magnitude at every frequency
+  and is scored against the unchanged true held target. The separate power-only ridge uses
+  measured centered-scoring Hann-periodogram log energy from the exact same band and sample
+  support, with lower endpoint included and 8 Hz excluded. It emits no signed voltage.
+endpoints: >-
+  Primary held-person fit-energy-scaled theta waveform NMSE and signed inner-product
+  correlation. Also report native theta RMSE and actual and predicted centered Hann-log-power
+  NMSE, the native total voltage RMSE, patch-edge jump error, and preserved out-of-band
+  voltage. Fit in decoder units. Archived site scale is used only for native-unit scoring
+  and is verified constant by task and site. Scores are averaged within people and paired
+  inference resamples people. No labels, scored-person amplitudes, other trials or signal
+  features are used when predicting from an individual event's hard IDs.
+stopping: >-
+  Run one fixed training-person diagnosis. Advance a signed decoder route only if the
+  residual reduces waveform error beyond untouched, Wiener and sham comparisons, with
+  the original non-theta support and no important total-voltage or patch-boundary cost.
+  This power metric diagnoses availability, while signed carrier and physical branch
+  allocation require their own evidence.

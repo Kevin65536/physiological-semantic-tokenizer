@@ -1,0 +1,28 @@
+phase: eeg_slots_r7
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+training: {folds: [0, 1, 2], epochs: 2, parent: original}
+arms:
+  eeg_theta_slots8: {width: 8, architecture: eeg_theta_slots}
+  eeg_alpha_slots8: {width: 8, architecture: eeg_alpha_slots}
+  eeg_theta_target_shuffled8: {width: 8, architecture: eeg_theta_target_shuffled}
+  eeg_theta_order_shuffled8: {width: 8, architecture: eeg_theta_order_shuffled}
+entry: experiments/scripts/train_four_stream_dynamics.py
+fit_targets: experiments/configs/physiology_semantic_tokenizer/four_stream_eeg_slots_diagnostic_v1.yaml
+reader_seeds: [1201, 1217]
+comparisons: >-
+  Compare the fixed 8D and 32D classifiers with a zero-initialized linear residual to the EEG
+  head. Fuse the two original task heads as before. All four candidate arms have 120 residual
+  weights per task and keep all 15 calibrated two-second predictions at four native EEG sites.
+  Alpha targets match the absolute scale, location, capacity and exposure of the theta route.
+  Target-shuffled theta uses the same measured event values with different fit-time positions.
+  Order-shuffled theta uses the same fitted physical estimates with a permutation determined
+  from EEG S/O ID multisets and held fixed for each event.
+lesions: >-
+  Restore the existing head by replacing all predicted theta slots with their site fit means.
+  Replace within-event means while preserving temporal deviations, keep only event means,
+  and break event order without changing the within-event value distribution. All interventions
+  receive the exact same events and run on the trained candidate's actual fused outputs.
+endpoint: >-
+  Classification balanced accuracy and balanced negative log likelihood on held training people.
+  Report absolute and centered native theta prediction error under the same fit-only calibration.
+  Retain paired person summaries for both reader initializations as repeated measures.

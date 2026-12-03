@@ -1,0 +1,55 @@
+schema: four_stream_theta_assignment_v1
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-THETA-ASSIGNMENT
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_assignment
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+folds: [0, 1, 2]
+shape: {sites: 4, slots: 15, voltage_samples: 400, hb_samples: 40}
+theta_hz: [4, 8]
+frozen_maps:
+  mental_arithmetic: R7 additive absolute theta, outer fit persons
+  wg: R9 e8 additive absolute theta, outer fit persons
+assignment:
+  nearest_candidates_per_branch: 6
+  max_branch_relative_distance: 0.20
+  max_changed_slots_per_site: 3
+  distance_penalty: 0.025
+  matched_displacement_ratio: 1.25
+  control_seed: 8939
+measure:
+  practical_centered_nmse_gain: 0.02
+  maximum_relative_total_waveform_mse_increase: 0.02
+  maximum_relative_component_nmse_increase: 0.05
+  maximum_relative_decoded_theta_nmse_increase: 0.02
+  minimum_training_supported_id_retention_ratio: 0.90
+  minimum_historical_nearest_id_agreement: 0.99
+  id_support: {min_train_patches: 10, min_train_people: 3}
+design: >-
+  Re-encode the full 30-second native retained observation with the unchanged
+  D1 EEG-S/O quantizers. Use the measured two-second 4–8 Hz Hann log energy
+  centered within site and event only inside the encoder. Rank eligible same-slot
+  pairs by improvement in total centered θ squared loss standardized by fitting
+  people and a common quantizer-relative distance penalty. Recompute the centered
+  loss after each change and stop after three positive updates per site or when
+  no improvement remains. The nearest word remains eligible and costs zero.
+  Behavioral labels, task predictions, event keys and any transmitted continuous
+  descriptor are absent from the directed encoder. Run the same rule with the
+  corresponding frozen fit-person theta map on both registered tasks.
+controls: >-
+  Compare live nearest, deterministic event-wise target shuffle with the entire
+  operator and a second shuffle on the chosen intervention positions with the
+  same S/O branch mask and relative joint distance within a factor of 1.25. When
+  no distinct eligible pair matches there, retain the directed pair and count
+  the exact support deficit. This second sham shares the potentially informative
+  selected positions. Verify live nearest against the corrected archived D1.
+endpoints: >-
+  Primary held-person centered theta NMSE from a separately fit centered-only
+  ridge using label-free hard vectors and an identical estimator/weights for
+  each arm. Freeze a centered-only nearest reference as a sensitivity check and
+  retain the actual R7/R9 objective projection separately. Audit true hard sum
+  and component waveform metrics, physically decoded theta, word usage, Hb
+  identity, budgets and deterministic replay with the same saved encoder state.
+  C5 remains the historical fixed-Hb control. Continue to actual adapted task
+  readers only if WG correspondence materially improves against nearest and
+  shuffled controls with retained physical/word fidelity. Report MA in parallel.

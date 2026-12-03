@@ -1,0 +1,53 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R9-CENTERED-EEG-OFFSET
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/centered_eeg_offset
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+residual_task: wg
+outer_folds: [0, 1, 2]
+inner_folds: 3
+reader_seeds: [1201, 1217]
+reader_epochs: [2, 8]
+base_width: 8
+nominal_wide_reference: 32
+historical_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+site_ridge_penalty: 0.01
+logistic_c: 0.10
+rationale: >
+  R8 proper-score nominal e2 task offsets made actual WG decisions sensitive to the chronological
+  ordering of the recovered measured theta trajectory. Replay shuffle costs 6.52 BA points and
+  0.0776 NLL. Mean-removal replay improves the R8 WG BA by 0.42 points and reduces NLL by 0.0073.
+  On MA the uncentered residual hurts NLL by 0.0367. R9 fits a centered-only residual for WG from the
+  outset and uses the same base reader for MA. Comparing e2 and historical e8 bases tests whether
+  the trajectory remains useful after reproducing the older, stronger ordinary fit.
+primary: >
+  On the historical e8 8D base use its own inner-person OOF nominal margins as offsets and fit one
+  positive scalar temperature on the same outer-fitting WG roster. Freeze it and divide both base
+  and candidate nominal task heads by T before adding any side residual under the calibrated
+  comparison. The regularized residual coefficients are fitted with the same calibrated offsets.
+  The balanced proper-score procedure is also run on the raw base offsets and on the pre-existing
+  e2 base. MA is exactly the corresponding nominal shared base in all four conditions.
+controls: >
+  Use matched absolute theta, centered alpha, centered theta with shifted measured target positions,
+  centered theta with hard-ID driven event-wise order permutations, and no added term. Every residual
+  has 60 coefficients and no bias per WG task. Use both nominal widths and their independently
+  fit-positive calibrated counterparts, the strongest registered raw ordered and same-hard-ID ordered
+  comparators, and the overlap of exact training held events. Fit an internal measured-theta oracle
+  with the same conditional objective, centered physical coordinates and strictly fit-side scaling.
+  It is a diagnostic row with measured test features on held training people, ineligible for deployment.
+fit: >
+  Reuse R8's absolute native band maps fit independently inside the three inner training subsets.
+  Subtract each predicted event's mean over 15 slots at each native site, then scale with that fit
+  subset's equal-person centered RMS. Train WG logistic coefficient on held nominal logits and these
+  inner OOF features with fixed C=.10, balanced person/classes, and no intercept. Refit only the
+  deployment map and centered scale on all outer fitting participants. Save signed site coefficients,
+  map and scale, task temperatures and exact base model lineage. Deployment uses original hard IDs
+  and geometry, with no waveform or subject metadata. All conclusions remain offline 30-second.
+lesions: >
+  With the exact fitted centered theta route, replace physical inputs with means, permute slots, or
+  replace each of S, O, and both EEG branches from a same-person same-record same-condition disjoint
+  donor. Keep ordinary reader and original Hb head scores fixed. Use common available donor support
+  for all compared modes. Record measured correspondence, per-person uncertainty, paired accuracy,
+  NLL, macro-F1, and confidence.
+development: Separate freeze required. No validation observations may enter any R9 stage.

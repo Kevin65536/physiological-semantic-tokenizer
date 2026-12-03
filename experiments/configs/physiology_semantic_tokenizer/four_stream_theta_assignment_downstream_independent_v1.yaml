@@ -1,0 +1,16 @@
+extends: four_stream_theta_assignment_downstream_v1.yaml
+fixed_orientation: four_stream_theta_assignment_fixed_teacher_v1.yaml
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-INDEPENDENT-ASSIGNED-THETA
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_assignment_independent/downstream
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: independent
+seeds: [1201]
+outer_folds: [0, 1, 2]
+independent_teacher: centered_eeg_offset/independent/summary.json
+repeat: >
+  Duplicate the four equally exposed coherent R10 integer-grid roles and both measured- and
+  estimated-template offsets with independently corrected D1. Use the actual encoder slope
+  for its fixed-map counterpart and the signed independent R9 measured teacher with its
+  original fit-only scale. All reader fits, slot estimates and temperatures use the same
+  independent actual grids. Shared held people test consistency across independently trained
+  tokenizer parents.

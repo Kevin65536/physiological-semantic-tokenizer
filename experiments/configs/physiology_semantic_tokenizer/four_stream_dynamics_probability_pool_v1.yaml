@@ -1,0 +1,38 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R7-PROBABILITY-POOL
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5-R6-RANK-SKIP
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/rank_skip/evidence/probability_pool
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+reader_seeds: [1201, 1217]
+outer_folds: [0, 1, 2]
+source: rank_skip
+main:
+  base: nominal_physical8
+  skip: ordered_rank4
+  weight: fit
+  weight_bounds: [0.0, 1.0]
+  objective: participant_and_class_balanced_nll
+diagnostic:
+  fixed_half_weight: 0.5
+  high_gap_quantile: 0.80
+  nominal_loss_tail_quantile: 0.90
+  mechanism: >
+    Disagreements use frozen component predictions and the inner fitting data's 80th
+    percentile probability gap. The high-loss subset uses the inner data's 90th
+    percentile nominal-reader loss and the held truth for descriptive error review.
+    Report event counts, equal-person NLL/accuracy and improvement counts by stratum.
+selection: >
+  Fit exactly one skip weight per task, seed and outer fold to its matched inner-OOF
+  component predictions. Nominal reader probability uses temperature 1. Keep the
+  previously fitted positive rank4 temperature. Apply the fitted weight once on the
+  outer fold. Repeat the same procedure for ordinary, target-shuffled, phase-shuffled
+  or rank-scrambled controls. Zero and one are valid optima.
+comparisons: >
+  Compare fixed half-weight probability pooling and half-weight margin averaging on
+  the identical nominal-reader and calibrated-rank inputs. Evaluate base temperature
+  with the main weight and with its own matched single-weight fit. Disable the
+  physical path in the same checkpoint, keeping the main weight and rank predictions.
+  Retain pure nominal and calibrated 8D and 32D readers, nominal and calibrated
+  physical8, pure calibrated rank4 and full ordered hard references. Quantify true
+  held probability loss and decision metrics by person, and average repeated seeds
+  within person before uncertainty. This test changes calibration and fusion only.

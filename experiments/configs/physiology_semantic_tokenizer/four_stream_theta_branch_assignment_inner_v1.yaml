@@ -1,0 +1,16 @@
+experiment_id: TK-FOUR-STREAM-R11-THETA-SINGLE-BRANCH-INNER
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_branch_assignment/inner
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+assignment: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_branch_assignment_v1.yaml
+nested_predecessor: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_inner_v1.yaml
+folds: [0, 1, 2]
+arms: [nearest, theta, shuffled, matched, theta_o]
+design: >-
+  Bind each pre-existing R10 inner-fitting-only additive theta map, original dictionaries and
+  exact inner cohort. Restrict the same search to EEG-S with EEG-O held at nearest, or
+  symmetrically EEG-O for the directed single-branch control. Whole-target and matched-distance
+  shams follow the S-only search. Retain exact hard grids for the union of the two inner cohorts
+  of each task and check their nearest against the original R10 inner release. Parameters and
+  inputs from any outer-held participant are excluded. All MA/WG readers and nominal calibration
+  use these actual integers on every path, with complete coherent Hb support.

@@ -1,0 +1,24 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: historical_v4_controls
+rationale: >
+  The v5 common epoch uses all three held training-person folds and favors two epochs.
+  Keep the incumbent 8D and 32D engineering readers at the published v4 eight-epoch exposure
+  as a separate comparator for those same people. This comparison leaves the v5 selection rule
+  and all shorter-budget results intact.
+training:
+  reader_seeds_by_parent: {original: [1201, 1217]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  reuse_v4: {parent: original, seed: 1201, fold: 0}
+arms:
+  historical_baseline8: {width: 8, dynamic_weight: 0.0, architecture: fixed}
+  historical_baseline32: {width: 32, dynamic_weight: 0.0, architecture: fixed}
+controls: >
+  Use the original D1 alpha role, four frozen books and exact hard IDs, original two task heads
+  with split supervision and fixed path design, the same shared fresh initialization, AdamW,
+  equal participant/class event mass and draw seeds. Reuse verified v4 held-training fold-zero
+  terminal checkpoints where the released identity and all eight draw hashes agree. Refit the
+  missing training-person cells. Compare the resulting eight-epoch predictions as historical-style
+  references independently of the v5 epoch-two ablations.
+scope_note: Score held training people only. Keep public development predictions from the retained v4 comparison.

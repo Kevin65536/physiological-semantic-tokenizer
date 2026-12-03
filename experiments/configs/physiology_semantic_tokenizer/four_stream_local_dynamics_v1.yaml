@@ -1,0 +1,50 @@
+schema: four_stream_local_dynamics_v1
+experiment_id: TK-FOUR-STREAM-LOCAL-DYNAMICS-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/local_tokenizer
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+parents: [original, independent]
+shape: {sites: 4, slots: 15, seconds_per_slot: 2, samples: [400, 40], vocabularies: [8192, 8192, 1024, 1024]}
+folds: 3
+training:
+  seed: 1319
+  steps: 96
+  checkpoints: [16, 32, 64, 96]
+  pilot_steps: 4
+  crops_per_task: 2
+  learning_rate: 0.00003
+  gradient_clip: 1.0
+  validation_crops_per_person: 8
+  weights: {waveform: 0.0, alpha: 0.15}
+  drift_weight: 0.1
+  waveform: {sum_weight: 0.5, derivative_weight: 0.1}
+selection: {max_waveform_relative_increase: 0.02, alpha_nmse_equivalence: 0.005}
+attribute: {band_hz: [8, 13], absolute_db_floor: 1.e-20}
+identity: {baseline_eeg_replay_minimum: 0.99, min_train_patches: 10, min_train_people: 3}
+guardrails:
+  macro_nmse_relative_increase_max: 0.02
+  component_nmse_relative_increase_max: 0.05
+  component_correlation_drop_max: 0.01
+  min_supported_coverage_ratio: 0.90
+primary: Held-person centered alpha NMSE of EEG S+O decoded from newly emitted integer IDs. Compare measured alpha against alpha-trained, waveform-only and fixed D1 predictions at the same task windows.
+secondary: Paired reader BA, macro F1 and NLL on the same original population. Native total and component voltage error, both Hb colors, coverage, codebook usage, hard-assignment retention and projection drift.
+null: Constrained EEG projection updates do not improve measured alpha and reader performance beyond identical waveform optimization and the unchanged D1 tokenizer.
+design: >-
+  Use the audited D1 alpha parent. Update only its two last EEG encoder projections before
+  the nearest-code lookup. Both arms optimize identical S/O and total waveform/derivative
+  losses, the inherited commitment term and distance to the parent projection. The alpha
+  arm additionally supervises two-second centered 8–13 Hz log energy in the hard-decoded
+  total voltage. Use the held-reader person's original grouping per task and fit all new
+  target denominators on the corresponding fit anchors. G0 training anchors and task event
+  windows are distinct. Preserve inherited normalization and public data boundaries. Both
+  arms draw the same G0 anchor events without labels. Emit hard IDs separately per split.
+  Only the full training fit can emit public development IDs.
+stop: >-
+  Retain the four hard-assignment checkpoints. Select one common step across arms from original
+  held-training curves by the lowest alpha-arm centered NMSE within a 2% mean X/S/O waveform
+  error increase over its step 0. Use the earliest step within 0.005 NMSE of the eligible best.
+  If no step meets the waveform bound, use the least-increasing step as a diagnostic. The
+  identical step is used for the waveform control and inherited by any full or independent fit.
+  Held-training subject evidence selects any candidate for full and repeated reader evaluation.
+  The direct alpha score serves as an endpoint with no historical admission threshold.
+  Original and independent parent comparisons use the same people. All support is offline.

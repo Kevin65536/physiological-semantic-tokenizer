@@ -1,0 +1,11 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-THETA-ASSIGNMENT-NESTED-OOF-INDEPENDENT
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_nested_oof_v1.yaml
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_theta_assignment_confirm_v1.yaml
+parent: independent
+reader_seeds: [1201]
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_assignment_nested_oof/independent
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+scope_note: >
+  Replicate the four exact-grid nominal temperatures with the corrected independent tokenizer
+  and its own disjoint inner maps. Verify the same eight epochs of draws using the corrected
+  parent historical nominal comparison. Keep both parent populations in distinct receipts.

@@ -1,0 +1,21 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-THETA-DEPLOYMENT
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_deployment
+scope: {fit_splits: [train], replay_splits: [validation], test: forbidden, protected: forbidden}
+families: [theta_absolute, theta_centered, theta_teacher]
+epochs: [2, 8]
+source: >
+  Use the three signed outer-person estimates from the selected experimental recipe. Recover
+  ordinary nominal predictions and physically estimated vectors, or measured training theta
+  for the teacher orientation, each with their existing fit-only scales. Use the same fixed
+  conditional NLL and class/person weights as the registered grouped evaluation. Fit only WG
+  correction and WG temperature. Refit the physical site map and selected scale on the whole
+  training cohort. Leave MA raw. Keep the existing ordinary model intact.
+development: >
+  The existing final_freeze.json is the owning public evaluation plan. A theta_jobs row
+  must bind exact source, fit, selected feature/temperature/map and integer code identity,
+  and point to the two ordinary replay jobs in the same plan. Score on the fixed public
+  development participants by directly forwarding signed four-stream integer IDs and original
+  geometry. No observed EEG, descriptor target or decoder archive enters the public forward.
+  Verify replay against restored state and the unchanged MA probabilities. Report paired
+  comparisons with nominal and frozen calibrated readers, exact same-ID and raw references.

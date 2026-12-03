@@ -1,0 +1,26 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: theta_constrained_assignment_reader
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+training:
+  reader_seeds_by_parent: {original: [1201, 1217], independent: [1201]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  fit_arms: [historical_baseline8]
+  assignment_tags: {nearest: r12-nearest, constrained: r12-constrained, rotated_constrained: r12-rotated}
+evidence:
+  original_physical_guards: theta_constrained_assignment/summary.json
+  independent_physical_guards: theta_constrained_assignment_independent/summary.json
+rationale: >-
+  After the measured teacher alone harmed broad centered theta fidelity, a per-event
+  trajectory floor retained most of the joint R10 improvement while better aligning
+  the WG theta estimate with measured task evidence. The rotated teacher is matched for
+  opportunity, and the fresh nearest comparison changes WG words only. MA uses exact
+  joint R10 theta words in every arm; reuse the prior matched R10 theta reader once the
+  actual grids for both tasks are equal over its fitting and scoring rows.
+fit: >-
+  Fit the unchanged eight-epoch split-loss 8D reader with one coherent exact four-stream
+  panel per arm. Select on the original grouped training folds and test the independent
+  parent only after its separately registered physical gates. Nested scores require true
+  inner assignment and teacher construction using disjoint fitting participants.
+scope_note: No public development outcomes or protected data enter any comparison in this phase.

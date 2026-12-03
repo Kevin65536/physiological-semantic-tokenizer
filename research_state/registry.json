@@ -1,6 +1,6 @@
 {
   "schema": "research_state_registry_v1",
-  "updated_at": "2026-12-02T02:30:30+08:00",
+  "updated_at": "2026-12-03T18:12:25+08:00",
   "tracks": [
     {
       "id": "main",
@@ -9273,6 +9273,18 @@
       "label": "固定四路融合决策和路径干预的结论报告",
       "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v4/REPORT.md",
       "role": "diagnostic"
+    },
+    {
+      "id": "e.four_stream_dynamics_v5_protocol",
+      "label": "固定四路动态保留、局部协调和有限表示更新协议",
+      "path": "experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.four_stream_dynamics_v5_public_confirmation",
+      "label": "36 组冻结公开开发复核与人内双初始化比较",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_shared_teacher/deployment/confirmation/review_20261203.json",
+      "role": "result_summary"
     }
   ],
   "records": [
@@ -22413,6 +22425,56 @@
       "outcome_counts": {
         "retained_local_engineering_findings": 1,
         "prespecified_mechanism_levels_without_support": 2
+      }
+    },
+    {
+      "state_id": "main.four_stream_dynamics_v5@2026-12-02.running",
+      "entity": "main.four_stream_dynamics_v5",
+      "label": "固定四路短时动态、局部 S/O 协调和任务读出",
+      "track": "main",
+      "order": 294,
+      "entity_kind": "aggregate",
+      "execution": "running",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "在稳定的四路硬码接口内，比较实测动态监督和注意力前的 S/O 局部协调，并在训练人留出折检查任务、概率损失与实测动力学。按结果调整读出或开展受限的量化前表示更新。",
+      "evidence_ids": [
+        "e.four_stream_dynamics_v5_protocol"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.four_stream_decision_v4"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T03:07:31+08:00",
+      "next_step": "完成配对训练对照，按训练人证据确定后续结构与复核范围。"
+    },
+    {
+      "state_id": "main.four_stream_dynamics_v5@2026-12-03.reviewed",
+      "entity": "main.four_stream_dynamics_v5",
+      "label": "固定四路短时动态、局部 S/O 协调和任务读出",
+      "track": "main",
+      "order": 294,
+      "entity_kind": "aggregate",
+      "execution": "stopped",
+      "scientific_verdict": "mixed",
+      "analysis_intent": "exploratory",
+      "summary": "两种同码率 θ 赋码的训练留人词生成 BA 有改善。在已使用的五名公开开发被试上，相对校准 8 维基线，主候选在原始和独立父模型分别变化 −0.73、−1.29 个百分点，次候选分别变化 −0.23、−1.08 个百分点。最终候选及对照已评分。位点提议有训练折回执，五频带心算方案尚无终点评分。",
+      "evidence_ids": [
+        "e.four_stream_dynamics_v5_protocol",
+        "e.four_stream_dynamics_v5_public_confirmation"
+      ],
+      "supersedes": [
+        "main.four_stream_dynamics_v5@2026-12-02.running"
+      ],
+      "depends_on": [
+        "main.four_stream_decision_v4"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-03T18:12:25+08:00",
+      "outcome_counts": {
+        "public_task_candidate_parent_comparisons_higher_ba": 3,
+        "public_task_candidate_parent_comparisons_lower_ba": 5
       }
     }
   ]

@@ -1,0 +1,14 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-FULL-TRAIN-CONSTRAINED-ASSIGNMENT
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+assignment_seeds: {original: [1201, 1217], independent: [1201, 1217]}
+assignment_arms: [constrained, rotated_constrained]
+new_reference_seeds: {}
+new_reference_arms: []
+epochs: 8
+fit: >-
+  Materialize the R12 trajectory-constrained and matched rotated-template readers from
+  each signed complete training release. MA uses the same joint R10 hard words in both
+  arms and Hb remains unchanged. Match all eight draw epochs to the complete same-parent,
+  same-seed R10 theta reader. Keep the exact weights and training receipts for the single
+  later frozen development batch.

@@ -1,0 +1,29 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: eeg_theta_slot_exposure
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_eeg_slot_reader_v1.yaml
+training:
+  reader_seeds_by_parent: {original: [1201, 1217]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  fit_arms: [eeg_theta_slots8, eeg_theta_target_shuffled8, eeg_theta_order_shuffled8]
+  tag: e8
+nested_calibration: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/eeg_slot_exposure_oof
+rationale: >
+  On the same training subjects, the historical eight-epoch 8D baseline gained 3.97 BA points
+  for WG relative to its two-epoch fit. When its temperature was fit on nested held-person
+  logits, its held NLL was 0.6808 instead of 0.7445. Compare the existing end-to-end R7 physics
+  route at the original exposure and its own nested calibration before attributing differences
+  to the staged physiology procedure.
+fit: >
+  Keep the R7 actual-head EEG theta residual and both matched target/chronology shams.
+  Use fresh paired initialization at the same seeds, fixed D1 hard IDs, AdamW, split task loss,
+  exact exposure and fit-only band maps. Verify the two-epoch checkpoint and draws against
+  retained R7. Retain all four landmark curves and each terminal held prediction.
+calibration: >
+  Use three genuine inner grouped fits for every outer fitting cohort and arm. Match the same
+  cohort and all eight draw hashes against the historical nominal inner references.
+  Fit a positive per-task scalar temperature only on the union of inner-held predictions.
+  Compare held outer people to their raw and separately nested-calibrated historical 8D/32D
+  controls and matched theta shams. Calibration has no effect on BA decisions.
+scope_note: Held training participants only. No selection on public development.

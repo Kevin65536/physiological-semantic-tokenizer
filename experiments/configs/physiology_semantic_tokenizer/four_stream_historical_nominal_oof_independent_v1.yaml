@@ -1,0 +1,12 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R9-INDEPENDENT-NOMINAL-OOF
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_historical_nominal_oof_v1.yaml
+parent: independent
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/historical_nominal_oof/independent
+reader_seeds: [1201]
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+rationale: >
+  Verify the eight-epoch nominal calibration on the repaired independent tokenizer parent.
+  Retain both frozen projection widths and the same native MA/WG training participants.
+  Use role-specific dictionaries and exact training hard IDs verified by the independent
+  task-conditional reader. Preserve its signed two-epoch nested event, participant and draw
+  identities as prefix references. Observe no scored development outcome.

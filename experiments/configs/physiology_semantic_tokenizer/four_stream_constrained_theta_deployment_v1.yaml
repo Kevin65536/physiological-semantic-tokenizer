@@ -1,0 +1,15 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R12-CONSTRAINED-THETA-DEPLOYMENT
+scope: {fit_splits: [train], replay_splits: [validation], test: forbidden, protected: forbidden}
+family: shared_theta
+epoch: 8
+grids: [constrained, rotated_constrained]
+parents: {original: [1201, 1217], independent: [1201, 1217]}
+admission: operations/joint_candidate_preconfirmation.json
+design: >
+  Use only the already selected standalone measured EEG θ reader. Preserve the identical
+  R10 full-training θ maps, timing coefficients and participant/site normalization.
+  Estimate each reader temperature and one nonnegative θ coefficient per R12 grid from
+  its own signed outer-person exact-grid predictions. Include matched true and rotated
+  encoder grids, one fixed chronology lesion, zero residual, and raw MA score audits.
+  Keep the conditional encoding template distinct from the actual standalone decision
+  coefficients. The same single final freeze governs immediate public raw-to-ID emission.

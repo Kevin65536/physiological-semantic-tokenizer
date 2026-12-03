@@ -1,0 +1,35 @@
+experiment_id: TK-FOUR-STREAM-R11-THETA-SINGLE-BRANCH
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_branch_assignment
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+folds: [0, 1, 2]
+predecessor: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_v1.yaml
+arms: {nearest: neither, theta: S, shuffled: S, matched: S, theta_o: O}
+assignment: >-
+  Bind the exact R10 fold encoder state, original D1 tokenizer, task/person memberships,
+  theta lookup, fit scale and search configuration. Recompute nearest and check exact
+  agreement with the corresponding R10 release. Enumerate six same-slot alternatives
+  only in the editable stream. The other EEG stream is fixed at its live nearest ID,
+  retaining its contribution in the centered joint score. Preserve clipped count,
+  relative cost, site/context support, two Hb streams and selected-word lookup.
+comparisons: >-
+  With S editable compare correct versus whole-target shuffled and selected-slot,
+  same-branch, distance-matched shuffle under exactly the same directed settings.
+  Report distinct matched opportunities and fallback counts. The symmetric O-only
+  correct-target comparison also has six alternatives, with S fixed nearest.
+  Pair actual hard and component outputs to the archived joint R10 and live nearest
+  results on identical held participant support. R11 studies re-optimization over the
+  smaller exact search space, with frozen maps and no q-aware objective.
+endpoints: >-
+  Use the existing R10 estimators and normalization for held centered theta and actual
+  decoder error, native total voltage, G0 X, S and O on held participant anchors,
+  represented vocabulary coverage per stream, and attribution to which branch
+  was editable. The continued same-grid task fit is conditional on the physical
+  tradeoff and the pending R10 adjudication. Keep the new exact train releases for
+  a later authorized paired 8D reader comparison and two seeds; no reader is fit here.
+limits: >-
+  Unlike the earlier v2 EEG-S shortlist, this single current-D1 rule uses centered
+  theta over the whole event, K=6 per editable branch and an explicit positive
+  improvement/stopping count. No label or prediction participates in emission
+  and no data outside the retained native 30-second input are read at inference.

@@ -1,0 +1,13 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R12-THETA-CONSTRAINED-NESTED-OOF-INDEPENDENT-1217
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_nested_oof_v1.yaml
+reader_phase: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_theta_constrained_independent_repeat_v1.yaml
+parent: independent
+reader_seeds: [1217]
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_constrained_assignment_independent/nested_oof
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+assignment_arms: [nearest, constrained, rotated_constrained]
+fit: >-
+  Repeat the same seed-independent constrained words and true inner fitted cohorts at
+  initialization 1217. Bind the parent-specific eight landmark draw traces against the newly
+  fitted nominal references and exact same-seed joint R10 theta controls. Retain separate
+  predictions and temperatures without applying any calibration to public development.

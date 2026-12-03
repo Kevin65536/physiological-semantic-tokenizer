@@ -1,0 +1,30 @@
+experiment_id: TK-FOUR-STREAM-OBSERVATION-PERTURBATION-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/observation_perturbation
+parent: original
+scope: {splits: [train], test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+selection: {trials_per_person_class: 6, slot: 7, salt: 5731}
+shape: {sites: 4, slots: 15, eeg_samples: 400, sample_rate_hz: 200}
+injections:
+  native_slot_rms_uV: 8.0
+  transient: {carrier_hz: 24.0, half_support_s: 0.30, gaussian_sd_s: 0.07}
+  alpha_like: {carrier_hz: 10.0, half_support_s: 0.80}
+  sign: Alternate signs within person and class in the metadata hash roster shared across arms.
+  location: One EEG site in the 2 s patch at +9 to +11 s relative to the event anchor.
+reference: >
+  Interventions are added to the retained filtered, 200 Hz tokenizer input after inverting its
+  fixed voltage scaling. The before/after difference uses the same model and exact hard-code decode.
+  Sham repeats the unmodified encoding independently. The intervention itself is the known
+  change. The base observation provides the paired reference. Hb and all other EEG sites are fixed.
+primary: Difference in (O−S) signed projection onto the added voltage, transient minus alpha-like.
+secondary: >
+  Total signed recovery and gain in squared error relative to keeping the decoded waveform fixed,
+  real measured vs hard-decoded centered alpha change, local and off-target waveform-response RMS,
+  and hard-ID flip rates. Compare person-level means with class balance within person; fixed
+  paired participant bootstrap for intervals.
+null: No waveform-shape-specific change in the signed branch allocation after hard quantization.
+scope_of_inference: >
+  These two controlled signals differ in both spectrum and duration. The allocation contrast
+  measures their conditional discrimination on recorded windows. The alpha-like waveform is
+  an artificial rhythmic control. Only offline behavior is scored.
+stopping: Complete the fixed roster and both interventions; allow one independent run per eligible fitted arm.

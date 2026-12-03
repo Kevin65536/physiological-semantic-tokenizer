@@ -1,0 +1,33 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R10-E8-REPLAY
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_assignment/e8_replay/train_prefix
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+assignment_owner: four_stream_theta_assignment_v1.yaml
+reader_owner: four_stream_dynamics_theta_assignment_reader_v1.yaml
+reader_arm: historical_baseline8
+fit: {parent: original, folds: [0, 1, 2], reader_seeds: [1201, 1217], epoch: 8}
+bootstrap: {replicates: 4000, seed: 8939}
+design: >-
+  Hold the exact directed θ e8 reader and native geometry fixed. Using four integer streams and
+  original D1 dictionaries, replace actual EEG-S, EEG-O, or both with nearest hard IDs on the same
+  held event. Replay both original signed controls, the whole measured-time-shuffled assignment
+  and the location, displacement and branch-mask-matched assignment. A matched control may retain
+  the exact directed pair. Report that fraction among θ-selected site-slots and score again on
+  events with one or more supported distinct alternatives. At evaluation only, use the R10
+  centered hard-vector theta ridge fitted on each fold's nearest fit people to assess measured
+  θ correspondence under all substitutions. No raw descriptor enters the task reader.
+task: >-
+  Verify intact logits against the signed theta fit. Report the live fixed-theta-checkpoint
+  contrasts separately from independently trained and scored e8 checkpoints on each arm's
+  original matched grid and both nominal widths. Report subject-level balanced accuracy,
+  macro-F1, class-balanced NLL and true-class logit margin. Pool reader seeds within each
+  held person before participant means and descriptive paired intervals.
+source_test: >-
+  On the directed grid, substitute realized Hb-to-EEG, EEG-to-Hb and jointly both messages from
+  retained same-person, same-recording, same-condition events with disjoint 30-second support on
+  both clocks. Compare on identical donor-supported events. The recipient words and own queries
+  stay intact. Use the result and repeated task evidence to adjudicate whether a matched
+  correct-versus-wrong source training experiment is warranted for this finalist.
+null: >-
+  Held probabilities and decisions do not use the changed branches specifically, or any
+  difference fails to separate from the whole-operator and matched controls. A held task
+  score effect on its own is not evidence of measured theta use or correct cross-modal pairing.

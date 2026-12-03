@@ -1,0 +1,15 @@
+extends: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_v1.yaml
+phase: theta_constrained_assignment_independent_second_seed
+arms_from: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_historical_v1.yaml
+training:
+  reader_seeds_by_parent: {independent: [1217]}
+  folds: [0, 1, 2]
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  fit_arms: [historical_baseline8]
+  assignment_tags: {nearest: r12-nearest, constrained: r12-constrained, rotated_constrained: r12-rotated}
+scope_note: >-
+  Replicate the exact, reader-seed-independent constrained grids under initialization 1217
+  on the corrected independent parent. Keep the same MA hard words and Hb channels, eight
+  epochs, fitting and held people, and equivalent width-matched references. Use only training
+  people before the single public freeze.

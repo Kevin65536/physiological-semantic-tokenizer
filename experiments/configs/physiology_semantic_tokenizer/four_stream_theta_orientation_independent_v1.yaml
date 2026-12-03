@@ -1,0 +1,33 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R9-INDEPENDENT-THETA
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/centered_eeg_offset/independent
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: independent
+seed: 1201
+epoch: 8
+mode: calibrated
+outer_folds: [0, 1, 2]
+inner_folds: 3
+base_width: 8
+wide_reference: 32
+task: wg
+orientation_evidence: centered_eeg_offset/orientation_bridge/summary.json
+rationale: >
+  In original D1, measured-trained conditional coefficients applied to estimated theta improve
+  mean WG balanced accuracy by 1.28 percentage points and NLL by 0.00136 versus the frozen nominal8
+  reader. They improve BA by 1.53 points and NLL by 0.00726 versus the hard-trained residual.
+  The independent corrected hard codes provide a parent-sensitivity check of this fixed transfer.
+fit: >
+  Reproduce the existing R9 three grouped outer folds on the corrected independent alpha D1.
+  Train the measured theta template on independently sealed e8 matched inner-person OOF offsets
+  and measured theta features scaled using only the corresponding fit people. At inference
+  apply that template and its measured-side RMS to hard theta from the independent parent.
+  Compare with all same-capacity R9 centered controls, the learned hard template, nominal and
+  calibrated 8D and 32D bases, measured-only internal diagnostic and measured-vs-hard crosses.
+  Fit C, spectral band, RMS normalization and stage exposure are inherited from R9.
+  No strength or calibration changes may depend on scored people.
+endpoints: >
+  Retain actual held calibrated probability scores and the measured-side 2x2 timing contributions.
+  Compute EEG-S and EEG-O matched donor substitutions on the same donor-common held support.
+  The ordinary reader, Hb logits, and MA logits are unchanged by any theta residual.
+  State that the independent tokenizer still uses the same training-person cohort.

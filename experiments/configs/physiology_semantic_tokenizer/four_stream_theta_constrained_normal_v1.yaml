@@ -1,0 +1,14 @@
+schema: four_stream_theta_constrained_normal_v1
+normal_basis: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_normal_replay_v2.yaml
+assignment_basis: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_constrained_assignment_v1.yaml
+batch: 24
+public_grids: [constrained, rotated_constrained]
+task_routing: {mental_arithmetic: theta, wg: constrained}
+design: >-
+  Reuse the existing public provider and its single release of each parent's
+  staged native EEG and Hb. R12 inherits the R10 physical map and fixed MA
+  trajectory words. On WG, the frozen full-fit conditional direction produces
+  the evidence proposals and selects the sitewise hard integer combinations.
+  The rotated control uses the same registered constraints and budget. Share
+  normal v2 stock Hb words across every fresh four-ID grid. The primary R12
+  comparison uses the same receipt-bound shared Hb as the primary R10 analysis.

@@ -1,0 +1,45 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R8-EEG-OFFSET
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/eeg_margin_offset
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+outer_folds: [0, 1, 2]
+inner_folds: 3
+reader_seeds: [1201, 1217]
+epoch: 2
+base_width: 8
+nominal_wide_reference: 32
+site_ridge_penalty: 0.01
+logistic_c: 0.10
+bootstrap: {replicates: 2000, seed: 61202}
+rationale: >
+  In R7, hard-only measured-theta estimation retained held short-time support. Removing order from
+  the descriptor-only WG classifier cost 7.04 BA points. Adding the same descriptor directly to
+  a jointly trained EEG head improved WG NLL by .00372 and .00381 across two initializations,
+  with .604 pp pooled BA improvement over the 8D baseline and virtually tied BA versus 32D.
+  Target/order matched controls did not separate reliably. Test whether fitting conditional NLL
+  on predictions and features from unseen fitting people makes that physiology usable.
+controls: >
+  Ordered EEG theta, ordered EEG alpha, measured-theta target-slot shuffling, and hard-ID keyed
+  event-wise theta order shuffling. Each auxiliary model has sixty coefficients per task and no
+  intercept. Retain untouched nominal 8D and 32D fused scores. For the proper theta model compare
+  held output after zeroing the residual, keeping only the event mean, centering each event around
+  the fit mean, and permuting slot order. Keep all ordinary reader scores in these interventions.
+fit: >
+  Load the exact nested R6 nominal 8D OOF scores and verify inner-fit/held subject and event hashes.
+  For each matching inner fold fit site-local band maps from EEG S/O vectors on inner-fit people,
+  with equal person weight and fit-only site slope, mean, and variance. Independently fit matched
+  target shams and reuse the same matched theta map for the chronology sham. Fit one signed vector
+  per task on inner-held logits and physical vectors, including no free bias, with fixed C=.10
+  and each person's two classes weighted equally. The L2 weight in the mean objective is 1/(C N).
+  Refit only the physical map on all outer fitting people. Freeze the base reader and fitted
+  coefficients. Add the signed class pair to the EEG head so its contribution to the fused binary
+  margin is exactly the fitted straight offset. Predictions need only 4 hard IDs and native geometry.
+  MA/WG task routing keeps the existing task interface. Report full-window offline support.
+endpoints: >
+  Compare nominal balanced negative log likelihood against both frozen widths, per-task balanced
+  accuracy, macro-F1, classwise paired probabilities and actual-output lesions, measured-band
+  correspondence, and seed stability. The selected model must improve fitted performance for held
+  people over matched physiological shams. Treat a one-seed improvement as evidence for a hypothesis.
+development: Separate freeze required. No validation observations may enter any R8 stage.

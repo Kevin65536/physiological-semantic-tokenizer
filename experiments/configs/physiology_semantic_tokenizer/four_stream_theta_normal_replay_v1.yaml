@@ -1,0 +1,21 @@
+schema: four_stream_theta_normal_replay_v1
+owner: experiments/scripts/four_stream_theta_normal.py
+parents: [original, independent]
+permitted_split_scope: [train, validation]
+controlling_release: The existing final freeze and evaluation unlock owns loading any validation arrays. The callback only consumes already-open arrays from that owner.
+batch: 24
+tasks: [mental_arithmetic, wg]
+staging: >-
+  Freeze a complete validation ledger before inference. For each task in the
+  registered order, preserve rows in ledger order and form consecutive batches
+  of 24 normalized native events; keep the shorter terminal batch. Run the
+  frozen EEG and Hb model in evaluation with the same attention backend used
+  for the R10 emits. Compute ordinary historical hard nearest EEG and Hb.
+  The identical newly computed Hb words are used for all normal raw paths.
+  The primary portfolio uses the existing receipt-bound common Hb provider.
+comparisons: >-
+  Use one set of frozen models for both exact-grid and normal raw inputs and
+  pair every trial by ID. Compare per-branch words, fused logits, both class
+  probabilities, label flips, per-person balanced accuracy and held-person
+  balanced negative log likelihood for the candidate and every named baseline.
+  Keep all differences visible and flag any change in the confirmatory result.

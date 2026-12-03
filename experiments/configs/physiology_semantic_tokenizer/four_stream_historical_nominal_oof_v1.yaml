@@ -1,0 +1,28 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R9-HISTORICAL-NOMINAL-OOF
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+parent: original
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/historical_nominal_oof
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+outer_folds: [0, 1, 2]
+inner_folds: 3
+reader_seeds: [1201, 1217]
+widths: [8, 32]
+epochs: 8
+prefix_epochs: 2
+historical_arms: {8: historical_baseline8, 32: historical_baseline32}
+rationale: >
+  The three-fold historical replay showed that eight epochs improve BA but worsen NLL at both
+  projection widths. Fit any calibration or conditional physiological offset to margins produced
+  at that actual exposure. Preserve the frozen v5 two-epoch comparison and use its nested
+  participant assignments and draw hashes as exact overlap checks.
+fit: >
+  For each outer fitting cohort, use the same three grouped inner folds, initialization, draw seeds,
+  two task heads, split loss, AdamW, frozen tokenizer and four streams as the retained nominal R6
+  nested fits. Train eight epochs separately for each inner fit. Hold each inner participant out of
+  its task reader fit. Verify exact fit and scoring event/person identities and two-epoch draw
+  prefixes against the signed R6 receipts. Keep matching eight-epoch outer reader identities.
+endpoints: >
+  Publish balanced-temperature fits and exact inner held margins for both nominal widths for the
+  separately registered conditional residual. Outer-held and public development outcomes have
+  no role in this nested training.

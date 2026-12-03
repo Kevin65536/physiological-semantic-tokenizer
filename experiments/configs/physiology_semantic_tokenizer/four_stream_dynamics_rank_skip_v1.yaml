@@ -1,0 +1,43 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R6-RANK-SKIP
+parent_experiment: TK-FOUR-STREAM-DYNAMICS-v5
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/rank_skip
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+outer_folds: [0, 1, 2]
+calibration_folds: 3
+reader_seeds: [1201, 1217]
+epochs: 2
+rank: 4
+strength: 0.5
+bootstrap: {replicates: 2000, seed: 61202}
+reader_widths: [8, 32]
+arm_contracts:
+  8: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_round4_v1.yaml
+  32: experiments/configs/physiology_semantic_tokenizer/four_stream_dynamics_width_physical_v1.yaml
+selection: >
+  Freeze one shared base width after the registered width comparison. Use the actual fitted
+  two-head baseline and physical readers at the same seed and epoch. Reuse their established
+  phase or target shuffled controls. Original D1 exact hard IDs alone supply the skip.
+calibration: >
+  Each outer training subset has three participant calibration folds. Fit the same reader on
+  the fit side of each calibration fold, including its fit-only physical map. For each ordered
+  or event-permuted skip, select its ridge penalty by another three grouped subfolds strictly
+  within the calibration fit side, then factor the resulting full margin at rank four.
+  Fit one bounded positive temperature per task, reader arm and skip on all nested held logits.
+  Equalize person and class weights. The outer participants never contribute to fitting,
+  hyperparameter selection, rank factorization or temperature, and the blend weight is fixed.
+fit: >
+  Order-preserving outer skip coefficients reproduce the prespecified rank-four factorization of
+  each registered full hard-ID fit. Independently train the equal-rank scramble control on
+  within-event slot permutations shared by all four streams and native sites, and score it on
+  the corresponding deterministic permutations. The reader still sees the original hard IDs.
+endpoints: >
+  Evaluate actual fused classification, NLL and macro-F1 on exactly the same outer held events,
+  at both 0 and 0.5 skip strengths. Pair the physical plus ordered skip against its zero skip,
+  baseline plus ordered skip, phase and target shams plus ordered skip, and physical with
+  scrambled skip. A matched change in real outputs and retained physical evidence are required
+  for physiological conclusions. Compare calibration before and after within training only.
+failure: >
+  Preserve failed runs and unsupported event counts. Public development is outside this
+  train-person protocol. Any additional repeat or external scoring has its own experiment freeze.

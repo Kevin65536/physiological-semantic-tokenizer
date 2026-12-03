@@ -1,0 +1,35 @@
+schema: four_stream_theta_constrained_assignment_v1
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-R12-THETA-CONSTRAINED-ASSIGNMENT
+basis: experiments/configs/physiology_semantic_tokenizer/four_stream_theta_assignment_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/theta_constrained_assignment
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+folds: [0, 1, 2]
+seeds: [1201, 1217]
+task_routing: {mental_arithmetic: theta, wg: constrained}
+minimum_event_trajectory_gain_fraction: 0.6666666666666666
+primary: [fixed_q_error, fresh_theta_NMSE, actual_waveform]
+selection:
+  minimum_q_rmse_gain_vs_theta_and_rotated: 0.025
+  maximum_fresh_theta_nmse_increase_vs_theta: 0.08
+design: >-
+  With identical R10 dictionaries, native EEG support, top six per branch,
+  20 percent latent-distance excess and three changes per site, generate the
+  original R10 trajectory proposal and the R11 evidence proposal. Use one
+  fixed template, the mean of the fitting-person R9 measured coefficients
+  divided by their own native site RMS for both reader seeds. On WG, enumerate
+  the sixteen sitewise combinations of the two proposals. For each site use
+  summed slot error against true centered measured theta divided by the site's
+  fitting-person theta variance. A combination must improve or equal nearest
+  at each site and preserve at least two thirds of the total R10 improvement
+  in the same event. Minimize absolute measured-minus-hard template evidence
+  error. On a tie prefer greater trajectory gain, then smaller bit mask. All
+  R12 arms use the unchanged R10 trajectory grid on MA. Labels, event class,
+  and reader predictions are absent from the encoder input.
+controls: >-
+  Use the same constrained rule with both the q-prioritized proposal and the
+  discrete selection objective using the five-slot rotated template. Also
+  compare R10 trajectory and its nearest, shuffled and displacement controls,
+  and the matched unconstrained evidence proposal. Apply the R10 physical
+  waveform, decoded theta, vocabulary, G0 component and exact Hb/C5 guards.
+sources: {q_only: theta_evidence_assignment/summary.json, trajectory: theta_assignment/summary.json}

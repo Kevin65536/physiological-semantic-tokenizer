@@ -1,0 +1,28 @@
+experiment_id: TK-FOUR-STREAM-DYNAMICS-v5-EEG-SLOTS
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261202_v5/eeg_slot_diagnostic
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+parent: original
+tasks: [mental_arithmetic, wg]
+folds: [0, 1, 2]
+shape: {sites: 4, slots: 15, seconds_per_slot: 2}
+bands: {theta: [4, 8], alpha: [8, 13]}
+raw_coordinates: [1, 2]
+site_ridge_penalty: 0.01
+logistic_c: 0.10
+bootstrap: {replicates: 4000, seed: 7611}
+hypothesis: >-
+  The existing EEG words retain measurable absolute theta and its within-event dynamics.
+  Loss of task value after directly decoding voltage motivates fitting measured theta from both
+  S/O code vectors at each site while preserving all 15 positions. Alpha is the equal-capacity
+  alternative, and fit-group target shuffling keeps event means while severing slot alignment.
+classification: >-
+  Fit a fixed L2 logistic classifier from descriptors of outer fit people, with training site/slot
+  scaling and equal participant/class weight. Compare 15 ordered slots, centered ordered slots,
+  mean-only, and event-wise shuffled slots for raw and hard-estimated theta and alpha separately.
+  Replay the same ordered head with fit-mean replacement, event-mean removal, mean-only, and
+  shuffled order to test changes in actual held scores. Hard-only order permutations come from
+  the original IDs with no waveform, subject or record input.
+interpretation: >-
+  Native observations and archived measurements are target/reference values only. Absolute and
+  centered held NMSE use fit-only scales. Report measured and hard descriptor task utility as a
+  diagnostic before authorizing a matched residual reader fit on training participants.
