@@ -1,0 +1,74 @@
+experiment_id: TK-FOUR-STREAM-REFED-STIMULUS-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/refed_stimulus
+scope: {datasets: [refed], splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+inputs:
+  panel: experiments/runs/physiology_semantic_tokenizer/aligned_masked_search/20261126_full_nonoverlap_v3/train/panel.csv
+  panel_sha256: 25e0f55f5222e8da4ba91a74c68936f567ffc3f5730bc58c86e226cc6652dd67
+  g0: experiments/configs/physiology_semantic_tokenizer/dual_component_base_g1_v2.yaml
+  film_metadata: data/REFED-dataset/Video_info.csv
+  film_metadata_sha256: 920114f88e324306329f3d997ccf6503463cf7202f954ff5cde16f2ed55e32e5
+  flags: data/REFED-dataset/fNIRS_reservations.csv
+  flags_sha256: e9fd84e90d87a21a843437a6a78753de5d0b4fa48c944a499dc7898aa8d9e428
+  people: ['1', '3', '4', '6', '7', '11', '12', '14', '15', '16', '21', '23', '25', '26', '27', '28', '29', '30', '32']
+  films: 15
+  eeg: [F5, F6, PO5, PO6]
+  hb: [CH44, CH42, CH18, CH2]
+  seconds: 30
+  slot_seconds: 2
+  start: 0
+  units: original released relative Hb per second, after undoing the stored common Hb factor
+  time_coordinate: published common video origin assumption; offline, absolute hardware delay and jitter unknown
+target:
+  primary: complementary_prediction_over_real_donor_template_and_own_Hb
+  secondary: stimulus_timing_relationship_over_phase_and_emotion_template
+  measured: train-variance-normalized measured HbO and HbR slot slopes, with all sites and colors weighted equally
+  hidden_slots: [3, 4, 5, 6, 7, 8, 9, 10, 11]
+  reference: >-
+    True same-film/same-slot Hb donor mean levels and slopes, visible target Hb
+    edge contexts, fitted time trend. Subject and film identity never enter the model.
+    Target-edge features summarize disjoint actual Hb [0,6) and [24,30),
+    and the interpolation slope over the gap. Donor EEG adds eight existing 2 s
+    measurement attributes with the fixed local pair at each Hb site.
+  stimulus_relation: >-
+    Fit the expected Hb slope and donor EEG at each site, phase and published
+    target-emotion using fit people and fit films only. Predict the actual held
+    Hb residual using only residualized donor EEG, phase and emotion metadata.
+    No donor or target Hb appears among stimulus-relation inputs. Its no-EEG
+    reference is the fit phase/emotion response. Report this route separately.
+fit:
+  person_seed: 121201
+  film_seed: 121202
+  cases_seed: 121203
+  bootstrap_seed: 121204
+  bootstrap_draws: 2000
+  people_folds: 3
+  film_folds: 3
+  ridge_alpha_per_training_cell: 0.02
+  hb_site_local: true
+  people_rotation: mutually disjoint fits, source donors, target people; fit rows use leave-person-out source means inside the fitting group only
+  films: one film per published target-emotion category held per fold; other two films of each category train the readout
+  mismatched_films: next sorted available film in the same emotion category; fit among fitted movies, score among the two alternate movies in the disjoint donor cohort
+  reference_arms: [template, shifted_minus6, shifted_plus6, wrong_site, wrong_film]
+  wrong_site: [1, 0, 3, 2]
+  intervention: >-
+    Apply +/-6 s to donor EEG only, using nonwrapping source slots on the common
+    target support. Wrong-space uses the real same-region contralateral native
+    EEG site. Wrong-film uses the same phase and actual same-emotion other film.
+    All keep precisely the same true donor Hb and measured target edge Hb, EEG
+    feature count, and fitting budget; each intervention is independently fitted
+    under its own matched inputs. Also replay each intervention using the true-fit model.
+gate: {minimum_nmse_reduction_each: 0.02, minimum_positive_people_fraction_each: 0.75, require_positive_each_film_fold: true}
+statistics: >-
+  Mean square error over color, site, and hidden time, then equally over complete
+  person-film pairs. Report paired subject and film margins, color-specific
+  original-unit RMSE, all 15 film effects and cross-classified subject/film bootstrap
+  intervals. A person appears once per film regardless of donor count. Frozen
+  flag1 sensitivity repeats the identical design, keeping only people with flag1
+  at all four Hb sites before forming donor means and refitting; flag polarity unknown.
+stopping: >-
+  One positive and one zero synthetic check then one train-only observed screen.
+  If both raw endpoints fail, end the REFED route without new development, model
+  or tokenizer runs. An isolated secondary success qualifies only the stimulus
+  relationship for a separately frozen learned screen. Raw success in either
+  endpoint leaves model initialization and independent-parent qualification open.
+resources: {supervisor: user_systemd_with_linger, cpu_workers_up_to: 4, numerical_threads_per_worker: 1, gpu: false}

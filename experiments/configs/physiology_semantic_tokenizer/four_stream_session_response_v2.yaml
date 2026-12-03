@@ -1,0 +1,76 @@
+experiment_id: TK-FOUR-STREAM-SESSION-RESPONSE-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology_session_response
+panel: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+support:
+  task: mental_arithmetic
+  records: [session_01, session_03, session_05]
+  early_blocks: [0, 1, 2, 3]
+  late_blocks: [5, 6, 7, 8, 9]
+  minimum_complete_blocks_per_half: 3
+  minimum_records_per_person: 2
+  minimum_cross_half_clock_separation_s: 30
+  epoch: {anchor_s: -5, slot_s: 2, slots: 15}
+measurements:
+  baseline_slots: [0, 2]
+  eeg: {frontal: [F3, F4], central: [FCC3h, FCC4h], theta_hz: [4, 8], score_slots: [4, 7], units: dB}
+  hb: {frontal: [AF3Fp1, AF4Fp2], colors: [HbO, HbR], score_slots: [6, 10], units: relative_Hb}
+endpoint: >-
+  Use independently measured EEG voltage and native-pair fNIRS after the existing
+  offline preprocessing. Compare the event-baseline-referenced MA minus BL
+  difference within each complete ordinal pair, then average complete pairs
+  equally within each chronological half. Use early F3/F4 EEG theta task response
+  from [+3,+9) s, and target frontal HbO/HbR levels in [+7,+15) s measured on
+  completely different trials in the opposite half. Score both half directions.
+  For every person, average standardized squared errors over both colors, sites,
+  slots, half directions and records. The denominator is the fitting-record
+  variance per site, slot and color. Also report native-unit residuals.
+fit: {person_folds: 3, ridge_fraction: 0.1, residual_rank: 1}
+design: >-
+  Fit other participants and exclude outcome records with the query session ordinal.
+  Hb-only controls observe the query record's opposite-half Hb response, the mean
+  Hb response of other admitted records of that person, or both. The candidate adds
+  a rank-one ridge map of EEG residual features on top of the latter. Residualize
+  measured outputs and EEG source against the same Hb and nuisance inputs.
+  A matched Hb-only capacity control replaces EEG with fixed quadratic terms.
+  Participants are the independent summary unit. A single fixed ridge coefficient
+  times the fitting row count applies to all fitting designs.
+labels: >-
+  This is a label-assisted measured response characterization. Native task labels
+  define MA minus BL and the MA-first proportions in both halves relative to native
+  trial order. Pair counts and half order also enter all arms as common nuisance
+  covariates. Labels and fitted responses are not S/O truth. Permuting event rows
+  within a condition and half leaves the complete admitted half contrast invariant.
+controls:
+  spatial: [mirror, central]
+  shift_slots: [-3, 3]
+  primary_references: [cohort_template, eeg_only, hb_same_half, hb_other_sessions, hb_both, hb_capacity,
+                       wrong_session, wrong_person_same_ordinal, time_minus_3, time_plus_3, central]
+  secondary_references_for_other_session_source: [hb_both, hb_capacity, wrong_person_same_ordinal]
+  fixed_policy: >-
+    A source from the same person's other record uses the parallel half and all
+    admissible other records. Sources from other held participants preserve the
+    native session ordinal and half. Average contrasts over donor predictions,
+    using error before averaging so averaging signals cannot reduce donor variance.
+    The fixed candidate uses original frontal source slots. Time controls jointly
+    rotate both source sites by six seconds, retaining cyclic dependence. Central
+    controls substitute FCC3h/FCC4h, remote to the scored optical locations. The
+    bilateral H_record endpoint requires the central control. Source mirror is
+    reported and is required only for any side-specific localization assertion.
+gate: {minimum_nmse_reduction: 0.02, positive_people_fraction: 0.75}
+hypotheses: >-
+  H_record asks whether the EEG response from the correctly matched record adds
+  accuracy beyond the strongest Hb-only, EEG-only, cohort, same-person wrong-record,
+  wrong-person, temporal and central-source controls, on the same held people.
+  H_person separately asks whether EEG from a different session of the same person
+  helps more than both Hb-only models and EEG from other people of the matching ordinal.
+  H_person is secondary. H_record alone may advance an engineering admission, and
+  only when every frozen primary contrast meets the gate. Secondary and asymmetry
+  outcomes cannot rescue a failed primary.
+stopping: >-
+  One raw training-only nested-support pass after planted and independent-response
+  software controls. No follow-up candidate or development access after primary
+  failure. Shared filtered recordings support an offline task-response relationship,
+  with possible systemic, cue, and record contributions. The small reused
+  development cohort cannot supply independent confirmation.
+resources: {workers: 3, threads: 1}

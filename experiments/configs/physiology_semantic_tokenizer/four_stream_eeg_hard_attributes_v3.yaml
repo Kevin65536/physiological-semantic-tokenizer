@@ -1,0 +1,45 @@
+experiment_id: TK-FOUR-STREAM-EEG-HARD-ATTRIBUTES-v3
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/eeg_hard_attributes
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+parent_seed: 17
+tasks: [mental_arithmetic, wg]
+shape: {sites: 4, patches: 15, eeg_patch_samples: 400, seconds_per_patch: 2, eeg_codebook_sizes: [8192, 8192]}
+attributes:
+  bands_hz: [[1, 4], [4, 8], [8, 13], [13, 30], [30, 45]]
+  names: [delta_dB, theta_dB, alpha_dB, beta_dB, gamma_dB]
+  auxiliary_head_ridge: 0.01
+  promotion_nmse_gain: 0.02
+  promotion_positive_people_fraction: 0.75
+card: >
+  The primary contrast is original-spectrum supervision plus hard S/O readout versus the
+  same pretrained encoder adapted on identical v3 waveforms and original branch-local
+  targets. Primary observed attribute is the anchor and task-panel MA alpha-band log
+  energy and WG is measured separately as transfer. Auxiliary head is linear in hard
+  S+O lookup vectors of one 2-second slot at one recorded site, fitted once on train and
+  held fixed during adaptation. Targets are the measured X band energies in EEG voltage
+  scale, standardized by training-only moments separately for each dataset. Temporal and
+  channel inputs remain fixed. All five bands are reported. The initial parent and the
+  matched 0-weight optimization are retained.
+training:
+  weights: {waveform: 0.0, hard_attributes: 0.05}
+  seed: 1229
+  steps: 192
+  crops_per_batch: 4
+  encoder_lr: 0.00003
+  checkpoint_interval: 32
+  threads: 4
+  score_batch: 32
+guardrails:
+  macro_nmse_relative_increase_max: 0.02
+  component_nmse_relative_increase_max: 0.05
+  component_correlation_drop_max: 0.01
+  minimum_train_supported_development_coverage_ratio: 0.90
+  support: {min_train_patches: 10, min_train_people: 3}
+null: No practical gain in measured MA alpha retention against both identical-support references within voltage and vocabulary guardrails.
+limits: >
+  Train on exact eligible public v3 MA/WG G0 anchors. The only updated weights belong to
+  the EEG-S and EEG-O last temporal encoder layers and their projections. Hb, both
+  EEG dictionaries, the EEG synthesis path, existing spectral heads and reader
+  are preserved. The attribute head is an optimization instrument and is excluded
+  from the exported tokenizer. The held-person task panel is the original public
+  development population. The measured band objective is a representation diagnostic.

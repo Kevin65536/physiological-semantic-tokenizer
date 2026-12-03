@@ -1,0 +1,49 @@
+experiment_id: TK-FOUR-STREAM-LOCAL-OUTAGE-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/physiology_local_outage
+panel: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+support: {task: wg, eeg_sites: [F1, F2, C3, C4], hb_sites: [AFF3h, AFF4h, C3h, C4h], anchor_s: -5, slot_s: 2, slots: 15, target_slots: [3, 7]}
+target: >-
+  Starting at +1,+3,+5,+7 seconds, score two-second Hann beta band level
+  [13,30) Hz in dB for the unavailable EEG electrode minus the simultaneously
+  measured contralateral EEG electrode. Hide one of C3/C4 for the full 30 s
+  before deriving any ordinary EEG feature. The remaining three fixed-panel
+  channels, including the opposite hemisphere, stay visible. F1/F2 are remote
+  to C3/C4 in this geometry. Run both mirror orientations, keeping all repeated
+  observations in their participant group and averaging within person.
+source: >-
+  Measure event-centered HbO/HbR means and slopes at the corresponding native C3h/C4h
+  optical positions. Keep both sites and both colors. Test a rank-one residual
+  map after ridge removal of the common available EEG context. Use a common
+  target grid; the single selected source offset says which later Hb slots are
+  read for offline same-window estimation. All offsets are nonwrapping for the
+  paired fit. Select offset and regularization inside the fit participants only.
+fit: {beta_hz: [13, 30], lag_slots_hb_after_eeg: [0, 1, 2, 3], ridge_fraction: [0.01, 0.1, 1.0], person_folds: 3, rank: 1}
+controls:
+  methods: [eeg_only, eeg_capacity, bilateral_hb, donor_input, donor_fit_and_input, circular_minus_3, circular_plus_3, mirror_hb]
+  circular_shifts: [-3, 3]
+  donor_gap_s: 30
+  rationale: >-
+    Hold task, person, record, condition and both clocks fixed by using the
+    retained disjoint event donor. Labels choose donors for the negative-control
+    arm alone. Circular shifts move both colors and both positions jointly,
+    preserving exact cyclic dependence and feature populations. Mirror exchanges
+    native left/right optical content over a fixed target. Bilateral-mean Hb,
+    replicated to the same width and independently fitted, tests a global response.
+    Same-width EEG capacity augments visible EEG through quadratic terms.
+    Report a visible-target-context reference that reveals actual same-electrode
+    EEG outside the eight-second scoring interval. This reference describes
+    the value of observing the target context under weaker missingness.
+gate: {delta_nmse: 0.02, positive_person_fraction: 0.75}
+secondary_support: >-
+  Only if the four-position primary raw screen passes, a versioned sensitivity
+  can use same-side CP5/CP6 as measured close neighbors from the already admitted
+  public native layout with the same per-event completeness checks. MA gives
+  a different cohort with same-side F3/F4 available in four positions. Only the
+  fixed four-position primary applies to the main input-support contract.
+resources: {threads: 1, workers: 3}
+stopping: >-
+  Once through the preregistered participant folds after a planted positive
+  and an independent-source negative synthetic check. Require every key control
+  to beat the fixed threshold on the same primary train-fold people. On failure,
+  retain all contrasts and stop this route. Public development arrays stay closed.

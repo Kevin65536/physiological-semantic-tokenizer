@@ -1,0 +1,62 @@
+experiment_id: TK-FOUR-STREAM-DECODER-ALPHA-v6
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/decoder_alpha
+anchor: four_stream_eeg_hard_attributes_v3.yaml
+scope: {fit_splits: [train], internal_screen_split: train, development: conditional_on_two_seed_screen, test: forbidden, protected: forbidden}
+parent_seed: 17
+tasks: [mental_arithmetic, wg]
+shape: {sites: 4, slots: 15, samples: 400, rate_hz: 200}
+bands_hz: [[1, 4], [4, 8], [8, 13], [13, 30], [30, 45]]
+seeds: [1201, 1217]
+folds: 3
+training:
+  steps: 128
+  crops_per_step: 8
+  lr: 0.00003
+  clip: 1.0
+  checkpoint_interval: 32
+  fit_arms: {waveform: {absolute_alpha: 0.0, within_window_alpha: 0.0}, alpha: {absolute_alpha: 0.01, within_window_alpha: 0.01}}
+screen:
+  primary: mental_arithmetic
+  companion: wg
+  reference: [parent, waveform, constant_voltage_gain, train_affine_alpha]
+  corr_increase: 0.02
+  centered_nmse_reduction: 0.02
+  positive_people_fraction: 0.75
+  companion_corr_loss_max: 0.01
+  companion_centered_nmse_increase_max: 0.01
+  min_events_per_record: 3
+  degenerate_record_variance: 0.00000001
+estimands: >-
+  Compute measured and predicted integrated 8–13 Hz log power on the same Hann-windowed
+  2-second voltage patches, using the frozen physical scales. Primary uses the mean of
+  patch log powers in a 30-second waveform, separately for each site and each event.
+  Demean measured and predicted values across held events within the same person,
+  record and site for scoring only. Use train-only site-specific alpha variance for the
+  summed squared differences and scale before pooling sites for correlation. Average
+  scorable records then people equally. In each comparison all registered records need
+  at least three complete paired events and both centered energies must exceed the
+  fixed numerical floor. Retain unsupported records as failures and fail the associated
+  comparison. Secondary uses within-window centered 2-second patch log powers and
+  tracks raw bias, five frequency bands and signed phase-sensitive coherence of alpha.
+calibration: >-
+  For every fold, use only fitting people. Restore the parent decode over the inclusive
+  full 30-second sequence for each site. Constant-voltage gain is fitted per task and
+  site as the geometric raw-to-reconstructed band amplitude ratio from the fitting
+  people in all five prespecified bands. Use the same real zero-phase FFT gain on S and
+  O without additional inputs for each requested site. Also compare a train-only
+  nonnegative affine mapping of existing alpha dB to measured alpha dB at each site.
+  This stronger spectral-only control draws a bound on simple calibration and supplies no voltage.
+invariants: >-
+  Keep both observations-to-ID mappings, all four dictionaries, both Hb decoders and
+  all EEG decoder blocks except the existing last 7-sample synthesis convolutions fixed.
+  Use exact integer replay, v3 X and teacher S/O, the original waveform and difference
+  objective, same person-balanced anchors, batches and steps in both training arms.
+  Alternate tasks in the same shared decoder. The extra alpha objective scores the
+  decoded S+O waveform against measured X, including the S/O spectral cross term.
+  Preserve voltage outputs with no external measurements or attributes at inference.
+promotion: >-
+  Both training fold arrangements must pass both MA effect thresholds versus each
+  reference, with positive fractions for both metrics, the companion bounds and the
+  unchanged X/S/O waveform C guards. On pass, use one fixed development replay, then
+  ordered task and R8 decoded-Hb references on identical retained IDs. This decoder
+  screen cannot qualify cross-modal physiological endpoint A or downstream endpoint B.

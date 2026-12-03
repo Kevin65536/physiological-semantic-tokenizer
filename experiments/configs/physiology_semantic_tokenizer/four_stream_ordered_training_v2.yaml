@@ -1,0 +1,42 @@
+experiment_id: TK-FOUR-STREAM-ORDERED-TRAINING-v2
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/ordered_training
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+panel: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/reader
+parent: experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2
+parent_seed: 17
+shape: {sites: 4, slots: 15, seconds_per_slot: 2, coordinates_per_branch: 8}
+labels:
+  mental_arithmetic: [BL, MA]
+  wg: [BL, WG]
+seeds:
+  1201: fixed_span_reader_continuation_v1.yaml
+  1217: fixed_span_reader_repeat_v1.yaml
+arms:
+  pretrained_cross: {pretrained: true, cross: true}
+  pretrained_no_cross: {pretrained: true, cross: false}
+  fresh_cross: {pretrained: false, cross: true}
+  fresh_no_cross: {pretrained: false, cross: false}
+training:
+  epochs: 16
+  batch: 32
+  head_lr: 0.001
+  reader_lr: 0.0001
+  weight_decay: 0.01
+  clip: 1
+  samples_per_epoch: training event count, sampled with replacement equally by person then class then event
+primary: pretrained_cross versus raw_ordered and each frozen-design reference on held development people
+old_predictions:
+  file: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/downstream/repeat/predictions.csv.gz
+  methods: [raw_ordered, raw_eeg, raw_hb, raw_late_fusion, historical_reader, typed_long_reader,
+            typed_repeat_reader, pooled_reader, pooled_repeat_reader, no_cross_long_reader, no_cross_repeat_reader]
+source_controls:
+  rotate_slots: 5
+  rotate_sites: 1
+  mismatch: retained same-person, same-condition, disjoint same-record donor when available
+  no_message: disable opposite modality at inference
+support: >-
+  Same 30-second full views on the fixed public event ledger and exact parent-17 retained IDs.
+  The five control inputs are paired source, no message, within-event temporal rotation,
+  site rotation, and real donor. All source controls keep the target input and readout fixed.
+  The materialized path trace records source and target IDs, weights and value messages.
+stopping: Fixed train-only sampling and epochs; one final development evaluation; all four arms and both seeds reported.

@@ -1,0 +1,62 @@
+experiment_id: TK-FOUR-STREAM-BRANCH-GAIN-v7
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/branch_gain
+parent_screen: four_stream_decoder_alpha_v6.yaml
+scope: {fit_splits: [train], internal_screen_split: train, development: conditional_on_two_seed_screen, test: forbidden, protected: forbidden}
+seeds: [1201, 1217]
+folds: 3
+arms: [static_optimized, conditional]
+gain:
+  bands_hz: [[1, 4], [4, 8], [8, 13], [13, 30], [30, 45]]
+  adjusted_band_hz: [8, 13]
+  maximum_amplitude_ratio: 3.0
+  hidden_width: 4
+  smoothing_samples: 41
+  inputs: >-
+    Each branch independently reads only its own saved integer sequence reconstructed by the
+    original EEG decoder. Use log power in five fixed bands at the site and adjacent slots,
+    plus that branch's contemporaneous four-site alpha median and IQR. Fit feature scales in
+    the fitting people. A separate site offset and small residual learn a positive gain for
+    each branch, bounded by reciprocal and maximum ratios. Interpolate and smooth gains at the
+    200 Hz voltage grid and multiply only the same branch's 8–13 Hz carrier. The static fitted
+    arm uses only branch/site offsets. S and O decode independently and their outputs sum exactly.
+training:
+  steps: 192
+  people_per_step: 2
+  crops_per_record: 4
+  checkpoint_interval: 32
+  lr: 0.003
+  gradient_clip: 1
+  weight_absolute_X_alpha: 0.002
+  weight_within_window_X_alpha: 0.025
+  weight_across_window_X_alpha: 0.05
+  weight_teacher_branch_alpha: 0.0025
+  objective: >-
+    Alternate tasks on paired G0 draws. For each batch draw two people then one record per
+    person and four corresponding complete waveform crops, using replacement only when support
+    has fewer than four crops. Retain the v3 X/S/O normalized voltage and temporal difference
+    losses. Augment by measured X alpha error including the spectral S/O cross term, with both
+    within-window and across-window within-record centered terms, and uncentered alpha error
+    for teacher S and O separately. Teacher targets appear only in fitting and in scoring.
+screen:
+  reference: [parent, static_optimized, constant_voltage_gain, train_affine_alpha]
+  support: >-
+    Same within-training person fold assignments and decision margins as R10. Before scoring
+    any model, retain records having at least three paired events and nonzero measured centered
+    alpha variance after fixed train-site scaling. Require all people retain a common record,
+    retain unsupported records and constant forecast records in a table. Centered alignment
+    uses Pearson when both centered energies are finite and nonzero, and equals zero for a
+    finite constant forecast. Report strict Pearson and counts separately. Constant forecasts
+    are included in centered NMSE. The affine control fits unrestricted signed slope and bias
+    on fitting people. Analytic constant-voltage gains fit all five bands to measured X on
+    fitting people as in R10. No fitted gain or affine is chosen by held output.
+  endpoint: >-
+    Each MA fold arrangement must beat each reference by .02 centered alignment and reduce
+    centered NMSE at least .02, with at least 75% positive people on each measure. WG may
+    decline at most .01 on either measure. Apply both v3 time-domain guards on original X/S/O
+    and prove untouched hard IDs, codebooks, parent EEG decoders and Hb. Record absolute log
+    energy error, all five bands, alpha complex coherence and its signed S/O cross term.
+promotion: >-
+  Only both fold arrangements and v3 C admit full-train refit and existing exploratory public
+  task scores, using actual voltage decoded from the exact original IDs and R8 Hb attributes.
+  No protected partitions, no task axes added at inference, no physiological or task claim from
+  reduced mean bias alone, no phase recovery from improved log power alone.
