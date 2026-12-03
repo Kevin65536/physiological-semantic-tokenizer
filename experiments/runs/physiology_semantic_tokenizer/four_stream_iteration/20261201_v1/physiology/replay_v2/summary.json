@@ -1,0 +1,80 @@
+{
+  "status": "completed",
+  "config": {
+    "experiment_id": "TK-FOUR-STREAM-HB-MOTIF-v1",
+    "parent": "typed_span_expanded/20261127_v2",
+    "scope": {
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "test": "forbidden",
+      "protected": "forbidden"
+    },
+    "output": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/physiology",
+    "panel": {
+      "dataset": "eeg_fnirs_single_trial",
+      "task": "mental_arithmetic",
+      "site": "AF3Fp1",
+      "site_index": 0,
+      "contrast_site_index": 1
+    },
+    "tensor": {
+      "rate_hz": 10,
+      "samples": 300,
+      "slots": 15,
+      "slot_seconds": 2,
+      "motif": [
+        1,
+        3,
+        3
+      ],
+      "seeds": [
+        17,
+        43
+      ]
+    },
+    "continuous_reference": {
+      "gaussian_sd_seconds": 0.5,
+      "train_flat_quantile": 0.3333333333333333
+    },
+    "context": {
+      "shift_seconds": [
+        -2,
+        2
+      ],
+      "margin_seconds": 4,
+      "reference": [
+        "recomputed_per_window",
+        "hold_original_first_5_seconds"
+      ]
+    },
+    "null_draws": 499,
+    "nulls": {
+      "dwell": "permute complete within-window runs, retaining their original labels and lengths as blocks.",
+      "transition_dwell": "keep the starting family, exact within-window slot-level one-step transition counts, and each family's multiset of run lengths. Sample the run-label sequence uniformly conditional on its directed transition counts, then randomly allocate preserved lengths within each family."
+    },
+    "primary": "within-event then within-person mean final two-second HbO and HbR means minus initial two-second means, with all events and supported starts in the denominator.",
+    "secondary": "descriptive recurrence versus nulls and the training-mapped continuous sign reference, same-coordinate shifted-context motif retention, and raw co-response at the second admitted Hb site.",
+    "selection": "fixed atlas seed-17 Hb-S motif, seed-43 training family alignment and chronological non-overlap rule. For the continuous reference, fit per-color near-zero slope threshold on disjoint training slots and select the most frequent three-symbol sequence among the fixed training motif's members, with lexicographic tie-breaking.",
+    "stopping": "one public development replay with the two completed fits. No training, test or protected payloads, candidate reselection, or post hoc tuning."
+  },
+  "site": "AF3Fp1",
+  "replay": "/SSD_2/pid-mcm-physiology-atlas/experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/replay",
+  "train_events": 365,
+  "development_events": 98,
+  "development_people": 4,
+  "continuous_sign_motif": [
+    1,
+    5,
+    8
+  ],
+  "continuous_epsilon": [
+    0.0004796250233132591,
+    8.347637109332424e-05
+  ],
+  "common_seed_hits": 33,
+  "supervisor": "68723dd8f81d4ffdbd9a30593064b019",
+  "threads": 2,
+  "seconds": 27.225720952963457
+}

@@ -16,6 +16,10 @@ scientific verdicts. Its owning record is
 and access boundaries remain in the [experiment plan](../docs/EXPERIMENT_PLAN.md)
 and [data contract](../docs/DATA_CONTRACT.md).
 
+- Four-stream v1 · [Reviewed results](runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/summary.json)
+
+Run-relative references in dated reports include local evidence. The full research-server archive is `experiments/archive/worktree_consolidation_20261203/four_stream_full_4eda637b/four_stream_iteration/`.
+
 The [physiology and sequence atlas](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/REPORT.pdf)
 traces frozen EEG and Hb words back to their measured waveforms, sequence controls,
 and masked-reader scores. Its [page index](runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/physiology_atlas_20261130_v1/atlas_v2/views.csv)

@@ -1,0 +1,7 @@
+experiment_id: TK-FOUR-STREAM-ATTRIBUTE-CONTEXT-v1
+parent_config: four_stream_attribute_readout_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/attribute_context
+slot_weights: [0.25, 0.5, 0.25]
+endpoint: Predict the measured central two-second attributes using the previous, current and next code vectors averaged within the same event and sensor. Replicate the endpoint slot at the two window boundaries. Same number of fitted coefficients as the central-code calibration; absolute time and four branches are retained. Offline use only.
+comparison: Use identical train subjects, label-free calibration, classification budget, terminal seed vocabularies and raw baselines as in parent. Compare against central-code predictions within person; retain full subject failures.
+stopping: Fixed two-seed comparison. Inherit the parent practical thresholds and stop at round three.

@@ -1,0 +1,13 @@
+experiment_id: TK-FOUR-STREAM-ATTRIBUTE-READOUT-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/attribute_readout
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+seeds: [17, 43]
+design: Replace the four random coordinates per S/O branch with eight measured-attribute estimates per modality using both hard codes. Keep the sites, sequence order, two-second anchors, 30-second context and downstream ridge budget fixed. Calibrate each vocabulary separately.
+calibration: Shared across sites and slots within a task. Standardize frozen code vectors on fit people, then fit linear ridge to eight raw attributes per modality at the same site and slot. No class labels in this mapping. Refit inside each person fold. S-only and O-only use the same targets. Raw attributes are available only for calibration on fit people or scoring.
+attribute_ridge: 0.01
+readout: {person_folds: 3, ridge: [0.01, 0.1, 1, 10]}
+primary: MA and WG person-mean balanced accuracy and macro-F1 against a seed-matched hard-ID random projection, raw, single-modality, late fusion, random and pretrained readers. MI and n-back are stress and shortcut tasks. Test never opened.
+secondary: Measured attribute error divided by train variance, per person/channel/attribute. Compare S+O to S and O. Report joint S/O association without assigning causal or additive physical meaning to either code.
+threshold: {delta_ba: 0.02, positive_fraction: 0.75, allowed_f1_drop: 0.01, attribute_nmse_gain: 0.02}
+null: Directly reading the same hard codes in measured attribute coordinates does not improve held-person classification or physical-attribute prediction over the controls.
+stopping: One fixed vocabulary readout per seed, using the same parent tokenizer lineage. Classifier and physical readout are exploratory. No tokenizer or teacher change.

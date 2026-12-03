@@ -65,12 +65,14 @@ class LagPath(nn.Module):
         self.register_buffer("basis", torch.exp(-0.5 * ((lag[..., None] - centers) / 3) ** 2))
         self.register_buffer("prior", -0.5 * ((lag - 4) / 6) ** 2 if physical else torch.zeros_like(lag))
 
-    def attention(self, target, source, to_hb, timed):
+    def attention(self, target, source, to_hb, timed, hidden=None):
         q, k = self.query(target), self.key(source)
         score = q @ k.transpose(-1, -2) / math.sqrt(q.shape[-1])
         if timed:
             bias = (self.prior + self.basis @ self.kernel).masked_fill(~self.allowed, -torch.inf)
             score = score + (bias if to_hb else bias.T)
+        if hidden is not None:
+            score = score.masked_fill(hidden.unsqueeze(-2), -torch.inf)
         # One extra, zero-valued key allows abstention even with keys in range.
         return F.pad(score, (0, 1)).softmax(-1)
 
@@ -80,6 +82,8 @@ class LagPath(nn.Module):
 
 
 class TypedSpanReader(nn.Module):
+    path_type = LagPath
+
     def __init__(self, vocabs, dim, width, supports):
         super().__init__()
         self.project = nn.ModuleList(nn.Linear(dim, width) for _ in vocabs)
@@ -90,13 +94,16 @@ class TypedSpanReader(nn.Module):
         self.context = nn.TransformerEncoderLayer(
             width, 4, 2 * width, dropout=0.0, batch_first=True, norm_first=True, activation="gelu"
         )
-        self.paths = nn.ModuleList(LagPath(width, support, j == 0) for j, support in enumerate(supports))
+        self.paths = nn.ModuleList(self.path_type(width, support, j == 0) for j, support in enumerate(supports))
         self.norm = nn.LayerNorm(width)
         self.output = nn.ModuleList(nn.Linear(width, k) for k in vocabs)
 
-    def forward(self, source, target, xy, hidden, modality, visible, arm, *, inspect=False, source_xy=None):
-        """Native-site pairs; source keys have no reader-side mixing across time or branches."""
+    def encode_target(self, source, target, xy, hidden, modality, visible, arm, *, inspect=False,
+                      source_xy=None, source_hidden=None):
+        """Encode native-site pairs before vocabulary projection."""
         other = 1 - modality
+        if source_hidden is not None and (source_hidden.shape != hidden.shape or source_hidden.dtype != torch.bool):
+            raise ValueError("expected boolean source mask on the paired site grid")
 
         def token(value, stream, mask=None):
             z = self.project[stream](value)
@@ -112,7 +119,7 @@ class TypedSpanReader(nn.Module):
             )
 
         keys = [token(value, 2 * other + j) for j, value in enumerate(source)]
-        logits = []
+        encoded = []
         weights = {}
         for b, value in enumerate(target):
             stream = 2 * modality + b
@@ -123,11 +130,21 @@ class TypedSpanReader(nn.Module):
                 path = 2 * a + b if modality else 2 * b + a
                 if arm != "ss_only" or path == 0:
                     link = self.paths[path]
-                    if inspect:
-                        w = link.attention(query, keys[a], bool(modality), arm != "no_lag")
-                        weights[path] = w
+                    if inspect or source_hidden is not None:
+                        w = link.attention(query, keys[a], bool(modality), arm != "no_lag", source_hidden)
+                        if inspect:
+                            weights[path] = w
                         message = message + link.gate * (w[..., :-1] @ link.value(keys[a]))
                     else:
                         message = message + link(query, keys[a], bool(modality), arm != "no_lag")
-            logits.append(self.output[stream](self.norm(query + message)))
+            encoded.append(self.norm(query + message))
+        return (encoded, weights) if inspect else encoded
+
+    def forward(self, source, target, xy, hidden, modality, visible, arm, *, inspect=False, source_xy=None):
+        """Native-site pairs; source keys have no reader-side mixing across time or branches."""
+        # The native-layout reader has a separate encode_target signature.
+        result = TypedSpanReader.encode_target(self, source, target, xy, hidden, modality, visible, arm,
+                                               inspect=inspect, source_xy=source_xy)
+        encoded, weights = result if inspect else (result, None)
+        logits = [self.output[2 * modality + branch](z) for branch, z in enumerate(encoded)]
         return (logits, weights) if inspect else logits

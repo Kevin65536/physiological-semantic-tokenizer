@@ -1,0 +1,120 @@
+{
+  "status": "completed",
+  "experiment_id": "TK-FOUR-STREAM-ITERATION-20261201",
+  "base_head": "69c6bfe78ffd1f09cb313e8cfb3da44775eb969a",
+  "evidence_scope": "Reused public train and development; 29 training and 9 development people, 2471/706 events in four tasks. Offline 30 s windows; one ID/branch/site per 2 s.",
+  "engineering_thresholds": {
+    "downstream": {
+      "paired_mean_ba_increase": 0.02,
+      "paired_positive_people_fraction": 0.75,
+      "allowed_mean_f1_decrease": 0.01
+    },
+    "masked_advantage_bits_per_id": 0.02,
+    "interventional_advantage_bits_per_id": 0.01,
+    "interventional_positive_person_fraction": 0.75
+  },
+  "current_best": {
+    "mental_arithmetic": {
+      "conventional_reference": "raw_ordered",
+      "reference_ba": 0.79375,
+      "fixed_vocabulary_shortlist": [
+        "typed_long_reader",
+        "typed_repeat_reader"
+      ],
+      "shortlist_ba_mean_of_reader_seeds": 0.69375,
+      "shortlist_macro_f1_mean_of_reader_seeds": 0.6800264715641632
+    },
+    "wg": {
+      "conventional_reference": "raw_ordered",
+      "reference_ba": 0.6929757343550447,
+      "fixed_vocabulary_shortlist": [
+        "pooled_reader",
+        "pooled_repeat_reader"
+      ],
+      "shortlist_ba_mean_of_reader_seeds": 0.6488688195584748,
+      "shortlist_macro_f1_mean_of_reader_seeds": 0.6430547577372472
+    }
+  },
+  "pareto": "pareto.csv",
+  "paired_downstream_contrasts": "shortlist_comparisons.csv",
+  "joint_endpoint_satisfied": false,
+  "replicated_intervention_cells": {
+    "mental_arithmetic": 0,
+    "wg": 0
+  },
+  "promotion": "Retain the two frozen-reader task comparisons and Hb family evidence; conventional ordered EEG+Hb attributes remain the MA/WG performance reference.",
+  "rounds": [
+    {
+      "round": 1,
+      "hypothesis": "Separate input representation and readout limitations with frozen full-view labels.",
+      "main_arms": [
+        "typed_192",
+        "no_cross_192",
+        "pooled_192"
+      ],
+      "baselines": "audit/baseline_identity.csv",
+      "outcomes": [
+        "reader/summary.json",
+        "downstream/candidate/summary.json",
+        "physiology/replay_v2/summary.json"
+      ],
+      "decision": "Learning curve and rare exposure support a length-only comparison; score fixed IDs in measured attribute coordinates."
+    },
+    {
+      "round": 2,
+      "hypothesis": "More reader exposure or train-only physical calibration could retain useful task information.",
+      "main_arms": [
+        "typed_1152",
+        "no_cross_1152",
+        "central_code_attribute_calibration (vocabulary seeds 17, 43)"
+      ],
+      "outcomes": [
+        "reader_long/summary.json",
+        "downstream/long/summary.json",
+        "attribute_readout",
+        "physical_pairing/summary.json",
+        "paths/continuation/typed/endpoints.csv"
+      ],
+      "decision": "Repeat long typed for MA and short pooled for WG with matched no-cross. Raw donor and physical prediction screens do not support a pairing loss."
+    },
+    {
+      "round": 3,
+      "hypothesis": "Assess reader initialization and whether a six-second neighborhood improves two-second physical readout.",
+      "main_arms": [
+        "typed_1152_repeat",
+        "pooled_192_repeat",
+        "no_cross_1152_repeat with exact 192 snapshot",
+        "six_second_attribute_calibration (vocabulary seeds 17, 43)"
+      ],
+      "outcomes": [
+        "reader_repeat/summary.json",
+        "downstream/repeat/summary.json",
+        "paths/repeat",
+        "attribute_context",
+        "attribute_comparison.csv"
+      ],
+      "decision": "Retain attribution to fixed vocabularies and stop at the planned three-round review."
+    }
+  ],
+  "physiology": {
+    "motif": "physiology/replay_v2",
+    "empirical_attribute_pairing": "physical_pairing",
+    "examples": "audit",
+    "model_interventions": "paths",
+    "invariant": "Reader optimization and linear attribute calibration leave the frozen tokenizer, v3 decoder, voltage interface and four dictionaries unchanged."
+  },
+  "continuation": {
+    "state": "stopped_at_three_round_review",
+    "independent_tokenizer_initializations": 0,
+    "reason": "Both vocabulary seeds share the seed-17 parent. No candidate established superiority on correct cross-modal pairing and the conventional task references. Independent from-scratch replication remains open.",
+    "next_evidence": "Prioritize recovering MA EEG attributes lost before or at the current readout. Use frozen Hb family, reference and transition controls as retained diagnostics. Any independent tokenizer confirmation needs a separately versioned parent and fresh vocabulary mapping."
+  },
+  "source_summaries": {
+    "reader": "reader/summary.json",
+    "reader_long": "reader_long/summary.json",
+    "reader_repeat": "reader_repeat/summary.json",
+    "physiology/replay_v2": "physiology/replay_v2/summary.json",
+    "physical_pairing": "physical_pairing/summary.json",
+    "downstream/repeat": "downstream/repeat/summary.json"
+  }
+}

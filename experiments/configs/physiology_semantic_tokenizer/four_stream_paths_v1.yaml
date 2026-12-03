@@ -1,0 +1,27 @@
+experiment_id: TK-FOUR-STREAM-PATHS-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v1/paths
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+models: [parent, typed, pooled, no_cross]
+repeat_focus: {typed: mental_arithmetic, pooled: wg}
+seed: 20261201
+intervention:
+  source_start: [4, 6]
+  fragment_slots: 4
+  shift_slots: [-2, 2]
+  site_permutation: [1, 0, 3, 2]
+  max_rms_ratio: 2.5
+  max_mean_gap_in_rms: 2.5
+  max_edge_gap_in_rms: 4.0
+  taper_seconds: 0.5
+  donor_minimum_gap_seconds: 30
+evaluation:
+  batch: 12
+  train_per_person_condition: 8
+  development_per_person_condition: 12
+  paired_minimum_effect_bits: 0.01
+  paired_minimum_positive_person_fraction: 0.75
+  calibration_bins: 10
+  bootstrap_people_repetitions: 2000
+primary: held-person correct-minus-perturbed paired target performance keeping the other three messages fixed, same-person record condition donor, same physical marker phase.
+diagnostics: real nonwrapping time offsets and sensor mismatch; actual non-null attention and lag; stagewise raw latent ID message KL NLL calibration, hard reconstructed waveform and physical attributes, frozen target-only task readout.
+downstream: labels only for same-condition diagnostic donors and the supervised training-person readout.
