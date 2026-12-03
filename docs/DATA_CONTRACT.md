@@ -81,7 +81,7 @@ scope.
 The [MIND v5.1 acquisition contract](../experiments/configs/physiology_semantic_tokenizer/open_mind_source_v5_1.yaml)
 inherits the publisher's automatic-marker roster and the original 32 public
 subject/run records under CC BY-NC 4.0. The entry
-`src.data.mind_mi2d.load_mind_vendor_record` checks those partitions, recorded
+`src.data.load_mind_vendor_record` checks those partitions, recorded
 archive roles and file digests before decoding. The optical qualification
 entry can validate the separately completed early source phase without native
 EEG waveforms. The independent training-record pilot uses its own receipts.
@@ -180,6 +180,10 @@ The [v6 recording-level cardiac contract](../experiments/configs/physiology_sema
 The [timing pilot](../experiments/configs/physiology_semantic_tokenizer/open_visuomotor_timing_pilot_v1.yaml) admits the declared five files for anonymous participant 1 from OSF cfdsz. The behavioral movement-onset latency is an independent joystick measurement. For the original latency analysis the 81–86 position code is the operational origin. The separate first display code precedes it by about 0.2 seconds; their identity and spacing are audited on the actual records. The timing audit qualifies the raw optical clock using previous blocks only. The archive license is CC BY 4.0. [Publisher release](https://osf.io/cfdsz/) · [Acquisition protocol](https://pmc.ncbi.nlm.nih.gov/articles/PMC11785794/)
 
 The [formal visuomotor panel](../experiments/configs/physiology_semantic_tokenizer/open_visuomotor_latency_v1.yaml) admits the first 24 original anonymous IDs and scoring blocks 2 and 5. The [EEG byte-range contract](../experiments/configs/physiology_semantic_tokenizer/open_visuomotor_eeg_transport_v1.yaml) specifies the contiguous native file extent per block and the smaller per-trial prefix actually consumed by the estimator. The [source layout migration](../experiments/configs/physiology_semantic_tokenizer/open_visuomotor_latency_v1_1.yaml) accepts a second verified storage layout whose scalp labels differ only by the unused M1 electrode.
+
+The [early evoked](../experiments/configs/physiology_semantic_tokenizer/open_visuomotor_evoked_v1.yaml) and [optical event-response](../experiments/configs/physiology_semantic_tokenizer/open_visuomotor_optical_fir_v1.yaml) studies reuse locally verified hard-task blocks under their separately specified signal windows and native event-clock checks.
+
+The separate [raw EyeLink timing pilot](../experiments/configs/physiology_semantic_tokenizer/open_visuomotor_gaze_pilot_v1.yaml) admits only the first registered subject’s original eye file for clock and sample-support qualification. Native gaze remains local. The manufacturer’s publicly distributed converter is used locally from the signed release without changing system packages.
 
 ## Zenodo 17735692 public autonomic recording pilot
 

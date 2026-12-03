@@ -125,6 +125,33 @@ def common_donor_support(meta, seed):
     return rows
 
 
+def donor_state(meta, data, cfg, *, conditional):
+    """Construct one complete donor panel without conditioning utility support on trial labels."""
+    rows = np.arange(len(meta))
+    seed = cfg["scoring"]["seed"]
+    while len(rows):
+        eligible = meta.iloc[rows].reset_index(drop=True)
+        donor = matched_donors(eligible, seed, conditional=conditional)
+        if (donor >= 0).all():
+            break
+        rows = rows[donor >= 0]
+    else:
+        raise ValueError("no shared native trial support for the registered comparison")
+    for split in COHORT:
+        people = eligible.loc[eligible.split.eq(split)].groupby("subject").value.agg(set)
+        if len(people) != len(COHORT[split]) or not people.map(set(DIRECTIONS).__eq__).all():
+            raise ValueError(f"public {split} roster lacks admitted trials for a planned person/direction")
+    fields = {name: matrix[rows] for name, matrix in data.items()}
+    folds, fit, held = partition(eligible, cfg)
+    panel = dict(meta=eligible, data=fields, cfg=cfg, folds=folds, external=(fit, held))
+    if conditional:
+        panel["mechanism_donor"] = donor
+    else:
+        _, panel["utility_hb"] = covariates(eligible, fields, cfg)
+        panel["utility_donor"] = donor
+    return panel, rows
+
+
 def time_views(support, pulse_delta):
     source = np.arange(*support["early_eeg_s"]) + .5
     future = np.arange(*support["delayed_hb_s"]) + .5
@@ -643,15 +670,7 @@ def load_prepared(reader, cfg, identity=None):
     if not admitted or len(admitted) != len(parts):
         raise ValueError("the public automatic-marker source does not supply any complete strict trial support")
     meta = pd.DataFrame(admitted)
-    selected = common_donor_support(meta, cfg["scoring"]["seed"])
-    complete = pd.MultiIndex.from_frame(meta.iloc[selected][[*LEVEL, "trial_ordinal"]])
-    support_ids = pd.MultiIndex.from_frame(full[[*LEVEL, "trial_ordinal"]])
-    full["matched_donor_support"] = support_ids.isin(complete)
-    full.to_csv(paths["timing_and_support_local.csv"], index=False)
-    if not len(selected):
-        raise ValueError("no shared support remains for the paired and donor comparisons")
-    meta = meta.iloc[selected].reset_index(drop=True)
-    data = {key: np.stack([parts[i][key] for i in selected]) for key in parts[0]}
+    data = {key: np.stack([part[key] for part in parts]) for key in parts[0]}
     for split in COHORT:
         support = meta.loc[meta.split.eq(split)].groupby("subject").value.agg(set)
         if (len(support) != len(COHORT[split]) or not support.map(set(DIRECTIONS).__eq__).all()):
@@ -700,12 +719,13 @@ def resumed_fit(family, arm, side, seed, fold, epochs, checkpoint, receipt, iden
 
 
 def fit_trial_job(family, arm, side, seed, fold, epochs, path):
-    meta, data, cfg = (SHARED[key] for key in ("meta", "data", "cfg"))
-    fit, held = SHARED["folds"][fold] if fold >= 0 else SHARED["external"]
+    panel = SHARED["comparison_panels"][family] if "comparison_panels" in SHARED else SHARED
+    meta, data, cfg = (panel[key] for key in ("meta", "data", "cfg"))
+    fit, held = panel["folds"][fold] if fold >= 0 else panel["external"]
     start = time.monotonic()
     query = held if fold >= 0 else None
     if family == "mechanism":
-        donor = SHARED["mechanism_donor"]
+        donor = panel["mechanism_donor"]
         rows = paired_inputs(data, meta, side, arm, donor)
         model, fit_state, trace = mechanism_fit(rows, data["delay"], meta, fit, query, cfg, seed, arm, epochs)
         if path is not None:
@@ -721,7 +741,7 @@ def fit_trial_job(family, arm, side, seed, fold, epochs, path):
             values["fitting_sd"] = fit_state["target_sd"]
     else:
         core = data["eeg"][:, :, :8]
-        hb = SHARED["utility_hb"]
+        hb = panel["utility_hb"]
         actual_fit = (bounded_labels(meta, fit, cfg["training"]["max_low_label_trials_per_person_run_class"])
                       if arm == "low_label_fusion" else fit)
         same_updates = math.ceil(len(fit) / cfg["training"]["batch"]) if arm == "low_label_fusion" else None
@@ -732,7 +752,7 @@ def fit_trial_job(family, arm, side, seed, fold, epochs, path):
             if arm == "fusion_trainable":
                 for name, ports in (("eeg_masked", (False, True)), ("hb_masked", (True, False))):
                     values[name] = predict_utility(model, fit_state, core, hb, meta, held, availability=ports)
-                donor = SHARED["utility_donor"]
+                donor = panel["utility_donor"]
                 usable = held[donor[held] >= 0]
                 if not np.array_equal(usable, held):
                     raise ValueError("unexpected incomplete label-blind donor control")
@@ -1112,6 +1132,49 @@ def render(mechanism, utility, values, state, cfg):
     plt.close(fh)
     pd.DataFrame(rows).to_csv(OUTPUT / "waveform_cases_local.csv", index=False)
 
+    seeds = cfg["training"]["seeds"]
+    subject_index = people.to_numpy()
+    early = np.arange(*support["early_eeg_s"]) + .5
+    weight_by_side = {}
+    for side in SIDES:
+        fields = np.stack([values[side, "lag_weights", seed] for seed in seeds])
+        # Each heat-map cell averages over model channels, seeds, and equal
+        # held-person means of trial weights. Rows remain probability mixtures.
+        weights = fields.mean(axis=(0, 4))
+        weight_by_side[side] = np.stack([weights[subject_index == name].mean(0) for name in np.unique(subject_index)]).mean(0)
+        np.testing.assert_allclose(weight_by_side[side].sum(1), 1., atol=2e-6)
+    lag, panels = plt.subplots(1, 2, figsize=(8, 5), sharey=True, layout="constrained")
+    for side, panel in zip(SIDES, panels, strict=True):
+        image = panel.imshow(weight_by_side[side], origin="lower", aspect="auto", vmin=0, vmax=1, cmap="viridis")
+        panel.set(title=f"{side} neighborhood", xlabel="Early EEG bin center (s)",
+                  xticks=range(len(early)), xticklabels=early, yticks=range(len(t)), yticklabels=t)
+        for (late, source), weight in np.ndenumerate(weight_by_side[side]):
+            panel.text(source, late, f"{weight:.2f}", ha="center", va="center", color="black" if weight > .6 else "white")
+    panels[0].set_ylabel("Delayed optical bin center (s)")
+    lag.colorbar(image, ax=panels, label="Average model weight", shrink=.75)
+    lag.suptitle("Fixed directional-marker clock | model mixing across early EEG bins")
+    lag.savefig(OUTPUT / "learned_lag_weights.png", dpi=220)
+    plt.close(lag)
+
+    grouped = mechanism[mechanism.color.eq("both")].groupby(["side", "subject", "method"]).nmse.mean()
+    references = {"history_ridge": "History ridge", "history_capacity": "History, matched capacity",
+                  "donor_fit": "Donor, independently fitted", "donor_replay": "Donor, replaced EEG",
+                  "opposite_eeg_side": "Opposite EEG neighborhood", "equal_time_weights": "Equal early-bin weights"}
+    fit_figure, comparisons = plt.subplots(1, 2, figsize=(12, 5.3), sharey=True, layout="constrained")
+    for side, axis in zip(SIDES, comparisons, strict=True):
+        same = grouped.loc[side].unstack()
+        for row, (method, _) in enumerate(references.items()):
+            gain = same[method] - same["paired"]
+            axis.scatter(gain, np.full(len(gain), row), s=20, color="#4477aa", alpha=.75)
+            axis.scatter(gain.mean(), row, marker="D", s=45, color="#aa3377")
+        axis.axvline(0, ls="--", color="#333333", linewidth=.8)
+        axis.set(title=f"{side} neighborhood", xlabel="Reference NMSE − paired EEG NMSE",
+                 yticks=range(len(references)), yticklabels=list(references.values()))
+        axis.grid(axis="x", alpha=.2)
+    fit_figure.suptitle("Held-participant EEG effects | circles represent people and diamonds represent means")
+    fit_figure.savefig(OUTPUT / "mechanism_paired_people.png", dpi=220)
+    plt.close(fit_figure)
+
 
 def gated_source(cfg, config_path):
     source_path = config_path.with_name(cfg["source_contract"])
@@ -1183,26 +1246,26 @@ def run_experiment(cfg, adapter, config_path=CONFIG):
             (OUTPUT / "resolved.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
             loader = adapter.load_mind_vendor_record if optics_audit is not None else adapter.load_mind_record
             ledger, meta, data, geometry = load_prepared(loader, cfg, identity)
-            folds, fit, held = partition(meta, cfg)
-            _, hb = covariates(meta, data, cfg)
-            m_donor, u_donor = (matched_donors(meta, cfg["scoring"]["seed"], conditional=conditional) for conditional in (True, False))
-            if (m_donor < 0).any() or (u_donor < 0).any():
-                raise ValueError("conditional and utility donor controls require common source support")
-            meta.assign(known_condition_donor=m_donor, utility_label_blind_donor=u_donor).to_csv(OUTPUT / "analysis_events_local.csv", index=False)
-            state = dict(meta=meta, data=data, cfg=cfg, folds=folds, external=(fit, held), utility_hb=hb,
-                         mechanism_donor=m_donor, utility_donor=u_donor)
+            panels = {}
+            for mode, conditional in (("mechanism", True), ("utility", False)):
+                panel, retained = donor_state(meta, data, cfg, conditional=conditional)
+                panels[mode] = panel
+                panel["meta"].assign(source_trial_row=retained, donor=panel[mode + "_donor"]).to_csv(
+                    OUTPUT / f"{mode}_events_local.csv", index=False)
+            state = dict(folds=panels["mechanism"]["folds"], comparison_panels=panels)
             budget, fits = launch_fits(state, cfg, identity)
-            mechanism, values = score_mechanism(state, fits, cfg)
-            utility = score_utility(state, fits, cfg)
+            mechanism, values = score_mechanism(panels["mechanism"], fits, cfg)
+            utility = score_utility(panels["utility"], fits, cfg)
             m, u = paired_contrasts(mechanism, utility, cfg)
             m.to_csv(OUTPUT / "mechanism_contrasts.csv", index=False)
             u.to_csv(OUTPUT / "utility_contrasts.csv", index=False)
-            render(mechanism, utility, values, state, cfg)
-            auxiliary = score_auxiliary(state, cfg, identity) if optics_audit is not None else None
-            counts = {split: dict(planned=int(ledger.split.eq(split).sum()), scored=int(meta.split.eq(split).sum()),
+            render(mechanism, utility, values, panels["mechanism"], cfg)
+            auxiliary = score_auxiliary(panels["mechanism"], cfg, identity) if optics_audit is not None else None
+            counts = {split: dict(planned=int(ledger.split.eq(split).sum()), strict_support=int(meta.split.eq(split).sum()),
+                                  mechanism_scored=int(panels["mechanism"]["meta"].split.eq(split).sum()),
+                                  utility_scored=int(panels["utility"]["meta"].split.eq(split).sum()),
                                   people=int(meta.loc[meta.split.eq(split), "subject"].nunique()),
-                                  trial_quality=ledger.loc[ledger.split.eq(split), "status"].value_counts().to_dict(),
-                                  before_donor_filter=int((ledger.split.eq(split) & ledger.status.eq("valid")).sum()))
+                                  trial_quality=ledger.loc[ledger.split.eq(split), "status"].value_counts().to_dict())
                       for split in COHORT}
             quality = pd.read_csv(OUTPUT / "native_optical_quality.csv")
             native_qc = [{**dict(split=split, records_by_geometry=len(block.pairs_planned.dropna())),

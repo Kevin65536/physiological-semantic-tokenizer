@@ -1,0 +1,24 @@
+experiment_id: TK-OPEN-VISUOMOTOR-GAZE-PILOT-v1
+research_version: TK-OPEN-RESEARCH-v9
+predecessor: open_visuomotor_evoked_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_gaze_pilot_v1
+question: Can independently recorded early gaze be aligned to the first display for an ocular control in the 80–170 ms EEG and 200–300 ms literature windows? The published eye-event table is cropped and cannot verify early gaze in the first window.
+source: OSF cfdsz CC BY 4.0, the same published visually guided joystick study. A separate technical eye-source pilot on the original first registered source participant only. The EEG and optical studies continue under their unchanged contracts.
+asset:
+  url: https://osf.io/download/nsvhw/?revision=1
+  bytes: 1574859814
+  etag: '"587af9a7d6b5da07aee3e14689854c55-301"'
+  sha256: a291c8da497ca8993816c42d15da1680c9cdf04b2995c964193a546b8ebe91d4
+  member: sub1.edf
+  compressed: 25641083
+  expanded: 130539507
+  crc32: 47020905
+decoder:
+  package: eyelink-edf2asc
+  version: 5.1.607.0
+  official_source: https://apt.sr-research.com/
+  deb_sha256: 61b51cc65f8d64a0345f4d84a14ac26261790a1f868863e6e6284a5b898ba5d9
+  binary_sha256: b5a221f1f30717e33f027437b7d27186991a6fc7ff8a35c856c4cf89b15e8467
+scope: Retrieve only the exact sub1 EyeLink member via pinned version and independently verified ZIP CRC/extent. Retain the official signed-repository metadata and converter hash locally. The vendor converter may sequentially decode this single session into a temporary local ASC file. Inspect only sampling/timing format, integer experimental messages, gaze XY and blink/saccade events for blocks 2 and 5, using other blocks' stimulus messages only as earlier time anchors. No external transfer of gaze, pupil, raw files or participant tables. No labels from another participant, no clinical claim or trained eye model in this pilot.
+qualification: Verify eye/EEG block and target identities from native event messages without reaction-time fitting. Use previously completed blocks only for an affine time prediction on each target block. Report P95 absolute held-block residual with a predeclared 20 ms tolerance for a 90 ms early window. Also check each device's directly recorded corresponding display code if present; if only positions or block edges are usable, separately report which anchors exist. Report valid finite XY sample support in [-150,-20], [80,170] and [200,300] ms relative to display, blink/saccade overlap where provided and sampling granularity. Preserve absent fields or format mismatches. No fixing an apparent lag by optimizing neural, gaze, or latency signals.
+decision: A verified ocular measurement can later support a separately scoped companion study. Uncertain timing, clipped coverage or unavailable visual coordinates remain explicit qualification results. Same-direction gaze and hand movement are additional considerations even when eye data exist.

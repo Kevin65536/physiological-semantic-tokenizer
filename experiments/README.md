@@ -23,6 +23,8 @@ The [visuomotor source pilot](scripts/audit_open_visuomotor_timing.py) verifies 
 
 The [visuomotor panel preparer](scripts/prepare_open_visuomotor_latency.py) preserves each original trial and its independent device supports. The [grouped behavioral reader](scripts/fit_open_visuomotor_latency.py) and [state-packet model](scripts/fit_open_visuomotor_state_packet.py) use the [1.1 source layout](configs/physiology_semantic_tokenizer/open_visuomotor_latency_v1_1.yaml).
 
+The [evoked-position protocol](configs/physiology_semantic_tokenizer/open_visuomotor_evoked_v1.yaml) uses the native first-display marker. The [optical FIR protocol](configs/physiology_semantic_tokenizer/open_visuomotor_optical_fir_v1.yaml) models overlapping visual and movement events.
+
 ## Task navigation
 
 | Task | Start here |

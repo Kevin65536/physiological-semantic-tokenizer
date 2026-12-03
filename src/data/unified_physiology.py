@@ -678,6 +678,13 @@ def load_mind_record(project_root: Path, subject: str, run: str, *, split: str, 
     return read_native(project_root, subject, run, split=split, timing_bound_s=timing_bound_s)
 
 
+def load_mind_vendor_record(project_root: Path, subject: str, run: str, *, split: str, timing_bound_s: float = .25):
+    """Open the v5.1 Curry and LABNIRS measurement coordinate."""
+    from .mind_mi2d import load_mind_vendor_record as read_native
+
+    return read_native(project_root, subject, run, split=split, timing_bound_s=timing_bound_s)
+
+
 def load_dlr_record(project_root: Path, subject: str, *, split: str):
     """Read the verified DLR OSF native optical geometry and paired EEG."""
     from .dlr_native import load_dlr_record as read_native

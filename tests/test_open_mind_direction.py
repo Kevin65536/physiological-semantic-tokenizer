@@ -113,6 +113,26 @@ def test_nuisance_features_only_use_complete_registered_windows():
     assert np.isnan(run.auxiliary_trial(dict(original, values=changed), 10.)).all()
 
 
+def test_final_fit_resumes_from_verified_completed_outputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    calls = []
+    checkpoint, receipt = tmp_path / "weights", tmp_path / "fit_receipt.json"
+
+    def fake(family, arm, side, seed, fold, epochs, path):
+        calls.append(seed)
+        path.with_suffix(".pt").write_bytes(b"weights")
+        path.with_suffix(".npz").write_bytes(b"predictions")
+        return {"seed": seed}
+
+    monkeypatch.setattr(run, "fit_trial_job", fake)
+    request = ("mechanism", "paired", "C3", 123, -1, [4], checkpoint, receipt, {"fixed_source": True})
+    assert run.resumed_fit(*request) == run.resumed_fit(*request) == {"seed": 123}
+    assert calls == [123]
+    checkpoint.with_suffix(".npz").write_bytes(b"altered")
+    with pytest.raises(ValueError, match="changed weights or predictions"):
+        run.resumed_fit(*request)
+
+
 def test_training_graph_and_unconditioned_utility_contract():
     previous = torch.get_num_threads()
     torch.set_num_threads(1)
@@ -190,6 +210,10 @@ def test_fitted_arms_score_on_the_same_synthetic_held_subjects(tmp_path, monkeyp
     np.testing.assert_allclose(out.ba, .5)
     np.testing.assert_allclose(out.nll, np.log(2), atol=1e-5)
     assert values[("C3", "truth", -1)].shape == (len(held), 6, 8)
+    plot_cfg = dict(config, training=dict(config["training"], seeds=[1]))
+    run.render(mechanism, utility, values, state, plot_cfg)
+    for figure in ("paired_endpoints.png", "waveforms_local.png", "learned_lag_weights.png", "mechanism_paired_people.png"):
+        assert (tmp_path / figure).stat().st_size > 10_000
 
 
 def test_auxiliary_scores_use_identical_complete_case_people(tmp_path, monkeypatch):

@@ -1,6 +1,6 @@
 {
   "schema": "research_state_registry_v1",
-  "updated_at": "2026-12-01T20:27:23+08:00",
+  "updated_at": "2026-12-03T18:12:25+08:00",
   "tracks": [
     {
       "id": "main",
@@ -9746,6 +9746,48 @@
       "id": "e.open_v8_state_replay",
       "label": "原码逐字节复现与已安装模型的独立回放",
       "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v8/state_packet_v1_2/verification_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v9_scope",
+      "label": "伪随机视野目标的快电与慢光学组织",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_research_v9.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v9_evoked_protocol",
+      "label": "首次显示后早期电反应及镜像迁移",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_visuomotor_evoked_v1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v9_optical_protocol",
+      "label": "显式处理相邻刺激和运动重叠的后部光学模型",
+      "path": "experiments/configs/physiology_semantic_tokenizer/open_visuomotor_optical_fir_v1.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.open_v9_evoked_result",
+      "label": "早期后部电位的留人方向读出",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_evoked_v1/summary_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v9_optical_result",
+      "label": "连续光学时程与当次脑电替换",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_optical_fir_v1/summary_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v9_optical_verify",
+      "label": "连续光学的独立复算",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_optical_fir_v1/independent_verification_public.json",
+      "role": "diagnostic"
+    },
+    {
+      "id": "e.open_v9_gaze_pilot",
+      "label": "首次显示的眼动匹配覆盖",
+      "path": "experiments/runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_gaze_pilot_v1/summary_public.json",
       "role": "diagnostic"
     }
   ],
@@ -23215,6 +23257,59 @@
         "held_completed_joystick_with_both_sensors": 3086,
         "held_joint_trials_with_an_ambiguous_first_display_code": 1
       }
+    },
+    {
+      "state_id": "main.open_research_v9@2026-12-02.running",
+      "entity": "main.open_research_v9",
+      "label": "随机视野方位的早期电反应与后部光学",
+      "track": "main",
+      "order": 298,
+      "entity_kind": "aggregate",
+      "execution": "running",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "首次显示码已在本地原始记录中与位置身份分开。复用冻结分配，准备硬任务的早期后部电反应与连续后部光学贡献。",
+      "evidence_ids": [
+        "e.open_v9_scope",
+        "e.open_v9_evoked_protocol",
+        "e.open_v9_optical_protocol"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.open_research_v8"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T05:20:00+08:00",
+      "next_step": "按独立人群和未见镜像高度评价早电解码，再以逐事件重叠、同任务时钟和同类错配脑电检验光学时程。"
+    },
+    {
+      "state_id": "main.open_research_v9@2026-12-03.reviewed",
+      "entity": "main.open_research_v9",
+      "label": "随机视野方位的早期电反应与后部光学",
+      "track": "main",
+      "order": 298,
+      "entity_kind": "aggregate",
+      "execution": "stopped",
+      "scientific_verdict": "inconclusive",
+      "analysis_intent": "exploratory",
+      "summary": "独立 10 人的早期后部方向读出 BA 为 50.75%。独立 9 人的慢光学误差在加入方向后未降低，当次 EEG 相对同人同目标供体仅 1/9 人改善。单人眼动试点中 258 个随机试次有 49 个早期窗与扫视重叠。群体眼动及实测噪声植入检出性仍缺终点评分。",
+      "evidence_ids": [
+        "e.open_v9_scope",
+        "e.open_v9_evoked_protocol",
+        "e.open_v9_optical_protocol",
+        "e.open_v9_evoked_result",
+        "e.open_v9_optical_result",
+        "e.open_v9_optical_verify",
+        "e.open_v9_gaze_pilot"
+      ],
+      "supersedes": [
+        "main.open_research_v9@2026-12-02.running"
+      ],
+      "depends_on": [
+        "main.open_research_v8"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-03T18:12:25+08:00"
     }
   ]
 }

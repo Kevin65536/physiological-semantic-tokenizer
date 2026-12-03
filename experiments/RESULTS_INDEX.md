@@ -70,6 +70,8 @@ The [later-date chest-strap evaluation](runs/physiology_semantic_tokenizer/open_
 
 The [visuomotor latency report](runs/physiology_semantic_tokenizer/open_research/20261202_v8/report_visuomotor_latency_v1_1/export_v2/report.pdf) measures the added value of prestimulus sensing over task and behavioral history. The [one-byte state report](runs/physiology_semantic_tokenizer/open_research/20261202_v8/report_state_packet_v1_2/report.pdf) covers both modality allocations, nonoverlapping EEG transitions, and the corrected marginal readouts. The [pooled sensor book](runs/physiology_semantic_tokenizer/open_research/20261202_v8/state_packet_v1_2/reference_book_public.npz) and [installed behavioral receiver](runs/physiology_semantic_tokenizer/open_research/20261202_v8/state_packet_v1_2/reference_receiver_public.json) form a single reusable model.
 
+The visuomotor follow-up retains the [early electrical response](runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_evoked_v1/summary_public.json), [continuous optical response](runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_optical_fir_v1/summary_public.json), [independent replay](runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_optical_fir_v1/independent_verification_public.json), and [eye-tracker timing pilot](runs/physiology_semantic_tokenizer/open_research/20261202_v9/visuomotor_gaze_pilot_v1/summary_public.json).
+
 ## Git reading package and local archive
 
 Git keeps the linked conclusions, endpoint/comparison tables, compact run and
