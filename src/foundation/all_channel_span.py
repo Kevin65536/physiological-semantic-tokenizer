@@ -9,18 +9,40 @@ from torch.nn import functional as F
 from .typed_span import TypedSpanReader
 
 
-def neighbors(target_xyz, source_xyz, count, radius):
+def neighbors(target_xyz, source_xyz, count, radius, *, source_live=None):
     """Unit-head chord neighborhoods. NaN positions have no spatial edges."""
     distance = torch.cdist(target_xyz.nan_to_num(), source_xyz.nan_to_num())
     known = target_xyz.isfinite().all(-1)[:, :, None] & source_xyz.isfinite().all(-1)[:, None, :]
-    distance = distance.masked_fill(~known, torch.inf)
-    d, idx = distance.topk(min(count, distance.shape[-1]), largest=False)
-    return idx, d <= radius
+    if source_live is not None:
+        known &= source_live[:, None, :]
+    width = min(count, distance.shape[-1])
+    nearest, indices = distance.masked_fill(~known, torch.inf).topk(width, largest=False)
+    return indices, nearest <= radius
+
+
+def slot_neighbors(xyz, shown, count, radius, distant=False):
+    """Choose nearest or matched-count distant visible sites in each slot."""
+    distance = torch.cdist(xyz.nan_to_num(), xyz.nan_to_num())
+    known = xyz.isfinite().all(-1)
+    allowed = known[:, :, None, None] & known[:, None, None, :] & shown.transpose(1, 2)[:, None]
+    width = min(count, xyz.shape[1])
+    nearest, indices = distance[:, :, None].masked_fill(~allowed, torch.inf).topk(width, largest=False)
+    edges = nearest <= radius
+    if distant:
+        _, indices = distance[:, :, None].masked_fill(~allowed, -torch.inf).topk(width, largest=True)
+    return indices, edges
 
 
 def gather_sites(values, indices):
     batch = torch.arange(len(values), device=values.device)[:, None, None]
     return values[batch, indices]
+
+
+def pool_native_slots(values, valid):
+    """Average supported native sites separately for each ordered time slot."""
+    count = valid.sum(1)
+    total = values.masked_fill(~valid[..., None], 0).sum(1)
+    return total / count[..., None].clamp_min(1), count > 0
 
 
 def masked_wave(raw, shown, modality):
@@ -65,7 +87,10 @@ class NativeSpanReader(TypedSpanReader):
         self.count, self.radius = count, radius
         self.spatial = nn.ModuleList(nn.Linear(width, width, bias=False) for _ in vocab)
 
-    def encode_target(self, codes, xyz, xy, valid, hidden, mod, cross=True, *, trace=None):
+    def encode_target(
+        self, codes, xyz, xy, valid, hidden, mod, cross=True, *,
+        trace=None, live_edges=False, distant=False,
+    ):
         source = 1 - mod
         def project(stream, values, positions, mask=None):
             z = self.project[stream](values)
@@ -73,9 +98,18 @@ class NativeSpanReader(TypedSpanReader):
                 z = torch.where(mask[..., None], self.mask[stream], z)
             return z + self.stream.weight[stream] + self.time.weight + self.position(positions.nan_to_num())[:, :, None]
 
-        local_idx, local_edge = neighbors(xyz[mod], xyz[mod], self.count, self.radius)
-        other_idx, other_edge = neighbors(xyz[mod], xyz[source], self.count, self.radius)
-        source_keys = [project(2 * source + a, v, xy[source]) for a, v in enumerate(codes[source])]
+        if live_edges:
+            local_idx, local_edge = slot_neighbors(
+                xyz[mod], valid[mod] & ~hidden, self.count, self.radius, distant
+            )
+        else:
+            local_idx, local_edge = neighbors(xyz[mod], xyz[mod], self.count, self.radius)
+        if cross:
+            other_live = valid[source].any(-1) if live_edges else None
+            other_idx, other_edge = neighbors(
+                xyz[mod], xyz[source], self.count, self.radius, source_live=other_live
+            )
+            source_keys = [project(2 * source + a, v, xy[source]) for a, v in enumerate(codes[source])]
         outputs = []
         for b, value in enumerate(codes[mod]):
             stream = 2 * mod + b
@@ -86,8 +120,14 @@ class NativeSpanReader(TypedSpanReader):
             query = self.context(z.flatten(0, 1), src_key_padding_mask=safe_pad).reshape_as(z)
             if trace is not None:
                 trace[stream, "temporal"] = query
-            local = gather_sites(z, local_idx)
-            available = gather_sites(valid[mod] & ~hidden, local_idx) & local_edge[..., None]
+            if live_edges:
+                batch = torch.arange(len(z), device=z.device)[:, None, None, None]
+                slots = torch.arange(z.shape[-2], device=z.device)[None, None, :, None]
+                local = z[batch, local_idx, slots].transpose(-2, -3)
+                available = local_edge.transpose(-1, -2)
+            else:
+                local = gather_sites(z, local_idx)
+                available = gather_sites(valid[mod] & ~hidden, local_idx) & local_edge[..., None]
             scores = (local * query[:, :, None]).sum(-1) / math.sqrt(z.shape[-1])
             scores = scores.masked_fill(~available, -torch.inf)
             weights = F.pad(scores.transpose(-1, -2), (0, 1)).softmax(-1)[..., :-1].transpose(-1, -2)
@@ -115,3 +155,18 @@ class NativeSpanReader(TypedSpanReader):
                             value_norm=val.norm(dim=-1), message_norm=contribution.norm(dim=-1))
             outputs.append(self.norm(query + message))
         return outputs
+
+    def encode_ordered(self, codes, xyz, xy, valid, *, cross=True, distant=False):
+        """Pool all visible sites while retaining ordered slots and explicit support."""
+        enabled = (cross, cross) if isinstance(cross, bool) else cross
+        controls = (distant, distant) if isinstance(distant, bool) else distant
+        outputs, support = [], []
+        for mod in range(2):
+            vectors = self.encode_target(
+                codes, xyz, xy, valid, torch.zeros_like(valid[mod]), mod, enabled[mod],
+                live_edges=True, distant=controls[mod],
+            )
+            pooled, available = pool_native_slots(torch.cat(vectors, -1), valid[mod])
+            outputs.append(pooled)
+            support.append(available)
+        return outputs, support

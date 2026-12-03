@@ -1,0 +1,70 @@
+experiment_id: TK-FOUR-STREAM-HB-RESPONSE-RELIABILITY-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/shared_hb
+paired_support: experiments/configs/physiology_semantic_tokenizer/four_stream_session_response_v2.yaml
+scope: {splits: [train], validation: forbidden, test: forbidden, protected: forbidden}
+support:
+  dataset: eeg_fnirs_single_trial
+  task: mental_arithmetic
+  parent_seed: 17
+  frontal: [AF3Fp1, AF4Fp2]
+  central: [FC3C3, FC4C4]
+  colors: [HbO, HbR]
+  unit: relative_Hb_repo_approximation
+  window: {start_seconds: -5, seconds_per_slot: 2, slots: 15, rate_hz: 10}
+  baseline_slots: [0, 2]
+  score_slots: [4, 10]
+analysis:
+  phase_offsets_slots: [-3, 3]
+  condition_draws: 499
+  case_seed: 473
+  source_people_grid: [2, 4, 8]
+  source_people_draws: 40
+  minimum_nmse_reduction: 0.02
+  positive_people_fraction: 0.75
+  bootstrap_draws: 5000
+resources: {numerical_threads: 2, decoder_batch: 16}
+measurements: >-
+  Compare each retained native ordinal MA and BL pair after using each event's
+  first two slots as its HbO and HbR baseline. Average the 20 actual samples in
+  each color's two-second slot. The primary target is each frontal pair's
+  native-unit MA minus BL mean trajectory from [+3,+15) s. Keep both colors,
+  both sides, and all six score slots. Average pairs inside the same native
+  record and chronological half. Directly decode the exact retained hard IDs
+  with the frozen nonlinear Hb decoder, keeping Hb-S and Hb-O and both colors
+  until summing S+O. The decoder uses the existing 30-second tokenizer window.
+  Task labels only determine the native contrast.
+estimators: >-
+  Fit separate raw and hard templates on other participants, averaging each
+  source person's available records first. All admitted source ordinals
+  contribute equally per person in the opposite chronological half.
+  The fitting and scoring halves are disjoint in each record. Use the target
+  coordinate's population SD over fitting raw frontal record-half profiles, pooling
+  slots but keeping sides and colors distinct. Use the same raw-derived scales
+  for every forecast. Average squared errors across slots, sites and colors,
+  then halves and records within person. A participant bootstrap applies to
+  fixed held-participant differences and is descriptive for this reused cohort.
+comparison: >-
+  Raw shared versus zero and matched blocks with a randomly switched sign
+  establish the two common-task engineering clauses. The null estimate
+  averages squared forecast errors over draws after independently assigning one
+  sign to each complete MA/BL fitting pair. The corresponding sign is shared by
+  its colors, sites and slots. Phase controls use the raw fitting template at
+  minus/plus six seconds on the same scored targets, without wrapping. The
+  central control uses the two central pairs on the same fitting source
+  observations. Phase and region success apply only to their respective
+  specificity claims. Held-person same-record opposite-half, same-person
+  wrong-session opposite-half and wrong-person same-ordinal opposite-half
+  references are descriptive replications of a matching question on this wider
+  trajectory coordinate. Average squared errors across donor predictions before
+  aggregation. Direct hard templates target held raw profiles and also report
+  same-window calibration and centered shape agreement against raw. Raw gains
+  and direct hard-minus-raw differences use the same paired effect margins.
+interpretation: >-
+  This is a reused-training-person engineering screen of an offline measured
+  response. A gain for the raw template can admit a local representation
+  repair if the true hard-decoded coordinate shows a paired loss. Disjoint
+  recorded trials contribute to measurement reliability within this panel.
+  Cross-modal trial specificity and local source relations require distinct
+  contracts with matched donors and own-history controls. Independent
+  participants are required for scientific confirmation. No past verdict
+  changes under this experiment.

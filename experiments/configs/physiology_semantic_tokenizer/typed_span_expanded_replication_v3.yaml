@@ -1,0 +1,16 @@
+experiment_id: TK-TYPED-SPAN-EXPANDED-INDEPENDENT-v3
+basis: experiments/configs/physiology_semantic_tokenizer/typed_span_expanded_v2.yaml
+run: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/independent_parent/expanded
+aligned: experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_replication_v3.yaml
+fit: {arm: joint, seed: 17}
+replay_scope:
+  datasets: [eeg_fnirs_single_trial, simultaneous_eeg_nirs]
+  fit_splits: [train]
+  export_splits: [train, validation]
+  train_events: 2471
+  development_events: 706
+  parent_tasks: [mental_arithmetic, motor_imagery, wg, nback]
+  downstream_tasks: [mental_arithmetic, wg]
+  test: forbidden
+  protected: forbidden
+  interpretation: Prior public participant and event identities with independent aligned initialization.

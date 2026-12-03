@@ -1,6 +1,6 @@
 {
   "schema": "research_state_registry_v1",
-  "updated_at": "2026-12-01T20:27:23+08:00",
+  "updated_at": "2026-12-02T01:17:19+08:00",
   "tracks": [
     {
       "id": "main",
@@ -9242,6 +9242,18 @@
       "id": "e.four_stream_continuation_continuation",
       "label": "四路后续周期的执行及恢复记录",
       "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/summary.json",
+      "role": "decision"
+    },
+    {
+      "id": "e.four_stream_repair_protocol",
+      "label": "四路表示修复与分层确认协议",
+      "path": "experiments/configs/physiology_semantic_tokenizer/four_stream_repair_v3.yaml",
+      "role": "protocol"
+    },
+    {
+      "id": "e.four_stream_repair_review",
+      "label": "四路表示修复的逐路线实验、复核与资源",
+      "path": "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/summary.json",
       "role": "decision"
     }
   ],
@@ -22302,6 +22314,60 @@
       "headline": false,
       "updated_at": "2026-12-01T20:27:23+08:00",
       "next_step": "出现新的合规同步重复测量或训练人内可靠的生理、任务增量依据后，按续行记录冻结新版本并复核。"
+    },
+    {
+      "state_id": "main.four_stream_repair_v3@2026-12-01.running",
+      "entity": "main.four_stream_repair_v3",
+      "label": "完整读出、空间与生理结构的四路表示修复",
+      "track": "main",
+      "order": 292,
+      "entity_kind": "aggregate",
+      "execution": "running",
+      "scientific_verdict": "unreviewed",
+      "analysis_intent": "exploratory",
+      "summary": "在既有公开训练人及复用开发人上分别检验完整监督读出、原生空间属性、共同任务轨迹及固定词表大小的编码与解码共同训练。训练准入依据及联合确认要求见新协议。",
+      "evidence_ids": [
+        "e.four_stream_repair_protocol",
+        "e.four_stream_repair_review"
+      ],
+      "supersedes": [],
+      "depends_on": [
+        "main.four_stream_continuation_v2",
+        "main.all_channel_span_v1"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-01T22:03:03+08:00",
+      "next_step": "根据逐人留出误差、真实邻接对照和硬码校准结果，执行训练人教师约束、局部属性传播、固定词族邻近测量和独立父复验。"
+    },
+    {
+      "state_id": "main.four_stream_repair_v3@2026-12-02.completed",
+      "entity": "main.four_stream_repair_v3",
+      "label": "完整读出、空间与生理结构的四路表示修复",
+      "track": "main",
+      "order": 292,
+      "entity_kind": "aggregate",
+      "execution": "completed",
+      "scientific_verdict": "mixed",
+      "analysis_intent": "exploratory",
+      "summary": "四路硬码在复用开发被试中保留了相邻光路双色 Hb 的预测信息，近远差在独立初始化后重复。直接 α 约束改善心算窗内解码，显式分配码字族提高 EEG 空间属性保留，同时造成可计量的波形代价。两个任务共用主干的实际 checkpoint 在两组父初始化下均未通过强任务对照，联合主张未达标。逐人结果、原生位点与预算复核见本周期汇总。",
+      "evidence_ids": [
+        "e.four_stream_repair_protocol",
+        "e.four_stream_repair_review"
+      ],
+      "supersedes": [
+        "main.four_stream_repair_v3@2026-12-01.running"
+      ],
+      "depends_on": [
+        "main.four_stream_continuation_v2",
+        "main.all_channel_span_v1"
+      ],
+      "headline": false,
+      "updated_at": "2026-12-02T01:17:19+08:00",
+      "next_step": "保留已复验的局部生理与表示结果。新的联合候选须有不同机制的训练人内任务增量和波形保留依据；独立被试确认需符合原时间、空间及任务支持的新增许可人群。",
+      "outcome_counts": {
+        "parent_lineages_passing_c5_regional_retention": 2,
+        "parent_lineages_without_qualifying_shared_task_reader": 2
+      }
     }
   ]
 }

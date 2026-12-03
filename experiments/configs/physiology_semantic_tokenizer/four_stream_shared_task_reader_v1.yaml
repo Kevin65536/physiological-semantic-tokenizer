@@ -1,0 +1,16 @@
+experiment_id: TK-FOUR-STREAM-SHARED-TASK-READER-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/shared_task_reader
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+tokenizers: [alpha, waveform]
+reader_seeds: [1201, 1217]
+reader_arms:
+  original: [pretrained_cross, pretrained_no_cross, fresh_cross, fresh_no_cross]
+  independent: [fresh_cross, fresh_no_cross]
+training: {epochs: 8, landmarks: [1, 2, 4, 8], monitor_arm: fresh_no_cross, monitor_seed: 1201, monitor_fold: 0}
+design: >-
+  Reuse the already selected D1 alpha and matched waveform from the original and independently initialized tokenizer parents. One shared TypedSpanReader and all four shared branch projections feed two distinct task heads. Each task head contains the two original initialized modality classifiers and their fixed mean-logit fusion. Neither task selects an encoder parameter or changes the fixed tokenizer. Share a single checkpoint per tokenizer/arm/seed. Train the same optimizers as A5 for eight A3-selected epochs. For every update draw matched equal-length batches from the two tasks, ordered by native ledger, with each person and class equiprobable within task and uniform draws within person/class. Epoch exposure per task is the smaller training task event count. Reuse that draw schedule across architectures, tokenizers and parents at each reader seed. Retain a fixed training-person monitor fold for fresh no-cross at one seed in both paired arms and each parent, without selecting an endpoint. Score both reused development tasks once after training.
+initializations: >-
+  Original-parent pretrained arms transfer the first parent's reader weights from A1/A5 into the changed EEG code vectors; they are not masked pretraining on these modified codebooks. Both parents have genuinely fresh full-supervised controls. The independent-parent comparison uses fresh readers only and tests initialization, with no additional participants.
+endpoints: >-
+  Verify shared module and tensor data pointers and a nonzero gradient from each task into the same shared backbone and branch projections, plus distinct task-head storage. Replay both tasks from one terminal checkpoint and use independently fitted C4/C5 optical readouts only to adjudicate the retained Hb decoder pathway. C4/C5 forecasts, history and physiological targets are never task inputs. Compare balanced accuracy/macro-F1 to raw ordered, unimodal and late fusion, fixed hard-ID probes, waveform with the same reader, and matched A5 separate readers where available. Preserve case predictions, learning curves and held-person denominators. Require joint endpoints and independent participants per the parent research protocol.

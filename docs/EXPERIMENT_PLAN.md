@@ -15,6 +15,10 @@ execution and scientific verdicts live in `research_state/registry.json`._
 
 [会话级未输入光学测量](../experiments/configs/physiology_semantic_tokenizer/four_stream_withheld_hb_region_v2.yaml)以固定额部区域的可重复性筛选评分靶标。[跨人同影片筛查](../experiments/configs/physiology_semantic_tokenizer/four_stream_refed_stimulus_v2.yaml)单独限定 REFED 在既有四点训练面板中的影片首窗。拟合人、刺激供体和目标人分开，影片另行留出。解释以发布的共同分段起点为时基，并区分共同刺激响应与个人内的信息增量。
 
+### 四分支表示修复与分层检验
+
+[分路线研究协议](../experiments/configs/physiology_semantic_tokenizer/four_stream_repair_v3.yaml)把训练准入、阶段发现和联合确认分别登记。原始测量在训练人中表现出稳定结构，而硬码损失同一结构时，可以开展对照修复。固定面板检验完整 reader 的预训练与交互，原生面板在相同观测和整站遮挡下检验空间结构，生理路线先测量共同任务轨迹和个人特异关系各自的可靠性，量化路线在相同曝光下对照波形与实测属性共同训练。开发人群已经复用。联合确认要求同一模型通过配对的任务、生理与表示检验，再独立初始化并在新的许可人群上复验。
+
 ## 冻结表示的统一科学终点筛查（2026-11-26）
 
 [首批合同](../experiments/configs/physiology_semantic_tokenizer/frozen_science_screen_v1.yaml)在同一严格截止的 n-back 面板上固定完整 Hb 历史。E0 分别加入原始 EEG 频带、适配输入频带、量化前表示、完整整数嵌入、整数解码频带和训练集定义的家族。未来 Hb 变化沿用 P1 的 4 个位置、两种色基和 3 个时滞；以同预算 Hb 扩容减真配对误差为主差值，同时核对真实／错配训练和评价四格。E1 比较精确 ID 和家族的词袋与连续二、三元组，使用相同训练占用的随机家族和保持一阶转移的序列对照。E4 复用 P2 真实片段替换，检查远处输出对同窗输入的敏感性。E7 在同一历史候选池上先冻结两套选择，再评价普通开发被试。行为次终点是三类 n-back 条件的概率读出。四人结果用于筛查。

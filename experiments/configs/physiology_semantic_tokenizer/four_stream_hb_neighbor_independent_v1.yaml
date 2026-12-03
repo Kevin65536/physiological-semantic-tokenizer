@@ -1,0 +1,31 @@
+experiment_id: TK-FOUR-STREAM-HB-NEIGHBOR-INDEPENDENT-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/neighbor_hard_independent
+basis: experiments/configs/physiology_semantic_tokenizer/four_stream_hb_neighbor_retention_v1.yaml
+representation: experiments/configs/physiology_semantic_tokenizer/typed_span_expanded_replication_v3.yaml
+scope: {fit: train, score: [train, validation], test: forbidden, protected: forbidden}
+window_source:
+  seed: 17
+  train: {anchors: 84, scored_people: 14, planned_people: 14}
+  validation: {anchors: 31, scored_people: 3, planned_people: 4}
+threads: 4
+endpoint: >-
+  Use identical reference AF3Fp1 source and independent FpzAFz target, original
+  C4 seed-17 event IDs, anchor slots, target history, condition, optical geometry
+  and dual-clock-disjoint donors. Replay the independent parent's hard Hb-S and
+  Hb-O at AF3Fp1, each with both measured colors, in the original 30-second
+  context. Decode in native relative Hb, sum S+O, and use the same event reference,
+  six-second source and target support and two later levels relative to the first.
+procedure: >-
+  Freeze all fit coefficients and target scales on the original C4 training
+  people before opening independent public development arrays. Score training
+  people out of fold with the same C4 folds. Refit the hard source ridge on
+  the exact same train events and seven fitting anchors as the raw and history
+  models. Verify old/new raw, history, donor, timing, target and fit scales on
+  fixed support, then use the existing C4 directional, tolerance and timing
+  decisions. Export predictions, branch waveforms, IDs, scales, matched
+  donors, subject scores, both colors and fixed/random/difficult examples.
+interpretation: >-
+  This is an independent tokenizer-initialization replay of the same physical
+  windows chosen by the fixed reference vocabulary. It establishes neither an
+  independent participant sample nor any mapping, occurrence or physiological
+  interpretation of the independently fitted vocabulary's individual IDs.

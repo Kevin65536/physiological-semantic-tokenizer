@@ -1,0 +1,62 @@
+experiment_id: TK-FOUR-STREAM-FULL-READER-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/full_reader
+panel_contract: four_stream_ordered_training_v2.yaml
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+tasks: [mental_arithmetic, wg]
+reader_initializations: [1201, 1217]
+training:
+  person_folds: 3
+  batch: 32
+  backbone_lr: 0.0003
+  head_lr: 0.001
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  landmarks: [4, 8, 16, 24, 32, 40]
+  extension_landmarks: [48, 56, 64]
+  held_loss_tolerance_nats: 0.005
+references:
+  capacity:
+    - raw_ordered
+    - raw_eeg
+    - raw_hb
+    - raw_late_fusion
+    - id__full
+    - id__selected
+    - historical_reader__full
+    - typed_seed_1201_random
+    - typed_seed_1217_random
+    - no_cross_seed_1201_random__full
+    - no_cross_seed_1217_random__full
+  weighted:
+    - raw__weighted
+    - raw__late
+    - id__weighted
+    - id__eeg
+    - id__hb
+    - id__late
+  local_adaptation: [pretrained_cross, pretrained_no_cross, fresh_cross, fresh_no_cross]
+cases_seed: 61201
+paired_bootstrap: {seed: 61202, replicates: 10000}
+design: >-
+  Cross initialization with access to the existing four cross-modal paths. Use the same codebook
+  vectors at every retained ordered site and slot. The two existing ordered heads retain both branches
+  per modality. Train input projections, branch identity and position/time representations, contextual
+  transformer, normalization, applicable paths and complete task heads. Full views supply no mask
+  tokens. Task labels supervise the two class heads, and the vocabulary heads stay outside the task graph.
+  Fuse the two logits by their fixed arithmetic mean. Only no-cross modality heads are pure unimodal.
+selection: >-
+  Use three grouped training-person folds. Average negative log likelihood equally over classes within
+  each person, then people, then initialization and cross arms. Choose one common epoch per task, the
+  earliest landmark within 0.005 nats of the best. Extend the training folds once if the last landmark
+  improves on all earlier landmarks by more than 0.005 nats. Refit every arm to that task's selected
+  epoch on all public training people, then score the reused development participants once.
+scoring: >-
+  Report balanced accuracy and macro-F1 for each participant before averaging. Compare every trained
+  arm with the raw ordered attributes and both full-width and training-fold-selected exact ID probes.
+  Compare the four initialized/trained factorial cells within each development participant and seed.
+  Treat development and participant-bootstrap intervals as exploratory. Seeds share these people and
+  one frozen tokenizer, so average seeds within person before pooling people across seeds.
+stopping: >-
+  Bound the first batch at 64 inner-fold epochs, with matched full-train refits. Retain endpoint
+  trends, exposure, failures, and fit/held-training-person learning curves even if development gains
+  are absent. With further improvement at the cap, classify that range as unresolved.

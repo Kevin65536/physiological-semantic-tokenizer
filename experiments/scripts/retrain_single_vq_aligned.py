@@ -27,8 +27,19 @@ def protocol(path):
     if path is None or Path(path).resolve() == CONTRACT:
         return PLAN
     changes = yaml.safe_load(Path(path).read_text())
-    if (set(changes) != {'schema', 'experiment_id', 'basis', 'run', 'seed', 'guardrails'}
-            or changes['schema'] != 'single_vq_aligned_replication_v2'
+    version = changes['schema']
+    keys = {'schema', 'experiment_id', 'basis', 'run', 'seed', 'guardrails'}
+    if version == 'single_vq_aligned_replication_v3':
+        keys.add('replay_scope')
+        scope = changes['replay_scope']
+        if (tuple(scope['datasets']) != capacity.DATASETS or scope['fit_splits'] != ['train']
+                or scope['assessment_splits'] != ['validation'] or scope['source'] != PLAN['source']
+                or any(scope[k] != PLAN['scope'][k] for k in ('train_people', 'development_people'))
+                or scope['test'] != 'forbidden' or scope['protected'] != 'forbidden'
+                or scope['raw_reads'] is not False or scope['teacher_refits'] is not False):
+            raise ValueError('independent aligned replay requires the original public G0 partitions')
+    if (set(changes) != keys
+            or version not in ('single_vq_aligned_replication_v2', 'single_vq_aligned_replication_v3')
             or (ROOT / changes['basis']).resolve() != CONTRACT
             or changes['experiment_id'] == PLAN['experiment_id']
             or changes['seed'] not in capacity.PLAN['seeds']
@@ -36,7 +47,8 @@ def protocol(path):
         raise ValueError('independent aligned contract must name the original design and a different seed')
     out = (ROOT / changes['run']).resolve()
     family = ROOT / 'experiments/runs/physiology_semantic_tokenizer/four_stream_iteration'
-    if not out.is_relative_to(family) or len(out.relative_to(family).parts) != 2:
+    parts = out.relative_to(family).parts if out.is_relative_to(family) else ()
+    if len(parts) != 2 and not (len(parts) == 3 and parts[1:] == ('independent_parent', 'aligned')):
         raise ValueError('independent parent must use a local four-stream run')
     if out.is_relative_to(family / '20261201_v1'):
         raise ValueError('independent parent requires a versioned output')
@@ -62,6 +74,10 @@ def settings(mod, plan=PLAN):
     cache_contract = yaml.safe_load((ROOT / cfg['data']['contract']).read_text())
     if cache_contract['data']['source_schema'] != plan['source']:
         raise ValueError('unexpected teacher source')
+    scope = plan.get('replay_scope')
+    if scope and (scope['datasets'] != cache_contract['data']['datasets']
+                  or scope['fit_splits'] + scope['assessment_splits'] != cache_contract['data']['allowed_splits']):
+        raise ValueError('independent aligned replay scope differs from the verified G0 cache')
     if mod == 'eeg':
         results = read_json(spectral.OUT/'summary.json')
         arm = plan['eeg']['arm']

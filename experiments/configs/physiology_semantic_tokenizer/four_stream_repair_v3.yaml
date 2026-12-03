@@ -1,0 +1,44 @@
+experiment_id: TK-FOUR-STREAM-REPAIR-v3
+base_head: 3a40b8a7af38e0e22c32d58c4a57d64a4ada5a62
+predecessor: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v2/summary.json
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3
+scope:
+  datasets: [eeg_fnirs_single_trial, simultaneous_eeg_nirs]
+  tasks: [mental_arithmetic, wg]
+  splits: [train, validation]
+  prohibited: [test, protected, restart_stopped_benchmarks]
+  panel: Existing verified public event identities and task-specific clocks. Training, including tuning or feature selection, is grouped by subject. Public development is exploratory after repeated use.
+  input: Four EEG/Hb S/O dictionaries, one hard integer per branch at each native position per two seconds, fifteen slots per full context. EEG voltage S+O; each Hb branch retains HbO and HbR. Preserve v3 measured X and SSM supervision, units and masks.
+  labels: Task supervision belongs to the downstream head. S and O retain their v3 definitions. Measure both streams.
+admission:
+  reader: A fair fixed readout extracts task information and prior selective tuning left the backbone frozen. Full reader training is eligible on fixed IDs.
+  spatial: Consistent training-person true-minus-wrong geometry on a measured attribute, together with a loss in its hard representation, admits a repair. Compare matched coverage and geometry on new fits.
+  physiology: Prespecify the estimand, directions, independent units, support, control and repeat design. Select a learning target only where its raw reliability and practical detectability warrant it.
+  tokenizer: Repeated and localized raw/continuous-to-hard loss plus a matched, testable training intervention. The hard representation can be the object of repair.
+  prior_decisions: Rounds 4 through 13 retain their original margins and negative decisions. Each intervention has its own version, source identity, denominators and fair comparison.
+routes:
+  A:
+    mechanism: Full supervised adaptation of the task reader with fixed parent-17 IDs.
+    design: On MA and WG cross pretrained/fresh and cross/no-cross, including projection, positional/time embeddings, backbone, normalization, enabled path weights and full task head. Old random frozen features and old partial adaptation have separate identities.
+    selection: Subject-disjoint inner learning curves with fit/held losses and BA, common exposure by task across the factorial. Freeze budget before public development. Report convergence or censoring at the cap.
+    references: Matched supervised unimodal and fusion results with actual input visibility, complete-ID regularized readout, raw ordered attributes and unimodal/fusion references, retained prior best train-selected models.
+    endpoint: Person-paired BA and macro F1, every arm and reference. Report factorial simple effects and interactions; conditional source use requires separate matched source interventions.
+  B:
+    mechanism: Retain the measured spatial contrast in a variable-layout NativeSpanReader on a whole hidden electrode's fifteen alpha slots.
+    design: Identical events, native QC/masks, visible sensors and supervision across matched raw, no-cross, cross and fresh references; true versus degree-matched wrong geometry on a common target support. Record parents, channel coverage, unknown positions and all-missing handling. Compare coverage on identical events before attributing input-panel differences to geometry.
+    endpoint: Paired (wrong minus true) held-person NMSE with a fixed fit-only scale. Report hard and raw effects separately, per-electrode results, true-neighbor versus geometry-free reference where available, plus task utility with masked aggregation. Require improvement over the corresponding no-spatial or wrong-geometry control before cross-source attribution.
+  C:
+    mechanism: Reliability at the level of the proposed physiological claim.
+    first_target: MA-minus-baseline two-color Hb trajectory across people and opposite trial halves. Freeze region, time support, directions and control templates. Compare the actual decoded S+O signal to the same measured response. Separate shared task, own-record, individual trial and local spatial/temporal evidence.
+    controls: Cross-person or record donor for specificity, within-person intact-trajectory/time and label controls for common alignment, spatial exchange for localization, duration/transition-preserving controls for ordered motifs and same-modality history for incremental prediction. Apply each to the claim it addresses.
+    followup: Consider interpretable local measurements, continuous trajectories, native regions and train-defined word families or motifs. Form and freeze any task-specific hypothesis on training people. Use separate people for its repeat and keep exploratory data reuse visible.
+  D:
+    mechanism: Joint EEG encoder, dictionary and decoder updates at fixed K with a local measured summed-voltage alpha objective.
+    design: Same expanded parent, draws, waveform supervision, optimizer and exposure; paired waveform-only versus waveform plus within-context centered measured alpha log energy. Update dictionaries once on complete views. Masked views use read-only lookup. Reconstruct voltage and both Hb colors from true hard IDs; replay the unchanged Hb lineage.
+    endpoint: Separate level bias, centered variation, across-window tracking and correlations, X/S/O waveform and code usage, supported-ID coverage and downstream BA/F1. WG is a zero-update transfer of tokenizer training on MA.
+    parent_repeat: Two expanded fits from one G0 aligned seed share an initialization. An independently initialized EEG and Hb parent requires both aligned fits, downstream expanded fitting and fresh train-only readouts. Run a diagnostic repeat early if the practical finding depends on one parent.
+decision:
+  local: Retain a route-specific directional improvement with its exact paired effect, support and limitations. Record practical margins and train-person selection in each route contract before fitting. Retain unfavorable controls and failed runs. A phase result can motivate the next experiment without passing other routes.
+  joint: One identifiable trained four-stream tokenizer and downstream reader must pass the prespecified physiological contrast at its claimed level, strong fair task comparisons, changed-parent waveform/code-support guards, person-paired effects and an independent parent repeat. Require an independently acquired or previously unused permitted population for scientific confirmation.
+  margins: Use the predecessor's downstream engineering and changed-parent representation margins for joint comparisons. Register any new physiology contrast, measurement units, direction, nulls and reliability threshold before looking at its evaluation data.
+  review: For each batch retain hypotheses, interventions, predictions and person-level scores, learning curves, fixed/random/hard case identities and plots, failures, resource accounting and next decision. Check remaining routes after every review. Stop a tested mechanism on a fair negative result; only claim research blockage for a concrete missing dependency with other applicable routes audited.

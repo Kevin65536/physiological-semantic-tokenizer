@@ -1,0 +1,61 @@
+experiment_id: TK-FOUR-STREAM-HB-SPATIAL-SPECIFICITY-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/neighbor_hb_spatial
+source: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/neighbor_hard_retention
+scope: {fit: train, score: [train, validation], test: forbidden, protected: forbidden}
+sites: {near_left: AF3Fp1, near_right: AF4Fp2, far_left: FC3C3, far_right: FC4C4, target: FpzAFz}
+selection: {method: sha256_event_id, key: TK-FOUR-STREAM-HB-SPATIAL-SPECIFICITY-v1, first_slot: 3, last_slot: 9}
+development_people: [subject_02, subject_06, subject_14, subject_25]
+minimum_events_per_person: 2
+minimum_donors_per_event: 2
+fit: {folds: 3, ridge_fraction: 0.1, checkpoint_seeds: [17, 43]}
+margins: {min_nmse_reduction: 0.02, min_positive_fraction: 0.75, comparability_gap: 0.02, bootstrap_draws: 5000, seed: 44113}
+resources: {threads: 2}
+support: >-
+  Keep C3/C4 label-independent physical outcome and prior context, the same
+  verified native event IDs, two clocks, all four input sensors and optode-
+  disjoint midline target FpzAFz. Use relative-Hb two-color changes of middle
+  and final two-second levels from the first level in the target six seconds.
+  For the main endpoint select exactly one anchor per event, taking the first
+  eight bytes of SHA-256 of the frozen key followed by a vertical bar and the
+  event ID, interpreting as unsigned big-endian and taking the remainder
+  modulo seven over starts 3-9. This selection uses neither waveform values
+  nor family membership. Report C4 anchors as a separate inherited-support
+  comparison based on the same spatial fits. Do not choose new motif members.
+  Require the observed normalized-head spherical distances for both AF pairs
+  to be shorter than both FC pairs. Record distances and source/detector
+  identities. Two near points may be equidistant from the midline target.
+forecast: >-
+  Fit person-weighted ridge at all seven starts of train events with identical
+  target history, condition by start, and train-only scales. Score one selected
+  anchor per event. Compare the two near-pair means and two far-pair means
+  with the same source width. Also compare the near-left, mirror near-right,
+  same-side far-left, far-right, and mean of the remaining three pairs as
+  equal-width sources on the same support. Compare two equal-capacity
+  augmented models [other-three mean, near-left] and [other-three mean,
+  half of far-left minus far-right]. Hold target context and any co-predictor
+  at the actual interval while replacing the tested source with the mean of
+  same-person/record/condition intact sources at the matched start at least
+  thirty seconds away on both clocks, or with the earlier/later source
+  six seconds away in the same intact context. Do this for the near-pair
+  predictor and the global-plus-near-left predictor. For hard analyses replace
+  all four native input waveforms by both colors of nonlinear S+O decoded
+  from both original hard sequences in the same thirty-second context.
+decisions: >-
+  On the fixed no-signal anchor support, assess three separate engineering
+  questions. Regional near-versus-far is supported when near-pair mean
+  improves on history, far-pair mean, matched donors and both time shifts.
+  Left uniqueness is an independent comparison requiring the near-left
+  source to improve on both far sites, mirror near and other-three mean.
+  Conditioning on the rest requires the actual global-plus-near-left
+  prediction to improve on the equal-capacity augmented rival and on donor
+  and both time substitutions of the near-left block with the global block
+  held at the actual interval. Require 0.02 mean paired NMSE difference
+  and 75 percent direction per contrast. Hard preservation applies to the
+  same qualified raw relation, with hard qualifying the same comparisons on
+  matched support and upper paired bound for candidate hard-minus-raw NMSE
+  within 0.02. If a raw regional, uniqueness or conditional clause passes
+  training, apply the frozen train-only forecasts to the four named reused
+  development individuals, keeping all four in the directional denominator.
+  Development is exploratory. Retain C4's simultaneous association separately.
+  Stop this Hb site/motif search after this comparison. Physical sensor
+  geometry and temporal matching support an offline measurement claim.

@@ -53,15 +53,19 @@ def coordinates(rows):
 
 
 class Panel(Dataset):
-    def __init__(self, split, gains):
+    def __init__(self, split, gains, *, task=None):
         if split not in CFG["scope"]["splits"] or base.read(CACHE / "verification.json")["status"] != "passed":
             raise ValueError("unverified public partition")
-        self.reader = DownstreamInputDataset(CACHE, split=split)
+        if task is not None and task not in CFG["tasks"]:
+            raise ValueError("unknown native panel task")
+        self.reader = DownstreamInputDataset(CACHE, split=split, task=task)
         ledger = pd.read_csv(PARENT / "events.csv")
         self.meta = ledger[ledger.split == split].reset_index(drop=True)
         if (set(self.meta.task) != set(CFG["tasks"]) or self.meta.id.duplicated().any()
                 or len(self.meta) != {"train": 2471, "validation": 706}[split]):
             raise ValueError("paired event panel changed")
+        if task is not None:
+            self.meta = self.meta[self.meta.task == task].reset_index(drop=True)
         lookup = {s["id"]: i for i, s in enumerate(self.reader.samples)}
         self.index = [lookup[k] for k in self.meta.id]
         self.layouts = {}

@@ -4,6 +4,7 @@ import argparse
 from collections import OrderedDict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
+from functools import partial
 import json
 import multiprocessing as mp
 import os
@@ -22,7 +23,7 @@ import run_typed_span as base
 from src.data.channel_geometry import project_head_topview
 from src.data.dual_component_tokenizer import base_tokenizer_training_data, base_tokenizer_batch
 from src.data.event_alignment import window_within_alignment_support
-from src.utils.io import save_npz_atomic
+from src.utils.io import file_sha256, save_npz_atomic
 from run_dual_component_tokenizer import owner_lock
 
 ROOT = base.ROOT
@@ -36,6 +37,7 @@ SINGLE = "eeg_fnirs_single_trial"
 SIM = "simultaneous_eeg_nirs"
 GROUPS = ["mental_arithmetic", "wg", "nback"]
 STATE = {}
+INDEPENDENT_ROOT = ROOT / "experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/independent_parent"
 
 
 def check():
@@ -64,6 +66,78 @@ def check():
         raise ValueError("expanded protocol drift")
 
 
+def replication_contract(path):
+    from retrain_single_vq_aligned import protocol
+
+    cfg = yaml.safe_load(path.read_text())
+    scope = cfg["replay_scope"]
+    if (set(cfg) != {"experiment_id", "basis", "run", "aligned", "fit", "replay_scope"}
+            or cfg["experiment_id"] == CFG["experiment_id"]
+            or (ROOT / cfg["basis"]).resolve() != CFGFILE
+            or (ROOT / cfg["run"]).resolve() != INDEPENDENT_ROOT / "expanded"
+            or cfg["fit"] != {"arm": "joint", "seed": 17}
+            or scope["datasets"] != [SINGLE, SIM] or scope["fit_splits"] != ["train"]
+            or scope["export_splits"] != CFG["scope"]["splits"] or scope["parent_tasks"] != CFG["tasks"]
+            or scope["downstream_tasks"] != ["mental_arithmetic", "wg"]
+            or scope["test"] != "forbidden" or scope["protected"] != "forbidden"):
+        raise ValueError("independent expanded contract drift")
+    parent = protocol(ROOT / cfg["aligned"])
+    if "guardrails" not in parent or (ROOT / parent["run"]).resolve() != INDEPENDENT_ROOT / "aligned":
+        raise ValueError("expanded replication requires an independently initialized aligned parent")
+    return cfg, parent
+
+
+def replication_model(arm, seed, device, parent):
+    import retrain_single_vq_aligned as aligned
+
+    model_root = ROOT / parent["run"]
+    assessments = base.read(model_root / "summary.json")
+    if assessments["status"] != "completed" or assessments["contract"] != parent:
+        raise ValueError("unassessed independent aligned parent")
+    nets, lineage = [], {}
+    for modality in ("eeg", "hb"):
+        net, checkpoint, signature = aligned.load_fitted(modality, parent, device)
+        assess = model_root / modality / "quality.json"
+        quality = base.read(assess)
+        fitted = base.read(model_root / modality / "trained.json")
+        candidate = dict(seed=parent["seed"], checkpoint=str(checkpoint.relative_to(ROOT)),
+                         sha256=file_sha256(checkpoint), signature=signature)
+        warmup = (ROOT / fitted["from_scratch_warmup"]).resolve()
+        if (quality["status"] != "completed" or quality["lineage"]["candidate"] != candidate
+                or assessments["results"][modality] != {k: quality[k] for k in ("lineage", "decision")}
+                or quality["lineage"]["reference"]["sha256"] == candidate["sha256"]
+                or fitted["status"] != "completed" or fitted["seed"] != parent["seed"]
+                or fitted["checkpoint_sha256"] != candidate["sha256"]
+                or not warmup.is_relative_to(model_root / modality)
+                or fitted["warmup_sha256"] != file_sha256(warmup)):
+            raise ValueError(f"{modality} independent aligned checkpoint identity changed")
+        nets.append(net.requires_grad_(True))
+        lineage[modality] = dict(candidate, assessment_sha256=file_sha256(assess),
+                                 warmup_sha256=fitted["warmup_sha256"], quality=quality["decision"]["status"])
+    torch.manual_seed(seed)
+    return base.Model(arm, nets).to(device), lineage
+
+
+def replication_panel(scope):
+    verification = CACHE / "verification.json"
+    prepared = OUT / "prepared.json"
+    if base.read(verification)["status"] != "passed":
+        raise ValueError("unverified public input cache")
+    panel = base.read(prepared)
+    events = OUT / "events.csv"
+    m = pd.read_csv(events)
+    expected = {"train": scope["train_events"], "validation": scope["development_events"]}
+    if (panel["status"] != "completed" or panel["schema"] != "expanded_events_v2"
+            or len(m) != panel["events"] or m.groupby("split").size().to_dict() != expected
+            or set(m.dataset) != set(scope["datasets"]) or set(m.task) != set(scope["parent_tasks"])
+            or m.id.duplicated().any() or not m.status.eq("complete").all()
+            or m.groupby(["dataset", "subject"]).split.nunique().max() != 1):
+        raise ValueError("independent replay requires the verified expanded public panel")
+    scales = ROOT / panel["source"] / "scales.json"
+    return dict(ledger_sha256=file_sha256(events), cache_verification_sha256=file_sha256(verification),
+                prepared_sha256=file_sha256(prepared), train_scales_sha256=file_sha256(scales)), m
+
+
 def task_dataset(task):
     return SINGLE if task in CFG["tasks"][:2] else SIM
 
@@ -89,7 +163,7 @@ def pair_donors(meta):
     return out
 
 
-def extract(item):
+def extract(item, out=OUT):
     from run_task_pattern_expansion import reader
 
     key, g = item
@@ -147,12 +221,12 @@ def extract(item):
             ]
         )
         stored["ids"].append(row.id)
-    dest = OUT / "records" / ("_".join(key) + ".npz")
+    dest = out / "records" / ("_".join(key) + ".npz")
     save_npz_atomic(dest, **{k: np.asarray(v) for k, v in stored.items()})
     return len(g)
 
 
-def anchors(task):
+def anchors(task, out=OUT):
     rows, scales = STATE["anchors"]
     ds = task_dataset(task)
     people, records = STATE["groups"][task]
@@ -198,8 +272,8 @@ def anchors(task):
     if not meta:
         return dict(task=task, eligible=0)
     frame = pd.DataFrame(meta, columns=["parent", "offset", "subject", "split"])
-    frame.to_csv(OUT / (task + "_anchors.csv"), index=False)
-    save_npz_atomic(OUT / (task + "_anchors.npz"), **{k: np.stack(v) for k, v in result.items()})
+    frame.to_csv(out / (task + "_anchors.csv"), index=False)
+    save_npz_atomic(out / (task + "_anchors.npz"), **{k: np.stack(v) for k, v in result.items()})
     return dict(task=task, counts=frame.groupby("split").size().to_dict())
 
 
@@ -241,18 +315,27 @@ def support():
     return ledger, meta
 
 
-def prepare(stage, workers):
+def prepare(stage, workers, replication=None):
     import retrain_single_vq_aligned as aligned
     import run_single_vq_spectral_location as spec
     from run_task_pattern_expansion import reader
 
-    with owner_lock(OUT, "prepare"):
-        if (OUT / "prepared.json").is_file():
+    out = OUT if replication is None else ROOT / replication[0]["run"]
+    with owner_lock(out, "prepare"):
+        history = {}
+        if replication is not None:
+            history, previous_events = replication_panel(replication[0]["replay_scope"])
+        if (out / "prepared.json").is_file():
+            if history and base.read(out / "prepared.json")["replayed_panel"] != history:
+                raise ValueError("rematerialized panel identity changed")
             return
         ledger, m = support()
-        ledger.to_csv(OUT / "support.csv", index=False)
-        m.to_csv(OUT / "events.csv", index=False)
-        (OUT / "records").mkdir(exist_ok=True)
+        if history:
+            pd.testing.assert_frame_equal(ledger, pd.read_csv(OUT / "support.csv"))
+            pd.testing.assert_frame_equal(m, previous_events)
+        ledger.to_csv(out / "support.csv", index=False)
+        m.to_csv(out / "events.csv", index=False)
+        (out / "records").mkdir(exist_ok=True)
         items = list(m.groupby(["split", "task", "subject", "record"], sort=False))
         for split in ("train", "validation"):
             reader(split)
@@ -263,10 +346,10 @@ def prepare(stage, workers):
             ]
         start = time.monotonic()
         with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork")) as pool:
-            events = sum(pool.map(extract, items))
+            events = sum(pool.map(partial(extract, out=out), items))
         if stage == "prep_pilot":
             base.save(
-                OUT / "prep_pilot.json",
+                out / "prep_pilot.json",
                 dict(events=events, workers=workers, seconds=time.monotonic() - start),
             )
             return
@@ -280,11 +363,22 @@ def prepare(stage, workers):
             g = m[m.task.isin(CFG["tasks"][:2] if t == GROUPS[0] else [t])]
             STATE["groups"][t] = set(zip(g.subject, g.split)), set(g.record)
         with ProcessPoolExecutor(min(workers, 3), mp_context=mp.get_context("fork")) as pool:
-            counts = list(pool.map(anchors, GROUPS))
+            counts = list(pool.map(partial(anchors, out=out), GROUPS))
         if events != len(m) or not any("counts" in v for v in counts):
             raise ValueError("incomplete preparation")
+        extra = {}
+        if history:
+            previous = base.read(OUT / "prepared.json")
+            if counts != previous["anchors"] or cfg["data"]["run"] != previous["source"]:
+                raise ValueError("rematerialized anchor counts or source differ from retained identities")
+            anchor_ledgers = {}
+            for task in GROUPS:
+                name = task + "_anchors.csv"
+                pd.testing.assert_frame_equal(pd.read_csv(out / name), pd.read_csv(OUT / name))
+                anchor_ledgers[task] = file_sha256(out / name)
+            extra = dict(replayed_panel=history, anchor_ledger_sha256=anchor_ledgers)
         base.save(
-            OUT / "prepared.json",
+            out / "prepared.json",
             dict(
                 status="completed",
                 events=events,
@@ -293,15 +387,16 @@ def prepare(stage, workers):
                 seconds=time.monotonic() - start,
                 source=cfg["data"]["run"],
                 schema="expanded_events_v2",
+                **extra,
             ),
         )
 
 
-def load(device):
+def load(device, out=OUT):
     from retrain_single_vq_aligned import objective
 
-    prepared = base.read(OUT / "prepared.json")
-    m = pd.read_csv(OUT / "events.csv")
+    prepared = base.read(out / "prepared.json")
+    m = pd.read_csv(out / "events.csv")
     if prepared["status"] != "completed" or prepared["events"] != len(m):
         raise ValueError("incomplete panel")
     refs = base.read(ROOT / prepared["source"] / "scales.json")
@@ -311,7 +406,7 @@ def load(device):
     parts = {k: [] for k in ("e", "h", "xy")}
     todev = lambda x: torch.as_tensor(np.asarray(x, dtype=np.float32), device=device)
     for key, g in m.groupby(["split", "task", "subject", "record"], sort=False):
-        with np.load(OUT / "records" / ("_".join(key) + ".npz")) as z:
+        with np.load(out / "records" / ("_".join(key) + ".npz")) as z:
             np.testing.assert_array_equal(z["ids"], g.id)
             for k in parts:
                 parts[k].append(z[k])
@@ -329,6 +424,13 @@ def load(device):
         e[indices] /= np.array(es)[None, :, None, None]
         h[indices] *= (gain / np.array(hs))[None, :, None, None]
         gains[task] = gain
+    if out != OUT:
+        original = base.read(OUT / "fits/joint_17/done.json")["gains"]
+        if gains.keys() != original.keys():
+            raise ValueError("rematerialized gain tasks differ")
+        for task, gain in gains.items():
+            np.testing.assert_allclose(gain, original[task], rtol=1e-7, atol=0,
+                                       err_msg=f"rematerialized {task} training gain differs")
     anc = []
     calibration = objective()["calibration"]
     for info in prepared["anchors"]:
@@ -336,9 +438,9 @@ def load(device):
             continue
         task = info["task"]
         ds = task_dataset(task)
-        am = pd.read_csv(OUT / (task + "_anchors.csv"))
+        am = pd.read_csv(out / (task + "_anchors.csv"))
         ix = np.flatnonzero(am.split == "train")
-        with np.load(OUT / (task + "_anchors.npz")) as z:
+        with np.load(out / (task + "_anchors.npz")) as z:
             pairs = [(todev(z[c + "x"]), todev(z[c + "s"])) for c in "eh"]
         ref = [[scale[mod][ds][n] for n in names] for mod, names in zip(("eeg", "hb"), CFG["sites"][task])]
         ad = dict(
@@ -377,15 +479,32 @@ def load(device):
     )
 
 
-def training(arm, seed, pilot):
+def training(arm, seed, pilot, replication=None):
     device = "cuda"
-    folder = OUT / ("pilot" if pilot else "fits") / f"{arm}_{seed}"
+    out = OUT if replication is None else ROOT / replication[0]["run"]
+    folder = out / ("pilot" if pilot else "fits") / f"{arm}_{seed}"
     with owner_lock(folder):
+        extra = {}
+        if replication is not None:
+            cfg, parent = replication
+            panel, _ = replication_panel(cfg["replay_scope"])
+            inputs = out / "prepared.json"
+            if base.read(inputs)["replayed_panel"] != panel:
+                raise ValueError("independent fit requires rematerialized public inputs")
+            model, lineage = replication_model(arm, seed, device, parent)
+            extra = dict(experiment=cfg["experiment_id"], aligned=lineage, panel=panel,
+                         rematerialized_sha256=file_sha256(inputs))
         if (folder / "done.json").is_file():
+            if extra:
+                done = base.read(folder / "done.json")
+                if (any(done[k] != v for k, v in extra.items())
+                        or (not pilot and done["weights_sha256"] != file_sha256(folder / "weights.pt"))):
+                    raise ValueError("independent expanded fit identity changed")
             return
-        data, anchors = load(device)
+        data, anchors = load(device, out) if replication is not None else load(device)
         rng = np.random.default_rng(seed)
-        model = base.load_model(arm, seed, device)
+        if replication is None:
+            model = base.load_model(arm, seed, device)
         opt = torch.optim.AdamW(
             [
                 dict(
@@ -439,8 +558,73 @@ def training(arm, seed, pilot):
                 unique_exposed=len(np.unique(order[: steps * TR["batch"]])),
                 peak_MiB=torch.cuda.max_memory_reserved() / 2**20,
                 gains=data["gains"],
+                **extra,
+                **({"weights_sha256": file_sha256(folder / "weights.pt")} if extra and not pilot else {}),
             ),
         )
+
+
+def replication_fit(replication, device):
+    cfg, parent = replication
+    arm, seed = (cfg["fit"][k] for k in ("arm", "seed"))
+    folder = ROOT / cfg["run"] / "fits" / f"{arm}_{seed}"
+    fit = base.read(folder / "done.json")
+    model, lineage = replication_model(arm, seed, device, parent)
+    panel, events = replication_panel(cfg["replay_scope"])
+    weights = folder / "weights.pt"
+    inputs = ROOT / cfg["run"] / "prepared.json"
+    if (fit["status"] != "completed" or fit["experiment"] != cfg["experiment_id"]
+            or (fit["arm"], fit["seed"], fit["steps"]) != (arm, seed, TR["steps"])
+            or fit["unique_exposed"] != fit["train_windows"] or fit["train_windows"] != int(events.split.eq("train").sum())
+            or fit["aligned"] != lineage
+            or fit["panel"] != panel or fit["rematerialized_sha256"] != file_sha256(inputs)
+            or fit["weights_sha256"] != file_sha256(weights)):
+        raise ValueError("independent expanded checkpoint identity changed")
+    model.load_state_dict(torch.load(weights, weights_only=True, map_location="cpu"))
+    return model.eval().requires_grad_(False), fit, folder, events
+
+
+def replication_ids(folder, fit, events):
+    path = folder / "tokens.npz"
+    identity = dict(schema="independent_expanded_four_site_v1", experiment=fit["experiment"],
+                    parent_seed=fit["seed"], aligned=fit["aligned"],
+                    checkpoint_sha256=fit["weights_sha256"], scores_sha256=file_sha256(path),
+                    rematerialized_sha256=fit["rematerialized_sha256"], **fit["panel"])
+    with np.load(path, allow_pickle=False) as bundle:
+        np.testing.assert_array_equal(bundle["events"], events.id)
+        ids = bundle["ids"]
+    expected_shape = (len(events), len(base.SIZES), CFG["tensor"]["sites"], CFG["tensor"]["slots"])
+    if (ids.shape != expected_shape or ids.dtype != np.uint16
+            or any(ids[:, j].max() >= size for j, size in enumerate(base.SIZES))):
+        raise ValueError("independent four-stream IDs differ from the fixed interface")
+    return ids, identity
+
+
+def load_representation(config, device="cpu"):
+    """Resolve the independently fitted four streams and exact event-indexed hard IDs."""
+    model, fit, folder, events = replication_fit(replication_contract(config), device)
+    ids, identity = replication_ids(folder, fit, events)
+    if base.read(folder / "representation.json") != identity:
+        raise ValueError("independent hard ID export identity changed")
+    return model, ids, events, identity
+
+
+def export_replication(replication, device="cuda"):
+    from score_expanded_typed_span import dictionary
+
+    model, fit, folder, events = replication_fit(replication, device)
+    with owner_lock(folder, "scoring"):
+        status = folder / "representation.json"
+        if not status.is_file():
+            data, _ = load(device, folder.parents[1])
+            np.testing.assert_array_equal(data["m"].id, events.id)
+            ids, _ = dictionary(model, data)
+            save_npz_atomic(folder / "tokens.npz", ids=ids, events=events.id.to_numpy(dtype=str))
+        _, identity = replication_ids(folder, fit, events)
+        if status.is_file() and base.read(status) != identity:
+            raise ValueError("independent hard ID export identity changed")
+        if not status.is_file():
+            base.save(status, identity)
 
 
 def gpu():
@@ -453,16 +637,44 @@ def gpu():
         raise ValueError("one permitted GPU UUID required")
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "stage", choices=["prep_pilot", "prepare", "pilot", "train", "score", "pair_attention", "summarize"]
+        "stage", choices=["check", "prep_pilot", "prepare", "pilot", "train", "score", "pair_attention", "summarize"]
     )
     parser.add_argument("--arm", choices=TR["arms"], default="joint")
     parser.add_argument("--seed", type=int, choices=TR["seeds"], default=17)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--replication-config", type=Path)
     args = parser.parse_args()
     check()
+    if args.replication_config:
+        replication = replication_contract(args.replication_config)
+        cfg, parent = replication
+        if {"arm": args.arm, "seed": args.seed} != cfg["fit"] or args.stage not in ("check", "prepare", "pilot", "train", "score"):
+            parser.error("independent expanded run accepts the registered fit and check/prepare/pilot/train/score")
+        if args.stage == "check":
+            print(f"{cfg['experiment_id']} | aligned seed {parent['seed']} | {cfg['run']}")
+            return
+        with owner_lock(ROOT / cfg["run"], "contract", blocking=True):
+            resolved = ROOT / cfg["run"] / "resolved.yaml"
+            contract = dict(execution=cfg, aligned=parent, expanded=CFG)
+            if resolved.exists() and yaml.safe_load(resolved.read_text()) != contract:
+                raise ValueError("independent expanded contract drift")
+            if not resolved.exists():
+                resolved.write_text(yaml.safe_dump(contract, sort_keys=False))
+        if args.stage == "prepare":
+            prepare(args.stage, args.workers, replication)
+            return
+        gpu()
+        if args.stage == "score":
+            export_replication(replication)
+        else:
+            training(args.arm, args.seed, args.stage == "pilot", replication)
+        return
+    if args.stage == "check":
+        print(CFG["experiment_id"])
+        return
     with owner_lock(OUT, "contract", blocking=True):
         resolved = OUT / "resolved.yaml"
         if resolved.exists() and yaml.safe_load(resolved.read_text()) != CFG:
@@ -485,3 +697,7 @@ if __name__ == "__main__":
             paired_attention(args.arm, args.seed)
         else:
             summarize()
+
+
+if __name__ == "__main__":
+    main()

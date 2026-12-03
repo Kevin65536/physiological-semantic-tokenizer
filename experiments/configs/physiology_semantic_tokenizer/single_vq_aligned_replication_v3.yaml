@@ -1,0 +1,23 @@
+schema: single_vq_aligned_replication_v3
+experiment_id: TK-SINGLE-VQ-ALIGNED-INDEPENDENT-v3
+basis: experiments/configs/physiology_semantic_tokenizer/single_vq_aligned_v1.yaml
+run: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/independent_parent/aligned
+seed: 43
+replay_scope:
+  datasets: [eeg_fnirs_single_trial, refed, simultaneous_eeg_nirs, visual_cognitive_motivation]
+  fit_splits: [train]
+  assessment_splits: [validation]
+  train_people: 60
+  development_people: 16
+  source: physiology_so_supervision_v3
+  test: forbidden
+  protected: forbidden
+  raw_reads: false
+  teacher_refits: false
+  interpretation: Existing aligned parent development panel, for independent initialization only.
+guardrails:
+  macro_nmse_relative_increase_max: 0.02
+  component_nmse_relative_increase_max: 0.05
+  component_correlation_drop_max: 0.01
+  minimum_train_supported_development_coverage_ratio: 0.90
+  support: {min_train_patches: 10, min_train_people: 3}

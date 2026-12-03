@@ -1,0 +1,260 @@
+{
+  "experiment_id": "TK-FOUR-STREAM-REPAIR-v3",
+  "protocol": "experiments/configs/physiology_semantic_tokenizer/four_stream_repair_v3.yaml",
+  "historical_head": "3a40b8a7af38e0e22c32d58c4a57d64a4ada5a62",
+  "predecessor": "../20261201_v2/summary.json",
+  "history_check": "Remote HEAD/main and the original clean worktree matched 3a40b8a7. No later experiment was registered in this owner at the start. The ten R4–R13 decisions, failed launches, single-parent lineage and stopped comparison benchmark retain their original identities.",
+  "scope": "Exploratory. Reused public development: MA 4 people / 192 events; WG 5 people / 238 events. Every route retains its actual training and scoring denominators. Subjects are independent units within dataset/task. Seeds, sites, patches and overlapping windows are repeated measures.",
+  "resources": "resources.json",
+  "last_review": "2026-12-02T01:15:51+08:00",
+  "first_batch": {
+    "A": {
+      "evidence": "full_reader/summary.json",
+      "people": "full_reader/paired_people.csv",
+      "curves": "full_reader/inner_learning_people.csv",
+      "predictions": "full_reader/predictions.csv.gz",
+      "cases": "full_reader/fixed_random_difficult_cases.png",
+      "resource": "full_reader/resource.json",
+      "hypothesis": "Does full supervised use of the frozen four streams improve task generalization?",
+      "intervention": "Pretrained/fresh × cross/no-cross, two tasks and two seeds; 48 held-training-person fits to 40 epochs, 16 full refits at the selected four epochs. Random frozen feature heads are separate references.",
+      "decision": "MA pretrained-cross BA 0.7010/0.7208 versus full ID 0.7563 and raw ordered 0.7938; WG 0.6212/0.6268 versus full ID 0.6427, training-selected ID 0.6861 and raw ordered 0.6930. Real training overfits by epoch 40 on both tasks. Test a training-person cross-fitted hard-ID teacher as the only new supervised regularizer, with a matched label-only arm and earlier landmarks."
+    },
+    "B": {
+      "evidence": "native_spatial/summary.json",
+      "people": "native_spatial/attribute_paired_people.csv",
+      "curves": "native_spatial/learning_curves.csv",
+      "predictions": "native_spatial/attribute_predictions.npz",
+      "cases": "native_spatial/cases.png",
+      "resource": "native_spatial/verification.json",
+      "hypothesis": "Does native geometry recover alpha at a fully hidden electrode from the four hard streams?",
+      "intervention": "Seven matched site-masked native reader fits, 30 EEG and 36 Hb inputs with actual all-slot support and a four-EEG-site coverage control; 20 epochs, 920 updates per full-training refit.",
+      "decision": "MA raw near/distant NMSE 0.04314/0.10615 (4/4 better); hard 1.29339/1.23542 (0/4 better). The hard cross arm reduced mean physical error versus hard near with uncertainty across people; task BA fell. Test local same-site calibration in training subjects followed by fixed neighbor aggregation. Interpretation of variable/missing inputs rests on synthetic checks; the measured MA panel had complete support."
+    },
+    "C_common": {
+      "evidence": "shared_hb/summary.json",
+      "people": "shared_hb/paired_people.csv",
+      "curves": "shared_hb/source_people_curve.csv",
+      "predictions": "shared_hb/predictions_replay.npz",
+      "cases": "shared_hb/shared_hb_cases.png",
+      "resource": "shared_hb/verification.json",
+      "hypothesis": "Does a common frontal task trajectory reproduce across withheld subjects and opposite event halves?",
+      "decision": "Raw MA-minus-BL prediction improved against zero in 5/11 and condition-sign control in 6/11. No shared frontal training target or development re-evaluation admitted. In source_people_curve.png grey lines are individual held subjects."
+    },
+    "C_person": {
+      "evidence": "person_hb_repeat/summary.json",
+      "people": "person_hb_repeat/people.csv",
+      "predictions": "person_hb_repeat/predictions.npz",
+      "cases": "person_hb_repeat/person_hb_repeat_cases.png",
+      "resource": "person_hb_repeat/verification.json",
+      "hypothesis": "After matching source session, condition and block support and averaging donor predictions first, does same-person history predict the next session?",
+      "decision": "The deployable mean advantage was 0.610 NMSE in 6/11; averaging donor losses gave 1.344. The signed trajectory, signed level, RMS and centered shape missed the prespecified consistency margin. No validation replay."
+    },
+    "C_motif": {
+      "evidence": "motif_replay/summary.json",
+      "people": "motif_replay/decoded/paired_people.csv",
+      "predictions": "motif_replay/decoded/predictions.csv",
+      "cases": "motif_replay/decoded/cases.png",
+      "resource": "motif_replay/decoded/summary.json",
+      "hypothesis": "What local measured phenotype and sequence enrichment survive truncation, context and duration-matched comparisons on the frozen Hb motif?",
+      "decision": "The seed-17 summed two-color decoder preserves the sign of the local six-second change in 4/4 people (47 hits in 37 events); sequence-count enrichment did not repeat beyond the transition/dwell null. A distinct follow-up tests the same motif at one nearby channel without shared optodes after own-history and donor controls."
+    },
+    "D": {
+      "evidence": "joint_alpha/summary.json",
+      "people": "joint_alpha/evaluation/mental_arithmetic/attribute_people.csv",
+      "curves": "joint_alpha/alpha/learning_curve.csv",
+      "predictions": "joint_alpha/evaluation/mental_arithmetic/predictions.npz",
+      "cases": "joint_alpha/evaluation/mental_arithmetic/cases.png",
+      "resource": "joint_alpha/verification.json",
+      "hypothesis": "Can equal-budget joint encoder/dictionary/decoder updates restore the measured alpha trajectory?",
+      "intervention": "512 updates/arm on identical complete G0 crops, frozen Hb, 4,614,346 trainable scalars per arm.",
+      "decision": "MA direct within-window NMSE 0.7490 versus matched waveform 9.0640, parent 6.7064, train-affine parent 0.7744 and flat 0.8169. Full ID probe NMSE 0.7520 versus parent 0.7470, and across-window r fell. WG direct 1.1314 versus flat 1.0445. Waveform/support guards passed on both public G0 panels. Retain the MA decoding finding. Repeat under a genuinely independent parent and test local hard-vector supervision with a separate refitted probe."
+    }
+  },
+  "joint_confirmation": {
+    "achieved": false,
+    "reference": "shared_task_reader/verification.json",
+    "scope": "Claim on one traceable four-stream tokenizer and one shared, two-head task checkpoint, independently repeated on the authorized participant panel. The C4/C5 probes use the same hard optical inputs/decoder with additional target-history baselines.",
+    "individual_shared_checkpoint_example": "shared_task_reader/original/fits/candidate/fresh_cross/seed_1201/complete/model.pt",
+    "reason": "Local MA EEG decoding and the defined Hb near/far response are supported on the selected pipeline. No shared reader arm clears the strong task references on both seeds; fine-tuned task-specific readers also miss the joint screen. The independently trained upstream Hb tokenizer misses component-level waveform guardrails. All development people were used earlier."
+  },
+  "mechanism_reviews": {
+    "A2": {
+      "evidence": "full_reader_teacher/summary.json",
+      "decision": "Cross-fitted full-ID teacher improves MA BA by 0.0448 over equally short label training at two epochs. WG remains below strong references. Earlier NLL choices understate later held-person BA; check budget selection against the actual task endpoint."
+    },
+    "A3": {
+      "evidence": "full_reader_ba_budget/summary.json",
+      "cases": "full_reader_ba_budget/frozen_case_budget_replay_v1/summary.json",
+      "decision": "Selecting exposure via held-training-person BA instead of NLL improves WG A2 label/KL by 0.1605/0.1426, still below ID-selected and raw. MA teacher-minus-label is -0.0010 at eight epochs, limiting the A2 benefit to the earlier exposure. No further budget/teacher scan."
+    },
+    "B2": {
+      "evidence": "native_local_alpha/summary.json",
+      "curves": "native_local_alpha/learning_curve_common_folds.png",
+      "decision": "Same-site local calibration improves MA development NMSE by 0.0680 over a local mean (4/4); training OOF 0.0910 (10/14). Propagating calibrated hard alpha still favors far (0.9794) over near (1.1663). The same operation on raw yields 0.0502 near and 0.6580 far. Test an explicit fixed-rate physical distinction in the real dictionary on the same hidden targets."
+    },
+    "C3": {
+      "evidence": "neighbor_motif/summary.json",
+      "decision": "The intact continuous AF3Fp1 source improves prediction of optode-disjoint FpzAFz, above target history and same-record aligned-slot donors on both reference-vocabulary panels. A categorical motif label adds no increment over continuous measurements."
+    },
+    "C4": {
+      "evidence": "neighbor_hard_retention/validation/summary.json",
+      "training": "neighbor_hard_retention/train/summary.json",
+      "decision": "Three of four planned MA validation people have enough anchors/donors. Intact hard S+O Hb NMSE 0.1317/0.1719 for seed17/43 against raw 0.1360/0.1704 and own-history 0.2638/0.3443. Preserve this within-modality finding. Refit on an independently trained parent at identical physical support."
+    },
+    "C5": {
+      "evidence": "neighbor_hb_spatial/validation/summary.json",
+      "training": "neighbor_hb_spatial/train/summary.json",
+      "decision": "Signal-independent one-slot-per-event support. All four people (92 scored of 98 eligible events) favor near vs far. Reference-minus-near NMSE raw +0.06313, hard17 +0.06843, hard43 +0.06728. Left-vs-mirror specificity and a conditional incremental effect given the remaining sites fail their own tests; do not vary location after this result."
+    },
+    "D2": {
+      "evidence": "code_alpha/summary.json",
+      "decision": "Direct hard-vector alpha supervision changes the retained scale. WG across-window correlation improves by 0.2844 over the matched waveform arm (5/5); within-window probe NMSE instead rises to 1.1440 vs 1.0822 and v3 guards fail. MA changes to 0.8442 vs 0.7493 and the S correlation guard fails. Keep the local tradeoff, reject promotion. Test explicit assignment to a measured alpha family at fixed K."
+    },
+    "joint_C4": {
+      "evidence": "joint_adjudication_c4_v2/summary.json",
+      "decision": "All 13,890 Hb inputs of C4 seed 17 match the deployed A1/A2/D1/D2 task IDs at the registered source site. D1 simultaneously passes this physical retention test and the representation guards but misses strong task comparisons. B native uses a distinct reader."
+    },
+    "D3": {
+      "evidence": "routed_alpha/summary.json",
+      "localization": "routed_alpha/assignment_diagnostic/summary.json",
+      "decision": "At K8192, routing EEG-S within one of two training-defined code families makes the measured alpha threshold (10.9311 dB) exactly recoverable. This is engineered retention of an observed attribute. It costs waveform fidelity; keeping the checkpoint fixed while constraining S assignments lowers its correlation on all six diagnostic training subjects."
+    },
+    "B3": {
+      "evidence": "native_alpha_bit/summary.json",
+      "verification": "native_alpha_bit/verification.json",
+      "decision": "Across 412,200 observed native sites/slots the integer family equals the raw threshold bit. Hidden-electrode NMSE on development is 0.3720 near, 0.6510 far and 0.3879 all visible (raw continuous near 0.0502). The near/far contrast improves in 3/4; the near/all gain 0.0159 is below the 0.02 margin. Retain the partial change in spatial information and the binary measurement ceiling."
+    },
+    "D4": {
+      "evidence": "routing_guard/summary.json",
+      "verification": "routing_guard/verification.json",
+      "decision": "The matched 2×2 comparison protects the S component using the original hard-decoded parent voltage. MA passes waveform/support guards: window-alpha NMSE 0.503 with vectors and the declared family. WG macro waveform +1.877% is within the limit, but S correlation -0.010556 and supported-coverage ratio 0.899731 miss their original margins. Stop this one-bit waveform-protection path. The selected same-tokenizer full-reader diagnostic is D1 alpha vs D1 waveform, per the rule frozen before the D4 decision."
+    },
+    "A4": {
+      "evidence": "alpha_bit_kernel/summary.json",
+      "decision": "Keep the nested training-person comparison of separate trace-normalized hard-vector and alpha-bit kernels. The observed alpha bit can be read exactly while its task value remains separately tested. See each held-person admission decision before any development use."
+    },
+    "A4_precision": {
+      "evidence": "alpha_precision/summary.json",
+      "decision": "Nested OOF with an equally trace-normalized continuous raw alpha block instead of a single measured threshold bit improves MA BA by 0.0195 (9/14) and WG by 0.0328 (11/15). It is a measurement reference. A final train-person test examines one additional physical bit at the same total rate, including the actual S-waveform cost."
+    },
+    "A5_changed": {
+      "evidence": "changed_tokenizer_reader/summary.json",
+      "verification": "changed_tokenizer_reader/verification.json",
+      "cases": "changed_tokenizer_reader/fixed_random_difficult_cases.png",
+      "decision": "The D1 alpha and waveform tokenizer each received pretrained/fresh × cross/no-cross complete task refits at two seeds. Candidate selection was frozen before A5 fitting following the previous exploratory D4 guards. MA best individual run 0.7563 vs raw ordered 0.7938, WG 0.6924 vs 0.6930. Only one participant on either task improved over raw in those individual runs. Full architecture fitting at the transferred eight-epoch budget misses the joint screen; held-training BA was still rising. Check direction with extended held-training budgets and a single checkpoint shared between tasks."
+    },
+    "independent_aligned": {
+      "scope": "independent_parent/scope.json",
+      "decision_rule": "independent_parent/decision_rule.json",
+      "eeg": "independent_parent/aligned/eeg/quality.json",
+      "hb": "independent_parent/aligned/hb/quality.json",
+      "export": "independent_parent/expanded/fits/joint_17/representation.json",
+      "decision": "Independent from-scratch seed 43 in both modalities, 1,000 continuous and 9,000 quantized updates each. EEG passes; Hb crosses two HbO component-error limits, including X 0.03121 to 0.04143. Exact ID replay, finite curves, support and global error are usable for sensitivity. Recreated the 3,177-event panel and all anchors at original gains under this new owner; 1,536 expanded steps, fresh weights and 762,480 new hard IDs. This is a genuine model initialization repeat on the same subjects."
+    },
+    "independent_D1": {
+      "evidence": "joint_alpha_independent_parent/summary.json",
+      "verification": "joint_alpha_independent_parent/verification.json",
+      "decision": "At the new parent, alpha-vs-waveform direct within-window MA NMSE 0.7612 vs 7.4005, 4/4 benefit, but the parent-affine increment is only 0.0182 (below 0.02). Exact-ID probes remain tied and WG 1.1525 loses to a flat 1.0445. Local D1 waveform/code guards pass relative to this new parent; its upstream Hb failure still stands. MA/WG full-ID fusion BA 0.6750/0.6181 versus raw 0.7938/0.6930."
+    },
+    "independent_C4": {
+      "evidence": "neighbor_hard_independent/summary.json",
+      "decision": "On the original frozen motif-selected physical coordinates (no inherited word labels for the new parent), independent hard targets improve against history, donor and timing controls. Development hard 0.1325 vs raw 0.1360 on 3/4 planned people. The raw gap on training intervals has upper bound 0.0374, beyond the 0.02 equivalence margin."
+    },
+    "independent_C5": {
+      "evidence": "neighbor_spatial_independent/validation/summary.json",
+      "identity": "neighbor_spatial_independent/c5_d1_hb_lineage.json",
+      "decision": "The same independent parent on the signal-independent 92-event developmental panel reproduces the near/far NMSE gain 0.06872 (4/4). The history and replacement-donor contrasts improve by 0.1265 and 0.0952, respectively. All 319,680 checked C5/D1 task hard IDs across both parents, three arms, four sites and 444 events agree. The physical probes use their own history and dataset gains; the task heads receive hard vectors."
+    },
+    "A5_budget": {
+      "evidence": "changed_reader_budget_audit/summary.json",
+      "curves": "changed_reader_budget_audit/common_learning_curves.csv",
+      "cases": "changed_reader_budget_audit/training_cases_v1/summary.json",
+      "decision": "Continuation of all 96 saved training-person folds from epoch eight through sixteen and twenty-four. MA held BA 0.59230/0.59136/0.59418 (select 8). WG 0.56996/0.57714/0.56946 (select 16, +0.00718/10 of 15 with worse NLL). Neither meets the prespecified margin for another development fit. Original A1 curves separately cover 40 epochs."
+    },
+    "A6_shared": {
+      "contract": "experiments/configs/physiology_semantic_tokenizer/four_stream_shared_task_reader_v1.yaml",
+      "original": "shared_task_reader/original/summary.json",
+      "independent": "shared_task_reader/independent/summary.json",
+      "verification": "shared_task_reader/verification.json",
+      "hypothesis": "Can an actual common task backbone preserve the D1 physical endpoints and beat all fair task references at both seeds?",
+      "intervention": "One frozen tokenizer, one shared trainable backbone and four shared projections, with separate MA and WG heads per checkpoint. Fixed eight-epoch comparison across original pretrained/fresh × cross/no-cross, with fresh × cross/no-cross repeated on the independently trained parent. Each arm has paired D1 alpha and waveform fits. The same checkpoint and active parameter hashes are replayed on both tasks. The frozen conditional physical probe uses additional observed target history only during physical scoring.",
+      "decision": "All four original-parent and both independent-parent architectures miss the two-seed strong task criterion. Original fresh-cross candidate mean BA MA/WG 0.73125/0.61804; independent 0.67396/0.65163, versus raw ordered 0.79375/0.69298. Local physiology and the incremental D1 guards on each parent are retained. Independent Hb at the upstream parent still fails two HbO relative-error margins."
+    },
+    "D5_raw": {
+      "evidence": "alpha_two_bit/raw_precision/summary.json",
+      "hypothesis": "At identical physical support, does one more alpha bin bit provide usable task or geometry precision?",
+      "decision": "One fixed refinement at the registered MA physical thresholds, train only. Measured two-bit vs one-bit WG BA +0.0221 but only 8/15, aligned vs shifted +0.0417/9 of 15. MA near-site NMSE 0.14446 vs 0.32489 one bit (14/14); the equal-degree far/all controls score 0.62636/0.23231. This relation provides local representation evidence."
+    },
+    "D5_hard": {
+      "evidence": "alpha_two_bit/summary.json",
+      "verification": "alpha_two_bit/verification.json",
+      "native": "alpha_two_bit/native_exact_replay/summary.json",
+      "cases": "alpha_two_bit/held_training_r1/wg/cases_and_learning.png",
+      "hypothesis": "Can a second physical bit be used at K8192 while retaining both waveform quality and trained task utility?",
+      "intervention": "One four-way EEG-S router, unchanged original branch alphabets, trained on the exact 2,048 matched samples over 512 updates with D4 S-voltage protection. Full-view dictionary updates and unchanged Hb validated. No evaluation on the development participants for this intervention.",
+      "decision": "Actual hard groups match the physical ordinals at 325,800 available native MA site/slots, reproducing the three spatial predictions at every scored hidden site identically. Held-training WG BA 0.5869 vs 0.5801 for one bit (+0.00681, 8/15); the corresponding X/S/O macro waveform NMSE worsens 13.32% on MA and 11.93% on WG vs parent. EEG-S support ratios are 0.838 and 0.888. The independent spatial finding is retained; the frozen task and waveform criteria exclude development admission."
+    }
+  },
+  "resource_account": "resource_usage.csv",
+  "concurrent_study": {
+    "reference": "research/open-v4-20261201",
+    "reviewed_commit": "abbe37f2",
+    "relationship": "Concurrent local worktree started after the initial HEAD check. The open protocol varies representation budget, modalities and targets. Its raw reader and gated classifiers on reused MA/WG, lower-rate optical codecs and n-back dispersion results retain separate study identities. Shape/level tradeoffs in the optical codecs and the lack of fair task improvement motivate distinct controls, without adding subjects to fixed-four-stream confirmation.",
+    "reviewed_open_v4_commit": "faf92cfe56b775d4a1c42383e69ac862a4b8eb37",
+    "checked_open_v5_commit": "f1c9bce059a947455320bbf0059f4418d7dbb56e",
+    "subsequent_scope": "CMx, MIND and DLR work uses separate protocols and input coordinates; the DLR short-path codec uses a different packet and task. None is an independent same-model fixed-four-stream MA/WG replication in this study."
+  },
+  "followup_after_first_batch": {
+    "A": "Cross-fitted strong hard-ID logits during training, matched CE-only exposure and fresh no-cross architecture; assess both tasks.",
+    "B": "Fit observed-site alpha on frozen full hard vectors and test near/far/global physical propagation separately.",
+    "C": "Freeze the same six-second motif, independent optical channel, own history and matched donor content. Preserve shared and personal negative results.",
+    "D": "Run full hard-vector attribute supervision and independent aligned+expanded parent replication with separate new word meanings and readouts."
+  },
+  "final_review": {
+    "retained": [
+      "The train-frozen local two-color Hb relation and near/far contrast, including optode-disjoint scoring, history, donor, time controls and independent parent replay.",
+      "The D1 MA direct within-window alpha calibration effect, with raw-affine and full-ID comparisons retained separately.",
+      "The MA one-bit routed representation with S consistency passes its MA waveform guards; the paired near-versus-far bit effect is partial. Both tasks and the independent parent have separate results.",
+      "Two-bit native MA training-person geometry retention, with both task panels’ compensating waveform and support losses."
+    ],
+    "closed_interventions": [
+      "Full supervised task adaptation, early regularization by a cross-fitted teacher and accuracy-based budget selection: person-held generalization and strong task references remain limiting; extending the final changed-code assignments past eight epochs was tested through 24.",
+      "Fixed-parent native graph training, local-site calibration and measured-bit transfer: raw near/far structure is present. Richer stored alpha helps spatial transfer; one-bit near versus all misses the development margin and two bits fail the training waveform guards.",
+      "Shared/task-response and own-session physiology did not qualify. A fixed word family describes local two-color morphology, with no replicated sequence-frequency or unique source increment. The replicated within-Hb near/far relation is the retained positive endpoint.",
+      "Stop this fixed-K alpha allocation after the matched one-bit and two-bit fits and the S-component protection factorial. No further bit, threshold, seed or checkpoint search on the reused development set is indicated by this design."
+    ],
+    "eligibility_for_further_joint_work": "An intervention for another localized loss needs new training-person evidence of a deployable paired gain and waveform feasibility under the same interface. Definitive population confirmation would require appropriately consented, previously unused MA/WG participants with the registered clocks, geometry, comparator support and event opportunities. No such cohort is in the authorized panel. Neither additional seeds nor the separate open protocols supply those participants.",
+    "endpoint_disposition": "The registered investigative comparison is complete and mixed. The joint superiority claim did not qualify.",
+    "resources": {
+      "file": "resource_usage.csv",
+      "rows": 77,
+      "completed": 70,
+      "failed_attempts_retained": 7,
+      "known_cpu_seconds": 44711.304,
+      "rows_without_cpu_measurement": 4,
+      "aggregation": "Individual wall intervals can overlap. CPU is summed once per invocation with known counters; GPU wall or concurrent host utilization is not GPU active time."
+    },
+    "historical_integrity": {
+      "baseline": "3a40b8a7af38e0e22c32d58c4a57d64a4ada5a62",
+      "rounds_4_to_13_git_tree": "e0aa165c791bacb799cce21e1144cb9c789a64ea",
+      "registry_predecessor": "main.four_stream_continuation_v2",
+      "prior_joint_blocked_and_negative_decisions_retained": true
+    },
+    "verification": {
+      "clean_code_checkout": "53484525",
+      "targeted_tests_passed": 102,
+      "collection_selected": 3894,
+      "collection_total": 3905,
+      "expected_deselections": 11,
+      "A6_cross_parent_verification": "shared_task_reader/verification.json",
+      "D5_recovery_and_replay": "alpha_two_bit/verification.json",
+      "training_scope": "Verified original train/validation only; D5 used only the train split. No protected evaluation or restart of the stopped downstream benchmark.",
+      "workspace_collection_selected": 4067,
+      "workspace_collection_total": 4078,
+      "project_state": "Validated and rendered from the registry in the working tree. The committed v3-only state also validates against the local evidence and its rendered PROJECT_STATUS matches the committed file.",
+      "clean_project_state_dependency": "experiments/runs/physiology_semantic_tokenizer/lag_conditioned_spvq_optimization/manifest.json",
+      "clean_project_state_context": "This ignored legacy manifest already belonged to the baseline registry. The isolated clone passes the synthetic and contract tests; the full-project state validator requires the locally retained legacy evidence.",
+      "two_bit_score_recovery": "Subject labels were mapped to integer identities for supported-ID counting. The initial log and stage outputs are retained. No extra model fitting or development replay followed."
+    }
+  }
+}

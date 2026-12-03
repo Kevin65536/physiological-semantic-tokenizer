@@ -64,7 +64,7 @@ def dictionary(model, data):
     m = data["m"]
     ids = []
     for ix in np.array_split(np.arange(len(m)), math.ceil(len(m) / 12)):
-        empty = torch.zeros((len(ix), 4, 15), dtype=torch.bool, device="cuda")
+        empty = torch.zeros((len(ix), 4, 15), dtype=torch.bool, device=data["raw"][0].device)
         streams = [v for mod in (0, 1) for v in base.codes(model.nets[mod], data, mod, ix, empty)[1]]
         ids.append(torch.stack(streams, 1).cpu().numpy().astype("uint16"))
     books = [net.branches[b]["quantizer"].codebook.cpu().numpy() for net in model.nets for b in "SO"]

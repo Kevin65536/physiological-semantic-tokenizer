@@ -1,0 +1,41 @@
+schema: four_stream_joint_alpha_v1
+experiment_id: TK-FOUR-STREAM-TOKENIZER-JOINT-ALPHA-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/joint_alpha
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+interpretation: Reused public development, exploratory. The G0 fit monitor is held out from this intervention only.
+parent_seed: 17
+fit_task: mental_arithmetic
+score_tasks: [mental_arithmetic, wg]
+source: physiology_so_supervision_v3
+shape: {sites: 4, slots: 15, seconds_per_slot: 2, samples: [400, 40], vocabularies: [8192, 8192, 1024, 1024]}
+training:
+  weights: {waveform: 0.0, alpha: 0.05}
+  seed: 1301
+  steps: 512
+  crops_per_step: 4
+  held_train_people: 3
+  held_crops_per_person: 8
+  checkpoint_interval: 32
+  lr: 0.00003
+  gradient_clip: 1.0
+  score_events_per_batch: 8
+  weights_policy: Train all EEG encoder, projection, decoder and existing local-head parameters. Hb parameters and buffers remain fixed. Update inherited EMA once per complete G0 batch. Masked assignment and all scoring are read-only.
+attribute:
+  band_hz: [8, 13]
+  primary: Within-window centered two-second EEG log-band energy of the actual hard-decoded sum at each site, squared error divided by the training variance of the identically centered measurements.
+  endpoints: [absolute_db_bias, absolute_nmse, within_window_nmse, within_window_pearson, across_window_nmse, across_window_pearson]
+  absolute_db_floor: 1.0e-20
+  support: {min_train_patches: 10, min_train_people: 3}
+  smallest_practical_nmse_gain: 0.02
+  minimum_positive_people_fraction: 0.75
+guards:
+  macro_nmse_relative_increase_max: 0.02
+  component_nmse_relative_increase_max: 0.05
+  component_correlation_drop_max: 0.01
+  minimum_train_supported_development_coverage_ratio: 0.90
+comparison: >
+  Both arms resume the same full-view four-stream parent on identical label-free MA v3 EEG crops and inherit the same X/S/O waveform, derivative, commitment and local teacher terms. The only intervention is an extra within-window alpha error on summed voltage after hard quantization. Train-only affine calibration and local regularized full-ID probes distinguish synthesis calibration from attribute availability. Preserve the same dataset-native four-site support, per-person estimates, the matched waveform arm and the unchanged parent. WG changes no tokenizer weights.
+task_value: >
+  Frozen parent and both candidates use the same train-person-selected full ordered ID decoder and its full-coverage single-modal and equal-score late-fusion controls. Compare with the original ordered raw attributes on identical events. Task labels only enter separate linear readouts after tokenizer fitting.
+null: Joint training yields no practical MA alpha trajectory gain versus matched waveform training and the untouched parent within the waveform and dictionary guardrails.
+stopping: Score the prespecified terminal budget. Use fixed held-training learning curves and guardrails to evaluate whether a larger budget or independent parent is warranted. A new parent must independently initialize the G0 models.

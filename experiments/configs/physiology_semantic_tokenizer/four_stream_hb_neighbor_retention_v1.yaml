@@ -1,0 +1,62 @@
+experiment_id: TK-FOUR-STREAM-HB-NEIGHBOR-RETENTION-v1
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/neighbor_hard_retention
+predecessor: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/neighbor_motif
+scope: {fit: train, score: [train, validation], test: forbidden, protected: forbidden}
+development_people: [subject_02, subject_06, subject_14, subject_25]
+anchor_policy: C3 first hit in starts 3 through 9 of the fixed Hb-S motif, separately per existing vocabulary
+checkpoint_seeds: [17, 43]
+threads: 2
+decoder_batch: 16
+time_offsets_slots: [-3, 3]
+margins: {min_nmse_reduction: 0.02, min_positive_fraction: 0.75, gap_nmse: 0.02, bootstrap_draws: 5000, seed: 31291}
+models: >-
+  Reuse the C3 AF3Fp1 and FpzAFz native sensor coordinates, conditions,
+  six-second target prior history, anchor choices, source and target measurements,
+  fold identities, independent optical hardware verification and fitting-only
+  outcome SD. Fit at all seven starts, equally weighted by fitting person.
+  Compare two equally sized source inputs, the baseline-referenced measured
+  three-slot source levels and the same levels synthesized by the frozen
+  nonlinear decoder using intact true hard Hb-S and Hb-O sequences from the
+  thirty-second context. Decode both colors for both leaves, add S+O, scale
+  to the observed relative Hb coordinate, and subtract the decoded event's own
+  two-slot reference. Match source visibility in all controls. Refit each
+  feature arm using exactly C3's shared weighted ridge coefficient. Evaluate
+  as observation association with existing offline preprocessing.
+controls: >-
+  Hold target history and condition-by-anchor constant. Assess raw and hard
+  source against standalone history, against the corresponding mean dual-clock
+  disjoint same-person/record/condition intact donor source at identical slot
+  and against the corresponding three-slot source ending before or starting
+  after the target interval by a six-second shift. Average donor predictions
+  before squaring. For C3 recovery use its history and matched donor criteria
+  unchanged. Test timing as its own clause. Keep matched C3 anchor population
+  and scope and report losses at both two-second change coordinates and both colors.
+development: >-
+  Before reading validation waveform or hard IDs, freeze all three fit-only
+  forecasts, the training exposure and outcome scales, and this contract with
+  positive C3 training evidence. Public development folds cover the four
+  named people with zero participant overlap, the same dual-clock 30-second
+  separation rule, both Hb colors and the same first-hit and donor policy.
+  Repeat matched raw and hard outcomes on every supported development anchor.
+  Keep all four planned people in the directional denominator with a minimum
+  two qualified anchors and two matched donors for a supported person. At
+  least three positives out of four are required. Save unsupported rows by
+  seed/person and their reason. Report all outcomes as an exploratory repeat
+  on previously reused development records. There is no motif-specific
+  coefficient fit or new selection of family, region, duration or sign.
+decisions: >-
+  Test raw beyond history and donor, hard beyond history and donor, and
+  aligned over both earlier/later sources for each representation as separate
+  matched contrasts. Use .02 mean paired NMSE gain and .75 positive people
+  per split and expanded vocabulary. A localized representation deficit
+  additionally requires raw to beat hard by those margins under similarly
+  reliable raw support in both seed sensitivities. If the hard representation
+  beats relevant controls but falls between the positive-loss and preservation
+  boundaries, retain the incremental benefit and leave calibration size
+  unresolved. A strong preservation result requires a .02 tolerance for the
+  mean hard-minus-raw NMSE with its descriptive paired interval upper bound
+  inside the tolerance, and qualified hard history/donor/timing clauses.
+  Report native source-level and centered trajectory discrepancy separately
+  from the target prediction. Fits share an ancestor and analysis support
+  overlaps, so a seed is sensitivity evidence. Any causal, cross-modal or
+  cortical-source claims and independent participants remain separate.

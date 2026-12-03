@@ -1,0 +1,22 @@
+experiment_id: TK-FOUR-STREAM-CHANGED-TOKENIZER-READER-v1
+base: four_stream_full_reader_v1.yaml
+output: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/changed_tokenizer_reader
+scope: {splits: [train, validation], test: forbidden, protected: forbidden}
+selection:
+  policy: Evaluate exactly one pair. If the completed D4 routed arm meets the original waveform and dictionary guards on both prespecified tasks, use it and its same-distillation no-route arm. Otherwise use the guarded D1 alpha and matched waveform continuation. Require a complete D4 guard receipt before selecting. Freeze the choice before loading task targets or fitting the reader. No further candidate switching.
+  D4: {root: routing_guard, candidate: protected_routed, control: protected_waveform}
+  D1: {root: joint_alpha, candidate: alpha, control: waveform}
+tasks: [mental_arithmetic, wg]
+reader_arms: [pretrained_cross, pretrained_no_cross, fresh_cross, fresh_no_cross]
+reader_seeds: [1201, 1217]
+training:
+  epochs: 8
+  landmarks: [1, 2, 4, 8]
+  person_folds: 3
+  basis: Common person-selected balanced-accuracy budget from the fixed-tokenizer A3. Reuse the original supervised objective, person/class-balanced draws, architecture, optimizer, batch and learning rates. Collect fit and held-training-person curves in each arm. Refit all active parameters on all training people for exactly eight epochs even if the changed-coordinate holdout optimum differs. Record that difference as a limitation.
+  initialization: Fresh readers initialize all weights from scratch. Transferred arms initialize from the prior matching cross/no-cross masked reader; its external lookup is replaced by the candidate's actual frozen code vectors. It is reader-weight transfer across a changed codebook, with no new-parent masked pretraining. In both cases, all active input, position, time, backbone, normalization, enabled cross paths and complete task heads are optimized.
+references:
+  retained: [raw_ordered, raw_eeg, raw_hb, raw_late_fusion, raw__weighted, id__full, id__selected]
+  changed: [candidate_fusion__full, candidate_eeg__full, candidate_hb__full, candidate_late, control_fusion__full]
+  matched: Same reader architecture and initialization on the paired comparator and completed old-parent A3 fit at the same budget. Report simple initialization and cross effects. Apply old person-paired task margins against all applicable strong controls on identical events; local trajectory and representation claims use the chosen tokenizer's own evidence and its unchanged Hb exact identity.
+outputs: All event predictions, person BA/F1 and paired contrasts, train-person learning curves, fixed/random/difficult cases, exact tokenizer/IDs/dictionary and reader fit identity, each seed and actual resources. Development is reused exploratory evidence. A matched train result or new initialization does not add participants.
