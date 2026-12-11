@@ -45,7 +45,7 @@ The [observation codec](../src/tokenizers/factorized_observation.py) accepts com
 
 The matched [adaptive detail implementation](../src/tokenizers/adaptive_observation_detail.py) allocates a fixed budget per item but different widths per transform coefficient. The [gain/shape EEG implementation](../src/tokenizers/gain_shape_observation.py) keeps the identical ID on the original input, charges eight bits for the patch mean and six for the AC RMS (never a free per-item floating-point scale), then codes a normalized shape. Its `independent` control transmits the ID but reconstructs shape without routing on it. The [inference interface](../src/tokenizers/observation_baseline.py) loads the two selected, trusted frozen models, offers an ID-only packet and a full packet, and has no optimizer or dataset discovery.
 
-A downstream sequence module can take the **ID stream alone**, preserving site, patch time, and masks; the detail stream need only be fetched for reconstruction. Do not concatenate the EEG and Hb clocks or treat the IDs as validated neural/source states. The [versioned screen](EXPERIMENT_PLAN.md#tk-obs-factor-v1) separates this interface from historical S/O qualification and from the official downstream benchmark.
+A downstream sequence module can take the **ID stream alone**, preserving site, patch time, and masks; the detail stream need only be fetched for reconstruction. Do not concatenate the EEG and Hb clocks or treat the IDs as validated neural/source states. The [versioned screen](archive/20261203_legacy/EXPERIMENT_PLAN.md) separates this interface from historical S/O qualification and from the official downstream benchmark.
 
 ## Tak hemodynamic baseline
 
