@@ -1,0 +1,113 @@
+experiment_id: nvc_coupling_audit_v1
+schema_version: 1
+output_namespace: experiments/runs/physiology_semantic_tokenizer/nvc_coupling_audit/v1/
+protected_data_access: false
+data:
+  measurement: data/cache/physiology_semantic_clean_v6
+  downstream: data/cache/physiology_downstream_v2
+  exclusions: src/data/assets/v3_window_exclusions_v1.csv
+  datasets: [eeg_fnirs_single_trial, simultaneous_eeg_nirs, visual_cognitive_motivation, refed]
+  partitions: [train, validation]
+  split_owner: downstream v2 subject_partitions (validation is public development)
+  group_by: subject
+  join: [dataset_id, subject_id, record_id/session_id, task_id, condition/event_id, window_start/window_end, modality_branch]
+  support: Use recorded support, paired channel identities and V3 window exclusions. Preserve failed and unavailable cells.
+  fit: Fit references, scalers, spatial projections and hyperparameters on permitted training subjects only.
+  strata:
+    event_locked: "MI/MA/n-back/WG/Visual [-5,25) s, task and condition specific"
+    DSR: "Separate EEG-native [0,2) s; report unsupported lags and long-HRF endpoints as unavailable."
+    REFED: "Separate consecutive 30 s video windows, native continuous targets and partial-tail masks; group by subject/video."
+  hb_units: Preserve measurement units including relative Hb for Visual and REFED. Visual downstream subject scaling is offline adaptation.
+wu_2026:
+  frameworks: [amplitude coupling, frequency- and scale-specific coupling, temporal and lag dynamics, network and topological coupling, model-based coupling]
+  signal_domain:
+    fs_hz: 10
+    eeg: native EEG to log-bandpower proxy
+    hb: [HbO, HbR, opposite, common]
+    hb_bandpass_hz: [0.01, 0.2]
+    hb_processing: v5/none
+  feature_extraction:
+    bands_hz: {delta: [1, 4], theta: [4, 8], alpha: [8, 13], beta: [13, 30], gamma: [30, 45]}
+    eeg: Use the observation_baselines bandpass/100 ms power owner and the DATA_CONTRACT reference and fit-fold transforms.
+    event_locked: Separate condition trial-mean evoked voltage and single-trial induced residual before power extraction.
+    opposite: (HbO - HbR) / sqrt(2)
+    common: (HbO + HbR) / sqrt(2)
+  coupling_metric: [signed lagged Pearson, cross-validated R2 and NRMSE, canonical correlation, Spearman/Mantel]
+  temporal_lag_handling:
+    positive: EEG precedes Hb
+    range_s: [-8, 12]
+    step_s: 0.5
+    permitted_steps_s: [0.5, 0.1]
+    boundary: within-trial observed overlap only
+  confounds:
+    short_separation_available: false
+    scope: all four registered datasets
+    mandatory: [common_mode, same_subject_same_condition_donor_trial_swap]
+stage_1:
+  M1_lagged_xcorr:
+    design: band by chromophore/color-axis by matched ROI or nearest-neighbor pair by lag
+    scores: [peak_abs_r, signed_peak_r, peak_lag_s, zero_lag_r, within_subject_r, between_subject_amplitude_r]
+  M2_eeg_informed_hrf_fir:
+    models: [canonical double-gamma HRF plus temporal derivative GLM, distributed-lag FIR ridge]
+    fir_lag_range_s: [0, 12]
+    evaluation: Subject-held-out delta R2 and NRMSE relative to Hb own-history AR and same-subject same-condition donor EEG plus AR.
+  M3_tcca:
+    design: multichannel lagged EEG bandpower versus multichannel Hb
+    evaluation: held-subject canonical correlations with separately refitted donor-swap and within-trial circular-shift nulls
+  M4_network_correspondence:
+    design: EEG band-envelope correlation or native phase-based wPLI versus HbO/HbR correlation on matched geometry
+    evaluation: Spearman upper-triangle correlation with simultaneous row/column node-label permutations
+  M5_continuous_extensions:
+    contiguous_only: true
+    PAC_TE_min_s: 300
+    wavelet_phase_min_s: 1200
+    wavelet_use: diagnostic only around 0.1 Hz due to systemic Mayer waves
+    eligibility: Continuous artifact-free support; require stationarity for TE. Never concatenate trials to meet duration.
+  heterogeneity:
+    strata: [dataset, task, subject, region, band]
+    inference_unit: subject
+    multiplicity: BH-FDR over planned band/ROI/chromophore contrasts within each declared task and endpoint family
+stage_2:
+  modality_isolation: Frozen encoders use only their own modality. Equal IDs in separate vocabularies have no shared semantics.
+  checkpoints:
+    - {kind: masked_span, path: experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_17/weights.pt}
+    - {kind: masked_span, path: experiments/runs/physiology_semantic_tokenizer/typed_span_expanded/20261127_v2/fits/joint_43/weights.pt}
+    - {kind: masked_span, path: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/independent_parent/expanded/fits/joint_17/weights.pt}
+    - {kind: all_channel_span, path: experiments/runs/physiology_semantic_tokenizer/all_channel_span/20261127_v1/seed_17/checkpoint.pt}
+    - {kind: all_channel_span, path: experiments/runs/physiology_semantic_tokenizer/all_channel_span/20261127_v1/seed_43/checkpoint.pt}
+    - {kind: aligned_eeg, path: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/independent_parent/aligned/eeg/models/eeg__waveform__vq8192/checkpoint.pt}
+    - {kind: aligned_hb, path: experiments/runs/physiology_semantic_tokenizer/four_stream_iteration/20261201_v3/independent_parent/aligned/hb/models/hb__waveform__vq1024/checkpoint.pt}
+  checkpoint_schemas:
+    masked_span: bare four-stream reader state_dict
+    all_channel_span: mapping with reader state_dict, optimizer, step and seed
+    aligned_eeg: mapping with signature, step and model_state containing S/O codebooks of shape [8192 x 128]
+    aligned_hb: mapping with signature, step and model_state containing S/O codebooks of shape [1024 x 128]
+  P1_decoded_preservation: Run M1-M4 on raw, hard-decoded sum and separate S/O branches. Compare profile fidelity, peak-lag drift, sign and opposite/common preservation.
+  P2_token_latent_coupling: Lagged discrete MI and conditional entropy plus code-vector ridge/tCCA versus matched donor EEG.
+  P3_masked_context_increment: Compare Hb history plus paired EEG, history plus donor EEG and Hb-only, by dataset, subject, lag and near/distant geometry.
+  P4_novel_pattern_falsification:
+    gates: [univariate_raw_increment, donor_AR_common_EOG_controls, held_subject_replication, physiological_attribution]
+    ceiling: Coupling-relevant association. Mechanistic or causal identification requires independent intervention evidence.
+endpoints:
+  primary: Subject-level held-out FIR delta R2 above both Hb-AR and donor controls
+  secondary: Lag profile/sign/timing, NRMSE, tCCA, network correspondence and reconstruction/latent/context fidelity
+  diagnostic: common-mode and EOG sensitivity, within versus between subjects, continuous extensions
+stopping_rules:
+  - Stop at Stage 0 after synthetic verification and metadata inventory. Measured smoke requires a subsequent authorized contract.
+  - Mark unsupported tasks, geometry, donor strata and durations unavailable. Report failed units with denominators.
+  - Stop novel-pattern promotion at any failed or missing falsification gate.
+resources: Stage 0 uses a small seeded CPU panel and one BLAS thread. Size and supervise later measured jobs under the project resource contract.
+synthetic:
+  seed: 17
+  n_subjects: 6
+  n_trials: 8  # per subject, one condition
+  fs_hz: 10
+  duration_s: 30
+  true_lag_s: 4
+  coupling_sign: -1
+  systemic_common_mode_amp: 0.5
+  fir_lags_s: [0, 2, 4, 6, 8, 10, 12]
+  ar_lags_samples: [1, 2]
+  n_perms: 39
+  alpha: 0.05
+  lag_tolerance_s: 1.0

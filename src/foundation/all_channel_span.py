@@ -89,8 +89,9 @@ class NativeSpanReader(TypedSpanReader):
 
     def encode_target(
         self, codes, xyz, xy, valid, hidden, mod, cross=True, *,
-        trace=None, live_edges=False, distant=False,
+        trace=None, live_edges=False, distant=False, cross_neighbors=None,
     ):
+        """Encode target sites; optional (indices, edge mask) fixes opposite-modality neighbors."""
         source = 1 - mod
         def project(stream, values, positions, mask=None):
             z = self.project[stream](values)
@@ -106,9 +107,12 @@ class NativeSpanReader(TypedSpanReader):
             local_idx, local_edge = neighbors(xyz[mod], xyz[mod], self.count, self.radius)
         if cross:
             other_live = valid[source].any(-1) if live_edges else None
-            other_idx, other_edge = neighbors(
-                xyz[mod], xyz[source], self.count, self.radius, source_live=other_live
-            )
+            if cross_neighbors is None:
+                other_idx, other_edge = neighbors(
+                    xyz[mod], xyz[source], self.count, self.radius, source_live=other_live
+                )
+            else:
+                other_idx, other_edge = cross_neighbors
             source_keys = [project(2 * source + a, v, xy[source]) for a, v in enumerate(codes[source])]
         outputs = []
         for b, value in enumerate(codes[mod]):
