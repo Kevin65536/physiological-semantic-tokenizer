@@ -10,8 +10,8 @@
 随后进行的有界实测统计见
 [数据统一化诊断报告](../experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20260915_dataset_scaling_report_v1/REPORT.md)；
 下文原有的代表性幅值仍是历史检查记录，不能用于推定单位。
-统一化建议与实现差距统一放在
-[`DATA_CONTRACT.md`](DATA_CONTRACT.md#跨数据集训练前一致性复核2026-09-15)。
+以下日期复核记录原始文件声明与当时的读取行为。新版测量值的单位、光程假设及通道选择见
+[新版 fNIRS 测量协议](DATA_CONTRACT.md#fnirs-um)。
 
 | 数据集 | EEG 采集、参考与文件单位 | fNIRS 采集与测量语义 | 对训练前处理的直接影响 |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ Visual 原论文 §3.2/§4.3–4.5（[全文 XML](https://www.ebi.ac.uk/europepm
 设备型号、典型幅值、论文称 concentration 或 raw 均不替代数组单位证据；也不把
 设备可能使用的浓度×光程单位擅自当成 µM。
 
-2026-11-10 的[原论文、设备手册及发布者代码复核](DATA_CONTRACT.md#visual--refed-source-quality-finding--2026-11-10)
+2026-11-10 的[历史来源复核](archive/20261203_legacy/DATA_CONTRACT.md#visual--refed-source-quality-finding--2026-11-10)
 补充了 Hitachi Hb 显示量 `mMmm` 的设备层证据，并确认 Visual 的
 `Exception Ch` 是排除通道信息。数据集文件的单位身份保持不变；通道有效性及其对
 已有共同幅度尺度的影响见该复核，不以高幅度或拟合优度代替测量有效性。
@@ -149,7 +149,7 @@ reader 已去除 REFED 的硬编码 V 声明及 MATLAB EEG 缺失 `yUnit` 时的
 - 样例字段明确给出 `signal = NIRS (low wavelength, high wavelength)`，`yUnit = V`，`wavelengths = [760, 850]`。
 - 通道名中的 `highWL` / `lowWL` 应视为波长通道标签，而不是已经转换完成的 HbO/HbR 浓度对。
 - 因此在统一缓存前，这个数据集应先标记为“波长通道输入”，不能直接和 mmol/L 的浓度型数据按相同语义对齐。
-- 历史 Croce source/observation cache 曾采用 optical measurement space；该派生监督方案不再定义当前 measured-data loader。当前 Single-Trial 经显式 OD/MBLL 形成近似 HbO/HbR 分支，其他数据集保留已发布的色团导出；转换细节与限制见统一数据合同。
+- 历史 Croce source/observation cache 曾采用 optical measurement space；该派生监督方案不再定义当前 measured-data loader。测量缓存 v6 中的 Single-Trial 经显式 OD/MBLL 形成近似 HbO/HbR 分支，其他数据集保留已发布的色团导出；转换细节与限制见统一数据合同。
 
 #### 适用场景
 ✅ Motor Imagery BCI  
@@ -184,7 +184,7 @@ montage 推导 within-EEG adjacency；它不是个体实测位置或 EEG-fNIRS �
 2026-10-13 增加独立的 `refed_paper_layout_v1`：论文 Figure 2 与发布表的 EEG
 身份及光学连线对应后，直接从联合布局提取两模态位置，支持示意图平面中的粗粒度
 邻接配准。AFz 仅作为参考位置；原生 XYZ 不据此认定为毫米或转换为个体三维坐标。
-坐标定义、版本入口与审计证据由 [数据合同](DATA_CONTRACT.md#refed-paper-layout-registration--2026-10-13) 持有。
+坐标定义、版本入口与审计证据由 [数据合同](DATA_CONTRACT.md#6-geometry) 持有。
 
 #### fNIRS 原始保存语义与单位
 - README 明确说明原始 fNIRS 张量同时包含 `HbO`, `HbR`, `HbT`, `Abs 780 nm`, `Abs 805 nm`, `Abs 830 nm` 六类信号。
@@ -293,7 +293,7 @@ REFED-dataset/
 
 本节汇总 **2026-11-10 对保留 v3 重建输入的核查**，不是滚动维护的实验状态。
 精确记录身份、失败分母和数值以表末所链接的 JSON/CSV 为准；执行边界及版本迁移规则
-由 [`DATA_CONTRACT.md`](DATA_CONTRACT.md#visual--refed-source-quality-finding--2026-11-10)
+由 [`DATA_CONTRACT.md`](DATA_CONTRACT.md#active-default-cache-baseline)
 负责。本次已完成来源核查、通道统计和只改变 Hb 校准集合的对照，**尚未完成新生产缓存
 及新 S/O 重拟合**。旧数据、尺度和结果均保留原身份。
 
@@ -304,7 +304,7 @@ REFED-dataset/
 触发 `DC9/DC09` 和参考不计入这31条 EEG 信号。应以原始通道工作簿确定放大器编号，
 以 `Location.ced` 的电极名称连接坐标；CED 的 `Number` 不是放大器通道ID。
 历史 v5 EEG 路径曾混淆这两个编号并遗漏 FCz，已记录于
-[Visual EEG 身份核查](DATA_CONTRACT.md#visual-eeg-channel-identity-finding--2026-10-29)。
+[历史 Visual EEG 身份核查](archive/20261203_legacy/DATA_CONTRACT.md#visual-eeg-channel-identity-finding--2026-10-29)。
 本节的31通道结论对应已修正的原生 EEG 路径，不追溯重标旧数组；Hb缓存的设备排除问题
 是另一个独立问题。fNIRS通道被排除不意味着同位置 EEG 自动失效。
 
@@ -455,7 +455,7 @@ S06 Part1等已存在的记录排除不因这次通道修复而自动解除。
 
 上方证据快照之后的生产迁移由
 [`downstream_input_v2.yaml`](../experiments/configs/physiology_semantic_tokenizer/downstream_input_v2.yaml)
-及[对应数据合同](DATA_CONTRACT.md#visual-measurement-v6--downstream-input-v2--2026-11-10)定义。
+及[对应数据合同](DATA_CONTRACT.md#active-default-cache-baseline)定义。
 底层测量v6保存按原始CH身份压缩后的可用测量值；下游输入v2的Visual Hb明确应用
 仅用可用通道计算的被试共同因子，归一化信息与逆变换保留。其他数据集、样本划分及
 标签保持原合同；旧SSM结果不随输入缓存迁移而改变。

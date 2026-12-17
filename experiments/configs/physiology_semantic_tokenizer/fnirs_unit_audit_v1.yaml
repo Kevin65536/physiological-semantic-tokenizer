@@ -1,0 +1,51 @@
+experiment_id: fnirs_unit_audit_v1
+measurement: data/cache/physiology_semantic_clean_v6
+output: experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20261217_fnirs_unit_audit_v1
+scope: public fNIRS measurement audit only. No EEG, labels, protected data, downstream normalization or cache changes.
+refed:
+  fit: {subjects: [1, 15], videos: [1, 5, 15]}
+  replication: {subjects: [16, 30], videos: [2, 7, 13]}
+  mask: reservations equal to 1 and paired support and both native signals variable
+  wavelengths: [780, 805, 830]
+  # Shimadzu JP2006109964A Japanese original, also Okamoto et al. (2004) Eq 3.
+  shimadzu: [[-1.4887, 0.5970, 1.4847], [1.8545, -0.2394, -1.0947]]
+  # OMLC, base 10, 1/(M cm), 805 interpolated from 804 and 806.
+  omlc: [[710.0, 1075.44], [840.0, 733.68], [974.0, 693.04]]
+  assumed_product: mM.cm
+visual:
+  subjects: [1, 16]
+  exclude: S06_Part1
+  records: 54
+  mask: measurement v6 compact paired Exception Ch 0 and non-flat
+  assumed_product: mM.mm
+  scope: raw published Oxy/Deoxy exports, no optical truth. Sensitivity and round-trip only.
+separation_mm: 30
+dpf: 6
+sensitivity_dpf: [4, 5, 6, 7, 8]
+sensitivity_mm: [25, 30, 35]
+baseline: current Hb measurement coordinates (relative), 10 Hz 0.01–0.2 Hz
+primary: REFED centered native discrepancy between published Hb and fixed optical conversions, per-channel error RMS divided by SD of published Hb
+secondary: repeat after project processing. Scale check in disjoint replication with coefficients from fit subset only.
+diagnostic: Visual and REFED conditional micromolar SD, sensitivity, invertibility, preservation of paired waveforms, MNE-free equal-path assumptions
+aggregation: median over supported pairs then median over records within subject then median over subjects
+null: fixed optical coefficients do not distinguish cm from mm or alternative log conventions
+stop: fail on missing requested records or cache replay mismatch. Report all undefined channels. Never choose scale by between-dataset amplitude matching.
+seed: 20261217
+sources:
+  shimadzu: https://patents.google.com/patent/JP2006109964A/ja
+  okamoto: https://doi.org/10.1016/j.neuroimage.2003.12.003
+  labnirs_scale: https://pmc.ncbi.nlm.nih.gov/articles/PMC9239541/
+  posso: https://github.com/sposso/fnirs-datasets/blob/80e9891b42513507e327c975bb972de252cbef9d/loaders/load_refed_data.py
+  omlc: https://omlc.org/spectra/hemoglobin/summary.html
+  hitachi: https://studylib.net/doc/25894667/manual
+  etg_4x4: https://doi.org/10.1093/oons/kvad007
+  visual: https://pmc.ncbi.nlm.nih.gov/articles/PMC10964074/
+  refed: https://papers.neurips.cc/paper_files/paper/2025/file/2bf0ed7c35d9d84128e7f7c72ab76402-Paper-Datasets_and_Benchmarks_Track.pdf
+post_smoke_diagnostic: compare pooled least squares with componentwise median of full-rank per-channel maps on fit records only, inspect pair errors to detect outlier leverage
+sources_stage:
+  id: fnirs_unit_source_diagnostic_v1
+  scope: post hoc only, reuse same 90 REFED records, no Visual reads. Fit first group only.
+  primary: replication centered native NRMSE of source-specific vs detector-specific vs global 2x3 map
+  secondary: exclude the scored channel from fit within the same source, report coverage explicitly
+  diagnostic: compare implied epsilon from source pseudoinverse with nominal per-mM per-cm reference
+  nominal: [[0.7360,1.1050],[0.8973,0.8146],[1.0507,0.7804]]

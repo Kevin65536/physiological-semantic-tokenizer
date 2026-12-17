@@ -36,6 +36,7 @@ from .unified_physiology import (
 
 
 SCHEMA = "physiology_downstream_input_v1"
+SCHEMA_V3 = "physiology_downstream_input_v3"
 SCHEMA_V2 = "physiology_downstream_input_v2"
 DEFAULT_DOWNSTREAM_CACHE_ROOT = "data/cache/physiology_downstream_v2"
 EEG_SCHEMA = "native_voltage_measurement_200hz_v1"
@@ -66,6 +67,11 @@ def write_json(path, value):
 
 def read_config(path):
     cfg = yaml.safe_load(Path(path).read_text())
+    if cfg.get('schema') == SCHEMA_V3:
+        owner = Path(__file__).resolve().parents[2] / 'experiments/configs/physiology_semantic_tokenizer/downstream_input_v3.yaml'
+        if cfg != yaml.safe_load(owner.read_text()):
+            raise ValueError('Use the reviewed µM migration contract')
+        return cfg
     if cfg.get('schema') == SCHEMA_V2:
         owner=Path(__file__).resolve().parents[2]/'experiments/configs/physiology_semantic_tokenizer/downstream_input_v2.yaml'
         if cfg != yaml.safe_load(owner.read_text()):
@@ -349,7 +355,10 @@ def prepare_sidecars(project_root, cfg, output):
 
 def verify_cache(cache_root):
     """Check every stored record and every actual sample, including partial labels."""
-    if json.loads((Path(cache_root)/'input_plan.json').read_text()).get('schema') == SCHEMA_V2:
+    schema = json.loads((Path(cache_root)/'input_plan.json').read_text()).get('schema')
+    if schema == SCHEMA_V3:
+        return verify_um_windows(cache_root)
+    if schema == SCHEMA_V2:
         return verify_visual_migration(cache_root)
     dataset = DownstreamInputDataset(cache_root)
     source = _source_index(dataset.plan["source_cache"])
@@ -413,7 +422,7 @@ class DownstreamInputDataset:
         self.root = Path(cache_root)
         self.plan = json.loads((self.root/"input_plan.json").read_text())
         self.schema=self.plan.get('schema')
-        if self.schema not in (SCHEMA,SCHEMA_V2):
+        if self.schema not in (SCHEMA, SCHEMA_V2, SCHEMA_V3):
             raise ValueError("Expected the versioned downstream input plan")
         self.index = CleanPhysiologyCacheIndex(self.root)
         if self.index.cache_manifest.get("downstream_input_schema") != self.schema:
@@ -436,6 +445,13 @@ class DownstreamInputDataset:
             if sample["join_key"] not in self.records:
                 raise ValueError("Planned sample lacks a completed measurement record")
 
+        if self.schema == SCHEMA_V3:
+            from .clean_physiology_cache import UM_CACHE_VERSION
+            if self.index.cache_manifest.get('measurement_cache_version') != UM_CACHE_VERSION:
+                raise ValueError('Downstream v3 requires µM measurements')
+            if not historical_replay:
+                excluded = set(self.plan['qc_excluded_ids'])
+                self.samples = [s for s in self.samples if s['id'] not in excluded]
         if self.schema == SCHEMA_V2 and not historical_replay:
             native_records = {e['join_key']: e['native_group'].split('|', 2)[2]
                               for e in self.plan['records']}
@@ -444,8 +460,8 @@ class DownstreamInputDataset:
     def __len__(self):
         return len(self.samples)
 
-    def __getitem__(self, item):
-        row = self.samples[item]; r = self.records[row["join_key"]]
+    def _measurements(self, row):
+        r = self.records[row["join_key"]]
         m = r.manifest["measurement"]
         if (r.manifest.get("eeg_input_schema") != EEG_SCHEMA
                 or m["eeg_preprocessing_state"]["signal_branch"] != "raw_with_ocular_artifact"):
@@ -478,6 +494,13 @@ class DownstreamInputDataset:
             times[modality] = actual + np.arange(v.shape[1])/rate
             alignment[modality] = dict(requested_start_s=start, actual_start_s=actual,
                                        rounding_error_s=actual-start)
+        return values, masks, times, alignment
+
+    def __getitem__(self, item):
+        row = self.samples[item]
+        r = self.records[row["join_key"]]
+        m = r.manifest["measurement"]
+        values, masks, times, alignment = self._measurements(row)
         if row["target_kind"] == "classification":
             label = dict(kind="classification", namespace=f"{row['dataset']}:{row['task']}",
                          condition=row["condition"], class_index=row["class_index"],
@@ -774,3 +797,32 @@ def verify_visual_migration(cache_root):
         visual_records=len(visual),exact_usable_measurement_selection=True,corrected_Visual_EEG_reused=True,
         other_datasets_byte_identical=True,verification_source=str((out/'verification.json').resolve()),errors=[]))
     return {k:v for k,v in result.items() if k!='visual_records'}
+
+
+def verify_um_windows(cache_root):
+    """Replay the public development input view without fetching any targets."""
+    dataset = DownstreamInputDataset(cache_root)
+    if dataset.schema != SCHEMA_V3:
+        raise ValueError('Expected a v3 input plan')
+    counts = Counter()
+    pairs = Counter()
+    for row in dataset.samples:
+        if row['split'] not in ('train', 'validation'):
+            continue
+        values, masks, _, _ = dataset._measurements(row)
+        record = dataset.records[row['join_key']]
+        for k, rate in (('eeg', 200), ('fnirs', 10)):
+            length = round(row['duration_s'] * rate)
+            width = len(record.manifest['measurement'][k + '_channel_names'])
+            if (values[k].shape != (width, length) or not np.isfinite(values[k]).all()
+                    or not masks[k].any() or np.any(values[k][~masks[k]] != 0)
+                    or len(dataset._geometry[row['join_key']][k]) != width):
+                raise ValueError((row['id'], k, 'invalid window'))
+        if not np.array_equal(masks['fnirs'][::2], masks['fnirs'][1::2]):
+            raise ValueError('Unpaired Hb support')
+        counts[row['split']] += 1
+        pairs[row['dataset']] += int(masks['fnirs'][::2].sum())
+    qc = json.loads((dataset.root / 'observation_qc.json').read_text())
+    if sum(counts.values()) != qc['kept']:
+        raise ValueError('Development sample count mismatch')
+    return dict(checked_windows=dict(counts), valid_pair_timepoints=dict(pairs), status='passed')

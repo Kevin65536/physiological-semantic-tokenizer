@@ -714,3 +714,32 @@ def test_window_crossing_unverified_session_gap_is_rejected_before_signal_read()
     dataset._load_canonical_record = lambda _: pytest.fail("must check support before reading signals")
     with pytest.raises(ValueError, match="unverified concatenation interval"):
         dataset[0]
+
+
+def test_visual_native_audit_matches_compact_v6_pairs(tmp_path, monkeypatch):
+    from src.data.registry import REGISTERED_DATASETS
+    from src.data.unified_physiology import load_native_fnirs_record
+
+    ds = 'visual_cognitive_motivation'
+    root = tmp_path / REGISTERED_DATASETS[ds].default_root
+    channels = ['CH2_HbO', 'CH2_HbR', 'CH7_HbO', 'CH7_HbR']
+    selection = dict(schema='visual_device_exclusion_v1', retained_columns=[2, 3, 12, 13],
+                     device_excluded_channels=['CH1'])
+    manifest = dict(schema=CLEAN_CACHE_SCHEMA, dataset_id=ds, fnirs_selection=selection,
+                    measurement_cache_version='physiology_semantic_clean_v6',
+                    native_contract={'native_unit': 'relative'},
+                    measurement={'fnirs_channel_names': channels},
+                    source_files=[dict(path=str(root / f'p_{h}.csv')) for h in ('Oxy', 'Deoxy')])
+    record = SimpleNamespace(dataset_id=ds, manifest=manifest)
+
+    def read(path, load_signals):
+        x = np.arange(48).reshape(2, 24)
+        return dict(sample_rate_hz=10, clock_s=[0, .1], time_s=[0, .1], marks=[],
+                    values=x if path.stem.endswith('_Oxy') else -x, quality_policy={}, device_metadata={})
+
+    monkeypatch.setattr('src.data.event_alignment.read_visual_fnirs_csv', read)
+    result = load_native_fnirs_record(tmp_path, record)
+    np.testing.assert_array_equal(result['values'][0], [[1, -1], [6, -6]])
+    selection['device_excluded_channels'].append('CH7')
+    with pytest.raises(ValueError, match='compact'):
+        load_native_fnirs_record(tmp_path, record)

@@ -1,0 +1,14 @@
+experiment_id: fnirs_refed_replication_v1
+parent: fnirs_harmonization_v2
+output: experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20261217_fnirs_refed_replication_v1
+fixed_references: pilot-1
+subjects: ['16','17','18','19','20','21','22','23','24','25','26','27','28','29','30']
+videos: [2, 7, 13]
+seed: 20261218
+scope: public REFED only, no labels or test splits, all other cohorts frozen via retained v2 subject summaries
+primary: flag 1 selection vs all REFED channels within each of 0.01–0.2 and 0.01–0.1 Hz
+null: exchangeable condition within REFED subject; exact two-sided paired permutations, Holm across two comparisons
+secondary: compare cardiac band correlation, random other-subject masks and combined residual distance
+diagnostic: label permutation of REFED versus each frozen comparison cohort after selection, Holm over six
+stop: require 15 paired subjects and three full clips each, no replacements
+support_amendment: after pilot-1 failed on flat Hb, omit exact flat pairs per clip symmetrically per DATA_CONTRACT section 5, retain physical indices for shuffled masks and report exclusions. SCI requires variable 780/830.

@@ -1,0 +1,20 @@
+experiment_id: fnirs_sd_census_v1
+output: experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20261217_fnirs_sd_census_v1
+scope: read-only public v6 Hb audit, no EEG, labels, task split, model fits, protected data or production changes
+measurement: data/cache/physiology_semantic_clean_v6
+expected:
+  eeg_fnirs_single_trial: [29,174]
+  refed: [32,480]
+  visual_cognitive_motivation: [16,54]
+  simultaneous_eeg_nirs: [26,78]
+exclude: S06_Part1
+pilot: experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20261216_fnirs_preprocessing_pilot_v1/pilot
+units: experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20261217_fnirs_unit_audit_v1/audit-1
+mask: finite supported Hb pairs, exclude REFED native flat pairs before evaluating filtered signals, no exact constants. REFED reservations=1. Visual v6 device-valid columns.
+primary: full-record per-channel time SD (ddof 0), median over channels, records within subject, then subjects
+secondary: centered 500 samples, no new filtering; paired HbR/HbO SD ratio and Pearson correlation
+diagnostic: REFED all supported before reservation, records per task, alternative 760/850 DPF 7.15/5.98 on Single-Trial only
+null: descriptive comparison of REFED minus other dataset median HbR SD, subject bootstrap conditional on recorded tasks
+seed: 20261217
+bootstrap: 10000
+stop: stop if inventory, units or independent prior raw-replay checks fail, retain exclusions

@@ -691,7 +691,7 @@ def load_cached_fnirs_record(project_root: Path, record: CleanCacheRecord) -> di
     normalization. Full-record offline preprocessing precedes any caller mask;
     a masked task therefore concerns cached features, not unseen raw samples.
     """
-    from .clean_physiology_cache import require_measurement_producer
+    from .clean_physiology_cache import UM_ALIGNMENT_SCHEMA, require_measurement_producer
     from .homer2_preprocessing import MEASUREMENT_ALIGNMENT_V5_SCHEMA
 
     require_measurement_producer(record.manifest)
@@ -699,7 +699,7 @@ def load_cached_fnirs_record(project_root: Path, record: CleanCacheRecord) -> di
     if manifest.get('fnirs_normalization'):
         raise ValueError('Cached Hb measurement reader requires unscaled measurement coordinates; use the measurement cache root')
     if (manifest.get('storage') != MEASUREMENT_CACHE_STORAGE
-            or manifest.get('processing_schema') != MEASUREMENT_ALIGNMENT_V5_SCHEMA
+            or manifest.get('processing_schema') not in (MEASUREMENT_ALIGNMENT_V5_SCHEMA, UM_ALIGNMENT_SCHEMA)
             or manifest.get('motion_method') != 'none'):
         raise ValueError('Cached Hb input requires the v5/none measurement cache; no native fallback')
     quality = manifest['homer2_aligned_contract']['quality']['bandpass']
@@ -740,7 +740,23 @@ def load_cached_fnirs_record(project_root: Path, record: CleanCacheRecord) -> di
         valid_mask=np.broadcast_to(supported.reshape(1, -1, 2), values.shape))
 
 
-def load_native_fnirs_record(project_root: Path, record: CleanCacheRecord, *, record_only: bool = False) -> dict[str, Any]:
+def load_refed_reservations(project_root: Path, subject: str) -> np.ndarray:
+    """Read the published subject/channel bits without assigning validity semantics."""
+    from .registry import REGISTERED_DATASETS
+    path = project_root / REGISTERED_DATASETS['refed'].default_root / 'fNIRS_reservations.csv'
+    with path.open(encoding='utf-8-sig', newline='') as f:
+        table = csv.DictReader(f)
+        keys = [f'ch-{i}' for i in range(1, 52)]
+        if table.fieldnames != ['sub_id', *keys]:
+            raise ValueError('REFED reservation column mismatch')
+        matches = [row for row in table if row['sub_id'] == subject]
+    if len(matches) != 1 or any(matches[0][k] not in ('0', '1') for k in keys):
+        raise ValueError('REFED reservation key or value mismatch')
+    return np.array([int(matches[0][k]) for k in keys])
+
+
+def load_native_fnirs_record(project_root: Path, record: CleanCacheRecord, *, record_only: bool = False,
+                             refed_aux: bool = False) -> dict[str, Any]:
     """Read source Hb for native-versus-processed audits and frozen replay only.
 
     New measured model inputs use load_cached_fnirs_record instead.
@@ -750,6 +766,7 @@ def load_native_fnirs_record(project_root: Path, record: CleanCacheRecord, *, re
     retain released chromophore units. No scaling or task selection is fitted.
     ``record_only=True`` restricts a REFED MAT read to the named video variable,
     so a bounded waveform audit need not decode the other videos in its file.
+    REFED optical audits can request the released HbT and three absorbances separately.
     """
     from .registry import REGISTERED_DATASETS
     from .event_alignment import read_visual_fnirs_csv
@@ -761,12 +778,13 @@ def load_native_fnirs_record(project_root: Path, record: CleanCacheRecord, *, re
     if not sources or any(not p.is_relative_to(root) for p in sources):
         raise ValueError('native fNIRS source outside registered dataset root')
     ds = record.dataset_id
-    if record_only and ds != 'refed':
+    if (record_only or refed_aux) and ds != 'refed':
         raise ValueError('Selective MAT record reading is currently supported for REFED only')
     metadata = dict(source_paths=[str(p) for p in sources],
                     native_unit=record.manifest['native_contract']['native_unit'],
                     transform='released_HbO_HbR_no_project_temporal_processing')
     optical = None
+    auxiliary = {}
     if ds == 'eeg_fnirs_single_trial':
         path = next(p for p in sources if p.name == 'cnt.mat' and 'NIRS_01-29' in p.parts)
         session = np.atleast_1d(_native_fnirs_mat(str(path))['cnt'])[int(record.record_id.split('_')[-1])]
@@ -802,6 +820,11 @@ def load_native_fnirs_record(project_root: Path, record: CleanCacheRecord, *, re
     elif ds == 'refed':
         path = next(p for p in sources if p.name == 'fNIRS_videos.mat')
         tensor = np.asarray(_native_fnirs_mat(str(path), record.base_record_id if record_only else None)[record.base_record_id], dtype=float)
+        if refed_aux:
+            if tensor.ndim != 3 or tensor.shape[:2] != (6, 51):
+                raise ValueError('Expected six REFED signal types and 51 physical channels')
+            auxiliary = dict(hbt=tensor[2].T, absorbance=tensor[3:6].transpose(2, 1, 0),
+                             absorbance_nm=(780, 805, 830))
         values = tensor[:2].transpose(2, 1, 0)
         rate = float(record.manifest['native_sample_rate_hz'])
         times = np.arange(len(values)) / rate
@@ -816,13 +839,20 @@ def load_native_fnirs_record(project_root: Path, record: CleanCacheRecord, *, re
         times, rate = o['time_s'], o['sample_rate_hz']
         names = [f'CH{i+1}_{role}' for i in range(values.shape[1]) for role in ('HbO', 'HbR')]
         metadata.update(quality_policy=o['quality_policy'], device_metadata=o['device_metadata'])
+        if record.manifest.get('measurement_cache_version') in ('physiology_semantic_clean_v6', 'physiology_semantic_clean_v7'):
+            # v6 physically removes excluded pairs. Match the native audit to that same order.
+            from .clean_physiology_cache import require_current_cache_manifest
+            require_current_cache_manifest(record.manifest)
+            columns = record.manifest['fnirs_selection']['retained_columns']
+            names = [names[i] for i in columns]
+            values = values.reshape(len(values), -1)[:, columns].reshape(len(values), -1, 2)
     else:
         raise KeyError(ds)
     expected = record.manifest['measurement']['fnirs_channel_names']
     if names != expected or values.ndim != 3 or values.shape[2] != 2:
         raise ValueError('native/registered Hb channel identity or tensor mismatch')
     return dict(values=values, time_s=times, sample_rate_hz=rate,
-                channel_names=names, provenance=metadata, optical_intensity=optical)
+                channel_names=names, provenance=metadata, optical_intensity=optical, **auxiliary)
 
 
 def canonical_label(event: Mapping[str, Any], dataset_id: str) -> dict[str, Any]:

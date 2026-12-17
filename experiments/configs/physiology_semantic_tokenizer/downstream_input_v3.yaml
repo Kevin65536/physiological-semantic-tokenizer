@@ -1,0 +1,30 @@
+schema: physiology_downstream_input_v3
+source_measurement: data/cache/physiology_semantic_clean_v6
+source_downstream: data/cache/physiology_downstream_v2
+output_measurement: data/cache/physiology_semantic_clean_v7
+output_cache: data/cache/physiology_downstream_v3
+boundary: retained_registered_public_measurements_only_no_protected_data_or_target_access
+census: experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20261217_fnirs_sd_census_v1/census-2/subjects.json
+fnirs:
+  unit: uM
+  distance_cm: 3.0
+  dpf: 6.0
+  extinction: [[586.0, 1548.52], [1058.0, 691.32]]
+  source: https://omlc.org/spectra/hemoglobin/summary.html
+  refed: paired_nonconstant_reservation_1_mM_cm
+  visual: unscaled_paired_device_selected_inferred_mM_mm
+  simultaneous: reuse_verified_uM
+qc:
+  grid: experiments/runs/physiology_semantic_tokenizer/dual_component_tokenizer/20261122_unified_base_g0_v1/plan.json
+  split: [train, validation]
+  scale: train_only_first_5s_reference_equal_record_then_subject_paired_sd
+  near_flat_sd_over_training_sd: 0.0001
+  eeg: reuse_v3_line50_only
+  hb: supported_pairs_only_all_registered_30s_score_starts
+pilot:
+  eeg_fnirs_single_trial: [subject_01, subject_04]
+  simultaneous_eeg_nirs: [VP001, VP002]
+  refed: ['1', '30']
+  visual_cognitive_motivation: [S06, S16]
+resources: {supervisor: user_systemd_with_linger, numerical_threads: 1, pilot_workers: 4}
+verification: all_records_native_or_unit_replay_census_support_links_and_frozen_plan

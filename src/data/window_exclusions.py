@@ -24,12 +24,13 @@ def _by_record():
     return dict(index)
 
 
-def paired_window_excluded(dataset, split, subject, record, eeg_start, hb_start, seconds):
+def paired_window_excluded(dataset, split, subject, record, eeg_start, hb_start, seconds, *, markers=None):
     """Compare the actual native EEG/Hb sample intervals used by the synchronized reader."""
     # Match the native rounding of downstream_input_cache._slice_window (onset in ms).
     starts = {'eeg': round((eeg_start * 1000) / 1000 * 200),
               'hb': 20 * round((hb_start * 1000) / 1000 * 10)}
-    for modality, _, lo, hi, native in _by_record().get((dataset, split, subject, record), ()):
+    index = _by_record() if markers is None else markers
+    for modality, _, lo, hi, native in index.get((dataset, split, subject, record), ()):
         start = starts[modality]
         stride = 1 if modality == 'eeg' else 20
         length = stride * round(seconds * (200 // stride))
@@ -38,7 +39,7 @@ def paired_window_excluded(dataset, split, subject, record, eeg_start, hb_start,
     return False
 
 
-def filter_synchronized_samples(samples, native_records):
+def filter_synchronized_samples(samples, native_records, *, markers=None):
     # Probe views of one Visual event share a dependency. A REFED dependency
     # can be a whole video, so its individual window start must also match.
     def window_key(row):
@@ -47,7 +48,7 @@ def filter_synchronized_samples(samples, native_records):
     excluded = {window_key(r) for r in samples
                 if paired_window_excluded(r['dataset'], r['split'], r['subject'],
                                           native_records[r['join_key']], r['eeg_start_s'],
-                                          r['hb_start_s'], r['duration_s'])}
+                                          r['hb_start_s'], r['duration_s'], markers=markers)}
     return [r for r in samples if window_key(r) not in excluded]
 
 
@@ -80,3 +81,7 @@ def apply_to_so(meta, arrays):
                 arrays[prefix + '_' + k][cut, position] = False
             for k in ('x', 's', 'o'):
                 arrays[prefix + '_' + k][cut, position] = 0
+
+
+def eeg_markers():
+    return {key: [m for m in rows if m[0] == 'eeg'] for key, rows in _by_record().items()}

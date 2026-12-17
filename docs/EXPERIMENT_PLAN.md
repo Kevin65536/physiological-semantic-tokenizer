@@ -21,11 +21,10 @@ preserved in [`archive/20261203_legacy/EXPERIMENT_PLAN.md`](archive/20261203_leg
 Any future experiment starts from these verified engineering/modeling baselines
 unless a versioned contract explicitly overrides them:
 
-1. **Data & QC baseline**: measurement cache `v6` and downstream input `v2`
-   (Visual device-excluded Hb channels physically removed; 31-channel Visual EEG
-   including FCz restored; 10 Hz EEG power proxy; `v5/none` 0.01–0.2 Hz cached
-   Hb; V3 50 Hz EEG & near-flat/missing Hb QC exclusions). See
-   [`DATA_CONTRACT.md`](DATA_CONTRACT.md).
+1. **Data & QC baseline**. Dataset harmonization design is closed for this
+   round. Use the [finalized fNIRS protocol](DATA_CONTRACT.md#fnirs-um) for
+   new [measurement and downstream inputs](DATA_CONTRACT.md#fnirs-cache-migration). Existing runs retain their
+   [versioned inputs](DATA_CONTRACT.md#active-default-cache-baseline).
 2. **Hemodynamic baseline**: four-initial-state Tak et al. (2015) / SPM
    hemodynamic core ($p \equiv v$) on the 10 Hz grid
    ([`shared_driver_tak_10hz_v2.yaml`](../experiments/configs/physiology_semantic_tokenizer/shared_driver_tak_10hz_v2.yaml)),

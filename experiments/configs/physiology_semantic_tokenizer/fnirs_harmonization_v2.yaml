@@ -1,0 +1,37 @@
+experiment_id: fnirs_harmonization_v2
+root: data/cache/physiology_semantic_clean_v6
+output: experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20261217_fnirs_harmonization_v2
+scope: public fNIRS measurement audit only, no EEG, labels, task splits or protected evidence
+subjects:
+  eeg_fnirs_single_trial: [subject_01, subject_02, subject_03, subject_04, subject_05, subject_06, subject_07, subject_08, subject_09, subject_10, subject_11, subject_12, subject_13, subject_14, subject_15]
+  refed: ['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15']
+  visual_cognitive_motivation: [S01, S02, S03, S04, S05, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16]
+  simultaneous_eeg_nirs: [VP001, VP002, VP003, VP004, VP005, VP006, VP007, VP008, VP009, VP010, VP011, VP012, VP013, VP014, VP015]
+records: [session_00, video_1_hbo_hbr, first_segment_both_probes, cnt_nback]
+videos: [1, 5, 15]
+window_seconds: 50
+centers: [0.25, 0.5, 0.75]
+baseline: measurement v6 v5/none at 10 Hz, matching native replay
+primary: mean REFED vs three others W1 across three features with fixed pilot units
+secondary: all six pairs and individual features, waveform persistence, signed bit quality contrasts
+diagnostic: original output bandwidth, clip and extra subject checks, HbT closure, matched count random channels
+features: [HbO_HbR_r, log2_SD_O_over_R, power_0.08_to_0.12_fraction]
+scoring: Hann spectral covariance restricted to 0.01–0.2 Hz on native output grid, channel median then mean over three windows per subject
+scales: [0.45912193571235144, 1.224185154689044, 0.1419709395170328]
+# All REFED variants except those named common leave the other three datasets at baseline.
+arms: [flags, ning25, posso, common_hp, common_narrow, abs2, abs3, flags_abs3, common_mean_removal]
+reference:
+  ning25: https://github.com/REFED-dataset/REFED-codes/blob/2fc2e2ef6a37773f94cb99e5b28dac9b4635366d/1_process_sample.ipynb
+  ning40_hbt: https://github.com/REFED-dataset/REFED-codes/blob/2fc2e2ef6a37773f94cb99e5b28dac9b4635366d/2_feature_fNIRS.ipynb
+  posso: https://github.com/sposso/fnirs-datasets/blob/80e9891b42513507e327c975bb972de252cbef9d/loaders/load_refed_data.py
+  posso_filter: https://github.com/sposso/fnirs-datasets/blob/80e9891b42513507e327c975bb972de252cbef9d/loaders/utils.py
+  optical: https://omlc.org/spectra/hemoglobin/summary.html
+  quality: https://pmc.ncbi.nlm.nih.gov/articles/PMC5175555/
+# OMLC 780, 805 (linear), 830 nm. Abs-derived Hb is a relative diagnostic only.
+extinction: [[710.0,1075.44], [840.0,733.68], [974.0,693.04]]
+flag_rule: retain 1 for specified comparisons only, 0 is audit group
+null: within-person exchangeability of two processing methods, two-sided, Holm over nine primary comparisons
+seed: 20261217
+permutations: 9999
+bootstrap: 3000
+stop: no replacements, require all 60 subjects, all 3 windows and replay consistency

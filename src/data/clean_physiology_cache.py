@@ -14,6 +14,8 @@ from .event_alignment import EVENT_ALIGNMENT_SCHEMA
 from .homer2_preprocessing import MEASUREMENT_ALIGNMENT_SCHEMAS, MEASUREMENT_ALIGNMENT_V5_SCHEMA
 
 
+UM_ALIGNMENT_SCHEMA = "physiology_measurement_alignment_v6"
+UM_CACHE_VERSION = "physiology_semantic_clean_v7"
 CLEAN_PHYSIOLOGY_CACHE_INDEX_SCHEMA = "clean_physiology_cache_index_v1"
 CLEAN_CACHE_SCHEMA = "clean_eeg_fnirs_cache_v2"
 DEFAULT_CLEAN_CACHE_ROOT = "data/cache/physiology_semantic_clean_v6"
@@ -33,7 +35,19 @@ def require_current_cache_manifest(manifest: Mapping[str, Any]) -> None:
             "Old caches are retained for historical evidence only. A separate versioned "
             "rebuild is required; this reader never rebuilds automatically."
         )
-    if (manifest.get('measurement_cache_version') == 'physiology_semantic_clean_v6'
+    processing = manifest.get('processing_schema')
+    version = manifest.get('measurement_cache_version')
+    if processing == UM_ALIGNMENT_SCHEMA or version == UM_CACHE_VERSION:
+        if (processing != UM_ALIGNMENT_SCHEMA or version != UM_CACHE_VERSION
+                or manifest.get('motion_method') != 'none' or manifest.get('fnirs_normalization')):
+            raise ValueError('Inconsistent µM processing version, motion or normalization')
+        if 'dataset_id' in manifest:
+            state = manifest['measurement']['fnirs_preprocessing_state']
+            if state['canonical_unit'] != 'uM' or state['native_contract']['output_unit'] != 'uM':
+                raise ValueError('Unverified µM output')
+        if any(r.get('measurement_cache_version') != version for r in manifest.get('records', [])):
+            raise ValueError('Mixed measurement cache versions')
+    if (version in ('physiology_semantic_clean_v6', UM_CACHE_VERSION)
             and manifest.get('dataset_id') == 'visual_cognitive_motivation'):
         selection=manifest.get('fnirs_selection',{})
         columns=selection.get('retained_columns',[])
@@ -46,24 +60,24 @@ def require_current_cache_manifest(manifest: Mapping[str, Any]) -> None:
                 or names!=[native[i] for i in columns]
                 or any(n.rsplit('_',1)[0] in excluded for n in names)):
             raise ValueError('Visual v6 requires exact compact usable-channel identity')
-    if manifest.get('processing_schema') == MEASUREMENT_ALIGNMENT_V5_SCHEMA:
+    if processing in (MEASUREMENT_ALIGNMENT_V5_SCHEMA, UM_ALIGNMENT_SCHEMA):
         method = manifest.get('motion_method')
         if method not in ('none', 'mne_tddr'):
             raise ValueError('V5 cache requires explicit motion provenance')
         if 'dataset_id' in manifest:
             state = manifest.get('homer2_aligned_contract', {}).get('alignment_state', {})
-            if (state.get('schema') != MEASUREMENT_ALIGNMENT_V5_SCHEMA
+            if (state.get('schema') != processing
                     or state.get('parameters', {}).get('motion_method') != method):
                 raise ValueError('V5 record processing and motion provenance disagree')
         for record in manifest.get('records', []):
-            if (record.get('processing_schema') != MEASUREMENT_ALIGNMENT_V5_SCHEMA
+            if (record.get('processing_schema') != processing
                     or record.get('motion_method') != method):
                 raise ValueError('V5 cache cannot mix processing versions or motion methods')
 
 
 def require_measurement_producer(manifest: Mapping[str, Any]) -> None:
     require_current_cache_manifest(manifest)
-    if manifest.get('processing_schema') not in MEASUREMENT_ALIGNMENT_SCHEMAS:
+    if manifest.get('processing_schema') not in MEASUREMENT_ALIGNMENT_SCHEMAS | {UM_ALIGNMENT_SCHEMA}:
         raise ValueError('Measurement coordinates require a versioned float64 producer; no legacy inverse')
 
 

@@ -1,0 +1,30 @@
+experiment_id: fnirs_preprocessing_pilot_v1
+root: data/cache/physiology_semantic_clean_v6
+output: experiments/runs/physiology_semantic_tokenizer/data_quality_audit/20261216_fnirs_preprocessing_pilot_v1
+scope: public measurement audit only, no labels, fitting, test split or protected inputs
+# Fixed convenience sample, one session per subject. Both Visual probes form one observation.
+subjects:
+  eeg_fnirs_single_trial: [subject_01, subject_02, subject_03, subject_04, subject_05, subject_06, subject_07, subject_08]
+  refed: ['1','2','3','4','5','6','7','8']
+  visual_cognitive_motivation: [S01, S02, S03, S04, S05, S07, S08, S09]
+  simultaneous_eeg_nirs: [VP001, VP002, VP003, VP004, VP005, VP006, VP007, VP008]
+records: [session_00, video_1_hbo_hbr, first_segment_both_probes, cnt_nback]
+baseline: v6 measurement v5/none with matching native replay
+candidate: MNE 1.11.0 TDDR on OD before physical MBLL for Single-Trial, on released Hb otherwise
+# Prahl OMLC base-10 M^-1 cm^-1, rows 760/850 nm, columns HbO/HbR
+extinction: [[586.0, 1548.52], [1058.0, 691.32]]
+source: https://omlc.org/spectra/hemoglobin/summary.html
+distance_cm: 3.0
+ppf: 6.0
+filter_hz: [0.01, 0.2]
+rate: 10
+scoring: central 50 s after full-record processing, common paired support, channel median per subject
+primary: [hb_correlation, log2_sd_ratio, mayer_share, mean_wasserstein]
+secondary: dataset-specific paired means of the three features, Holm across 12
+diagnostic: Single-Trial MBLL only, waveform correlation, Hb SD, six pair distances, derivative tails
+null: exchangeable within-subject pipelines, two-sided, Holm across four primary tests
+distance: mean of six dataset-pair marginal Wasserstein-1 distances, averaged over three features divided by joint IQR
+seed: 20261216
+permutations: 19999
+bootstrap: 5000
+stop: no replacements, stop inference on missing subject, identity or replay failure
