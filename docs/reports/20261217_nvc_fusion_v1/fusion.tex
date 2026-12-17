@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage[paperwidth=14in,paperheight=9.65in,left=.53in,right=.53in,top=.34in,bottom=.30in]{geometry}
+\usepackage{xeCJK,graphicx,xcolor,amsmath}
+\setmainfont{DejaVu Sans}
+\setCJKmainfont{Noto Sans CJK SC}[BoldFont=Noto Sans CJK SC Bold]
+\definecolor{ink}{HTML}{142F42}
+\definecolor{muted}{HTML}{445D6C}
+\definecolor{teal}{HTML}{007769}
+\definecolor{blue}{HTML}{245DAB}
+\definecolor{plum}{HTML}{69489D}
+\definecolor{line}{HTML}{CBD9DD}
+\pagestyle{empty}\parindent0pt\parskip0pt
+\newcommand{\bodyfont}{\fontsize{13.0}{20}\selectfont}
+\newcommand{\kicker}[3]{{\color{#1}\bfseries\fontsize{12.2}{16}\selectfont #2\hfill #3}\par}
+\newcommand{\titleline}[1]{\vspace{7pt}{\fontsize{24}{30}\selectfont\bfseries #1\par}\vspace{7pt}}
+\newcommand{\lead}[1]{{\bodyfont\color{muted}#1\par}\vspace{10pt}}
+\newcommand{\pair}[4]{\vspace{7pt}\noindent\begin{minipage}[t]{.482\linewidth}{\bfseries\color{theme}\fontsize{15.3}{21}\selectfont #1\par}\vspace{4pt}{\bodyfont #2\par}\end{minipage}\hfill\begin{minipage}[t]{.482\linewidth}{\bfseries\color{theme}\fontsize{15.3}{21}\selectfont #3\par}\vspace{4pt}{\bodyfont #4\par}\end{minipage}\par}
+\newcommand{\bridge}[1]{\vspace{17pt}{\color{theme}\bfseries\fontsize{13}{18}\selectfont 与第二章的联系}\hspace{11pt}{\bodyfont #1\par}}
+\newcommand{\foot}[1]{\vfill{\color{line}\hrule height .8pt}\vspace{6pt}{\color{muted}\fontsize{10.3}{14}\selectfont #1\par}}
+\newcommand{\mechanism}[2]{\noindent\includegraphics[width=\linewidth]{#1}\par\vspace{3pt}{\color{muted}\fontsize{11.3}{16}\selectfont #2\par}\vspace{6pt}{\color{line}\hrule height .7pt}}
+\begin{document}\color{ink}
+\kicker{teal}{神经血管动力学先验引导的 EEG–fNIRS 多模态融合与生理表征学习研究}{第一章候选设计  /  2026-12-17}
+\vspace{10pt}
+\noindent\includegraphics[width=\linewidth]{overview.png}\par
+\foot{三种方案分别与同一个双分支基线比较。第一章检验先验能否改善新被试的任务预测，第二章追踪相同生理量在编码和预训练中如何保留。}
+\newpage
+\colorlet{theme}{blue}
+\kicker{theme}{方案一　／　按匹配程度调节交互}{作用位置　·　融合权重}
+\titleline{两种信号对得上时，才让联合信息占更大比重}
+\lead{旧版公开验证中，全通道模型要补全一段被遮住的血红蛋白编码。在 26 个可比的被试与任务组合里，加入脑电后有 23 个比仅用血红蛋白时预测得更好，3 个没有改善。我们希望判断在什么样的观测下，额外的联合信息值得采用。}
+\mechanism{one.png}{同一条蓝线与两条橙色虚线比较。示例权重取负相对误差的指数，相对误差为两线差值的平方和除以蓝线的平方和。0.97 和 0.17 仅用于演示权重变化。}
+\pair{从两路输入到任务判断}{脑电频带功率的变化经 Tak 血流动力学模型转换，得到预期的血红蛋白曲线。将它与可见的观测比较。两路信号各自提供基础判断，匹配权重只乘在额外的交互得分上。预测隐藏片段时，计算权重也必须避开隐藏值。}{怎样判断物理先验有用？}{令训练数据和参数量相同，比较固定权重、只看信号质量的权重以及使用反转响应曲线的权重。若原响应模型在留出被试上仍然更好，才有依据把改善归于动力学匹配。}
+\bridge{在冻结模型中逐次关闭脑电输入，观察第一章中匹配程度高的片段是否也更依赖脑电。}
+\foot{依据　NVC v2 · stage2\_context\_increment.csv，NativeSpanReader，验证分区的完整四臂样本。每个被试与任务内等权平均种子、分支和掩蔽时槽的负对数似然差，正数表示真配对更好。同一被试可参与多个任务。}
+\newpage
+\colorlet{theme}{teal}
+\kicker{theme}{方案二　／　共同驱动下的双色响应分解}{作用位置　·　血红蛋白表征}
+\titleline{同一组动力学响应能解释两条曲线中的哪些变化？}
+\lead{近红外测量同时给出氧合与脱氧血红蛋白的变化。两者受同一血流和耗氧过程影响，却可以有不同的方向和幅度。已有模型的两个分支对同向和反向变化各有偏好，直接对两条曲线求和、求差也能恢复这些信息。}
+\mechanism{two.png}{三幅图使用相同的相对刻度。示意输入由两个 Tak 响应和额外扰动合成。每个响应都含一条实线和一条虚线。共同拟合得到的两个系数约为 0.86 和 0.63，两条曲线共用这两个数。右图逐点等于左图减中图。}
+\pair{一个约束改变了什么？}{先用不同的输入脉冲生成若干对血红蛋白响应。在每个有效位置，用同一组系数同时组合两色曲线。用少量系数描述拟合部分，单独提取剩余量的特征，再与脑电特征一起预测。只拆开再相加会回到原信号。}{怎样排除简单换轴的作用？}{用直接和差、同维数的自由响应基、打乱两色搭配的响应基做对照，保持读出容量相同。只有新被试的预测或抗干扰能力改善，才支持共享约束。}
+\bridge{分别从第二章的模型约束成分 S 和剩余成分 O 读出第一章的两类变化。用同一目标比较误差，检验两条分支是否形成分工。}
+\foot{依据　四流 v5 · 双色受控扰动与自然轨迹对照。示意计算使用项目 Tak 回放，10 Hz，静息初态，两个脉冲分别以 2.4 秒和 8.7 秒为中心。拟合部分是模型条件估计，生理来源需要独立验证。}
+\newpage
+\colorlet{theme}{plum}
+\kicker{theme}{方案五　／　共同响应与配对增量}{作用位置　·　训练目标}
+\titleline{换成同一个人另一次活动的脑电，模型还能答对吗？}
+\lead{旧版全通道模型在 26 个可比的被试与任务组合中，有 23 个从加入脑电中获益，但只有 14 个在使用本次脑电时优于使用另一次同条件脑电。要区分共同的任务反应与本次独有的信息，可以让两次观测互当对照。}
+\mechanism{five.png}{行表示两次脑电，列表示两次血红蛋白观测。深色对角格为真实配对，浅色格为交换后的配对。配对增量等于深色格均值减浅色格均值。例 B 中，两项均值分别为 0.85 和 0.65。}
+\pair{让交换对照参与学习}{从同人同记录中取条件可比且互不重叠的两段观测。将脑电经 Tak 模型转换后的预期响应与各段血红蛋白打分。训练时鼓励原配比互换更相符，只依赖一条信号的加性得分会在差分中抵消。推理只输入当前两路信号。}{什么情况下有说服力？}{模型应同时改善留出被试的任务判断，并在固定参数下对配对交换敏感。若只有匹配分数提高，需排查时间戳、重叠片段和共同伪迹。}
+\bridge{对同一批片段先交换原始脑电，再交换对应的离散编码。比较两次干预对预测的影响，就能追踪配对信息在哪一步减弱。}
+\foot{依据　NVC v2 · stage2\_context\_increment.csv，口径同方案一。图中得分为算例。三种设计共享跨库评价规则，旧结果来自测量 v6 与下游 v2，新设计按测量 v7 与下游 v3 核验可比支持。}
+\end{document}
