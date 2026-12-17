@@ -1,20 +1,9 @@
-# Physiology-semantic result namespace
+# 共享生产记录、第二章与历史回放
 
-This root retains only exact evidence needed by current reports, frozen seals, the
-R-series replay surface, and the E2 T0 Token Physiology Atlas. The allowlist and
-artifact routes are owned by [`../../RESULTS_INDEX.md`](../../RESULTS_INDEX.md).
+此目录保留既有 `<suite>/<run>/` 路径。按[结果索引](../../RESULTS_INDEX.md#retention)区分共用输入、论文证据与封存记录。
+[第一章监督式融合](../../README.md#fusion)使用同级 `fusion/` 目录。
 
-Superseded smoke, tuning, failed-architecture, staging, and duplicate run trees were
-moved to the local Git-ignored pre-forward-implementation archive. Their old
-directory names do not define a current suite or status.
-
-Future implementation output belongs at:
-
-```text
-experiments/runs/physiology_semantic_tokenizer/<versioned-suite>/<immutable-run>/
-```
-
-Each run must carry its resolved config, source/split/cache identities, manifest,
-completion state, declared endpoint, and the smallest result package needed to
-audit its conclusion. Directory presence never authorizes measured or protected
-data access.
+- 重建输入前读取[生产合同](../../configs/physiology_semantic_tokenizer/downstream_input_v3.yaml)。
+  `data_quality_audit/` 和 `dual_component_tokenizer/` 均包含重建依赖。
+- 第二章按[四流与表征证据](../../RESULTS_INDEX.md#representation)及[公开分区审计](../../RESULTS_INDEX.md#nvc-v2)定位。
+- [早期试跑和历史路线](../../RESULTS_INDEX.md#history)依原合同回查。E0–E2、R 系列、负结果和中断记录保持原位。

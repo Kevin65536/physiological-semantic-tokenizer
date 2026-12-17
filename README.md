@@ -1,4 +1,9 @@
-# EEG–fNIRS physiology-semantic tokenization
+# 神经血管动力学先验引导的 EEG–fNIRS 多模态融合与生理表征学习研究
+
+本研究关注脑电活动与血红蛋白变化之间强弱不一的对应关系。第一章研究如何用
+神经血管动力学先验辅助多模态融合，第二章研究这些生理信息经过编码、离散化和
+预训练后能保留多少，又有哪些会影响预测。
+[两章的科学问题](docs/METHOD_RATIONALE.md#thesis) · [第一章候选方案](docs/EXPERIMENT_PLAN.md#chapter-1)
 
 <!-- project-state:begin -->
 ## Current research status
@@ -14,69 +19,29 @@ _Generated from `research_state/registry.json`; do not edit this block._
 See the [generated project status](docs/PROJECT_STATUS.md) for lifecycle states and evidence links.
 <!-- project-state:end -->
 
-Start with the [generated project status](docs/PROJECT_STATUS.md),
-[experiment sequencing](docs/EXPERIMENT_PLAN.md), and
-[documentation map](docs/README.md). For manuscript work, use the
-[paper evidence index](docs/PAPER_EVIDENCE_INDEX.md).
+## 从研究问题进入项目
 
-## Main entrypoints
-
-| Need | Document |
+| 阅读目的 | 从这里开始 |
 | --- | --- |
-| Which model should new hemodynamic research use? | [Tak baseline and implementation](docs/ARCHITECTURE.md#tak-hemodynamic-baseline) |
-| What is stopped, abandoned, or scientifically resolved? | [Generated project status](docs/PROJECT_STATUS.md) |
-| Where is the clean-slate experiment entry? | [Experiment sequencing](docs/EXPERIMENT_PLAN.md) |
-| What does the evidence permit us to claim? | [Method rationale](docs/METHOD_RATIONALE.md) |
-| What data/mask/split contract is active? | [Data contract](docs/DATA_CONTRACT.md) |
-| What code is currently runnable? | [Architecture](docs/ARCHITECTURE.md) |
-| Where are retained experiment commands and outputs indexed? | [Experiment workspace](experiments/README.md) |
-| What results were retained? | [Results index](experiments/RESULTS_INDEX.md) |
-| Which sources should feed the manuscript? | [Paper evidence index](docs/PAPER_EVIDENCE_INDEX.md) |
-| What contract governed the stopped comparisons? | [Comparison protocol](docs/comparisons/PROTOCOL.md) |
-| Which comparison sources and weights are prepared? | [Comparison asset status](comparative_methods/ASSET_STATUS.md) |
-| Where are archived historical docs and the 2026-12-03 legacy state? | [Historical archive index](docs/archive/README.md) |
+| 第一章 · 监督式融合 | [候选机制与关键对照](docs/EXPERIMENT_PLAN.md#chapter-1) → [连续信号与动力学接口](docs/ARCHITECTURE.md#fusion) → [实验工作区](experiments/README.md#fusion) |
+| 两章共用的测量与物理先验 | [数据版本与掩码](docs/DATA_CONTRACT.md#fnirs-cache-migration) · [Tak 动力学](docs/ARCHITECTURE.md#tak-hemodynamic-baseline) · [源码路径](src/README.md) |
+| 第二章 · 生理表征学习 | [独立编码、四流预训练及局限](docs/METHOD_RATIONALE.md#chapter-2) · [封存实现](docs/ARCHITECTURE.md#representation) |
+| 写作与复核 | [论文主张与证据](docs/PAPER_EVIDENCE_INDEX.md) · [实验结果索引](experiments/RESULTS_INDEX.md) · [历史档案](docs/archive/README.md) |
 
-## Repository layout
+[文档地图](docs/README.md)说明每类问题以哪份文件为准。分析第一章时，从连续观测、
+任务标签和动力学实现出发。核对跨章节结论时，再按索引调取相应的模型、合同和运行记录。
 
-```text
-src/                    reusable data, inference, teacher, and tokenizer modules
-tests/                  default software and shared-contract tests
-experiments/            SSM diagnostics, reviewed configs, tools, and retained evidence
-comparative_methods/    stopped method owners plus frozen comparison history
-croce_validation/       stopped physical-model validation and derived caches
-docs/                   authority map, concise contracts, and dated history
-research_state/         single registry for execution and scientific verdicts
-data/                   immutable measured inputs and owner-local derived caches
-```
+## 开发与检查
 
-Start code changes with the [source map](src/README.md) and the
-[entrypoint/config/test map](experiments/README.md#entrypoint-config-and-test-map).
-New executable workflows go in `experiments/scripts/`; existing root-level
-commands retain their paths. Local upstream references live in the ignored
-`reference_repository/` and method-local `upstream/` directories.
+模型与可复用计算在 `src/`，实验合同和命令在 `experiments/`，
+软件回归测试在 [tests/](tests/README.md)。原始数据与派生缓存在 `data/`。
+`comparative_methods/` 和 `croce_validation/` 保留各自的历史运行环境与证据边界。
 
-Generated payloads are ignored except for explicitly retained evidence packages.
-Active tools do not recursively search
-archives, upstream mirrors, caches, checkpoints, or run trees, and comparison
-packages write only to their own run roots. Frozen paths stay in place when reports
-depend on them; directory cleanup is versioned rather than hidden behind
-compatibility layers.
-
-## Environment and checks
-
-Use the repository environment; system Python is not assumed to be complete.
+在仓库根目录使用项目环境。以下命令校验登记记录、检查生成视图并收集默认测试。
 
 ```bash
 source .venv/bin/activate
+python experiments/scripts/project_state.py validate
+python experiments/scripts/project_state.py render --check
 python -m pytest --collect-only -q
 ```
-
-SSM synthetic and observation diagnostics are implemented; the next tokenizer
-generation has no training launcher yet. A new implementation must own
-its versioned config, synthetic checks, split contract, and output namespace rather
-than repurposing an E0–E2 entrypoint.
-
-Superseded code, configs, tests, plans, and local runs were moved to one
-Git-ignored archive generation. Frozen evidence paths and the retained surfaces in
-[`experiments/RESULTS_INDEX.md`](experiments/RESULTS_INDEX.md) remain in place;
-no directory used by a live process may be cleaned.

@@ -1,21 +1,20 @@
-# Test suite map
+# 测试地图
 
-`pytest.ini` collects the active `tests/` surface only. Superseded architecture
-tests are in the local ignored archive and are not importable or default-collected.
-Method-local comparison suites must be run explicitly.
+[第一章工作区](../experiments/README.md#fusion)使用 `tests/test_fusion_*.py`。
+共享输入和动力学可分别从 [µM 迁移](test_fnirs_cache_migration.py)、[事件对齐](test_event_alignment.py)、
+[10 Hz 代理](test_eeg_proxy_10hz.py)与 [Tak 核心](test_shared_driver_tak.py)开始核对。
+[实验入口表](../experiments/README.md#entrypoint-config-and-test-map)连接命令、合同与测试。
 
-The [entrypoint/config/test map](../experiments/README.md#entrypoint-config-and-test-map)
-owns the correspondence between executable diagnostics and their tests. Use it
-to choose a targeted suite; the table below explains the library boundaries.
-Existing sealed test paths remain fixed. New tests use descriptive subsystem
-names such as `test_step5_*` or `test_ssm_*` in this directory.
+`pytest.ini` 默认收集 `tests/`，包括历史软件回归，排除标有 `sealed_evidence` 的证据检查。
+方法包自有测试单独运行。封存路径保持不变，本地归档不参与发现和导入。
 
-The `sealed_evidence` marker excludes checks that require ignored campaign
-artifacts. Run those only with the exact evidence restored:
+以下命令仅用于已恢复对应证据且符合原协议的专项检查。
 
 ```bash
 .venv/bin/python -m pytest -q -m sealed_evidence tests/test_protected_campaign_v1.py
 ```
+
+## 共享组件、第二章与历史回归明细
 
 | Area | Representative files | Contract |
 | --- | --- | --- |

@@ -5,7 +5,22 @@ boundaries. Detailed narratives of stopped 2026-07/08 generations remain in
 [`physiology_semantic_tokenizer/06_EXPERIMENT_LOG.md`](physiology_semantic_tokenizer/06_EXPERIMENT_LOG.md)
 and [`archive/analysis/`](archive/analysis/)._
 
-## Core research question
+<a id="thesis"></a>
+## 论文题目与核心科学问题
+
+**神经血管动力学先验引导的 EEG–fNIRS 多模态融合与生理表征学习研究**
+
+脑电图（EEG）记录快速电活动，功能近红外光谱（fNIRS）记录较慢的氧合与脱氧
+血红蛋白浓度变化。即便两种信号都能反映任务状态，同一个人的两次同类活动也
+可能产生相近的响应。如何利用这种生理联系，同时辨别模型用到的是各模态自己的
+信息、同类活动共有的变化，还是本次观测特有的对应关系？
+
+第一章在连续观测上研究物理先验如何改变融合结果。第二章沿用可测的生理量和
+配对对照，考察这些信息在各模态独立编码、离散化和上下文学习中的保留与使用。
+两章共同关注同一机制能否适用于不同任务与被试。候选设计与比较依据见
+[第一章讨论范围](EXPERIMENT_PLAN.md#chapter-1)。
+
+### Core research question
 
 The project asks whether separately observed EEG and fNIRS can support useful
 representations of a shared physiological process without writing one modality

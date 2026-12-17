@@ -1,10 +1,11 @@
-# Experiment plan (active frontier)
+# 实验计划
 
-_The [project status](PROJECT_STATUS.md) owns execution and verdicts.
-[Earlier plans through 2026-12-03](archive/20261203_legacy/EXPERIMENT_PLAN.md)
-are historical._
+执行情况与科学结论见[项目状态](PROJECT_STATUS.md)。[2026-12-03 及更早的方案](archive/20261203_legacy/EXPERIMENT_PLAN.md)已归档。
 
 ## 当前讨论范围（2026-12-17）
+
+论文题目为**神经血管动力学先验引导的 EEG–fNIRS 多模态融合与生理表征学习研究**。
+[核心科学问题](METHOD_RATIONALE.md#thesis)
 
 第二章基础模型（Foundation Model）以现有四流版本为封存节点。模型、配置、
 运行记录及负结果按原版本保留，供查证和比较。后续讨论仅限于
@@ -15,6 +16,7 @@ are historical._
 物理教师与骨干网络、追加训练和实测扫描均留待明确重启第二章开发后再议。
 本轮的产出是两章的设计衔接方案，第一章的具体网络和实验合同仍待确定。
 
+<a id="chapter-1"></a>
 ### 两章如何回答同一个问题
 
 第一章拟研究在 EEG 与血红蛋白（Hb）响应的对应关系随任务和被试变化时，如何用
@@ -33,39 +35,15 @@ are historical._
 [数据迁移合同](DATA_CONTRACT.md#fnirs-cache-migration)核对单位、通道支持和共同样本。
 旧版 v6/v2 审计只解释原有证据，采用 v7/v3 的新设计单独标明输入版本。
 
-## Shared working baselines already established
+## 两章共享的工作基线
 
-Any future experiment starts from these verified engineering/modeling baselines
-unless a versioned contract explicitly overrides them:
+1. **输入与质控**。新实验使用[新版 fNIRS 协议](DATA_CONTRACT.md#fnirs-um)，显式选择[测量 v7 或下游 v3](DATA_CONTRACT.md#fnirs-cache-migration)。历史回放沿用[原版本输入](DATA_CONTRACT.md#active-default-cache-baseline)。
+2. **动力学**。共用[四初态 Tak 核心与 10 Hz 网格](ARCHITECTURE.md#tak-hemodynamic-baseline)。[Hb 优先的联合拟合权重](METHOD_RATIONALE.md#hb-prioritized-joint-fitting-for-voltage-targets--2026-11-06)用于电压 S/O 目标探索，第一章各候选独立写明约束和参数来源。
+3. **证据**。按[主张边界](METHOD_RATIONALE.md#thesis)区分工程可用性、任务增益、真实配对贡献和生理归因。机制主张需要对应对照与留出复核。
 
-1. **Data & QC baseline**. Dataset harmonization design is closed for this
-   round. Use the [finalized fNIRS protocol](DATA_CONTRACT.md#fnirs-um) for
-   new [measurement and downstream inputs](DATA_CONTRACT.md#fnirs-cache-migration). Existing runs retain their
-   [versioned inputs](DATA_CONTRACT.md#active-default-cache-baseline).
-2. **Hemodynamic baseline**: four-initial-state Tak et al. (2015) / SPM
-   hemodynamic core ($p \equiv v$) on the 10 Hz grid
-   ([`shared_driver_tak_10hz_v2.yaml`](../experiments/configs/physiology_semantic_tokenizer/shared_driver_tak_10hz_v2.yaml)),
-   plus the 2026-11-06 Hb-prioritized joint-fitting working setting
-   (EEG/HbO/HbR weights `0.1/10/10`) for voltage S/O target exploration. See
-   [`ARCHITECTURE.md#tak-hemodynamic-baseline`](ARCHITECTURE.md#tak-hemodynamic-baseline)
-   and [`METHOD_RATIONALE.md`](METHOD_RATIONALE.md).
-3. **Claim boundary**: engineering completion, reconstruction error, codebook
-   occupancy, and exploratory development scores do not establish physiological
-   identifiability, teacher ground truth, or cross-modal coupling without
-   preregistered controls and held-out replication.
+## 从设计进入实验
 
-## Admission checklist for any future experiment
-
-No design section here authorizes a measured run. Once a new direction is
-selected, its executable entry requires:
-
-1. A versioned YAML contract under `experiments/configs/physiology_semantic_tokenizer/`
-   declaring exact `experiment_id`, data/split/protected boundaries, arms,
-   baselines/nulls, primary/secondary endpoints, decision rules, and compute
-   budget.
-2. Passing unit + synthetic/contract tests, dry run, and smoke run before any
-   measured run.
-3. Durable supervision (`systemd --user`) for substantial jobs and full-denominator
-   reporting (planned, completed, failed, excluded).
-4. Updating [`../research_state/registry.json`](../research_state/registry.json)
-   in place and re-rendering [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
+1. 第一章在 `experiments/configs/fusion/` 建立独立版本的 YAML 合同，第二章与已记录的共用合同保留在 `experiments/configs/physiology_semantic_tokenizer/`。对应命令、测试与结果位置见[实验工作区](../experiments/README.md#fusion)。
+2. 合同明确实验 ID、输入版本、张量、掩码、种子、分区及保护边界、基线和零假设、主次与诊断终点、停止与判定规则和计算预算。
+3. 先通过单元、合成和合同检查，再做演练与小规模冒烟验证。实测运行遵循对应协议与授权范围，设计讨论本身不启动实验。
+4. 高开销任务由独立服务监督，按计划、完成、失败和排除数汇报。登记状态变化时原地更新[登记表](../research_state/registry.json)，校验并重新生成[项目状态](PROJECT_STATUS.md)。

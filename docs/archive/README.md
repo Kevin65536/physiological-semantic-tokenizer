@@ -1,7 +1,7 @@
 # Historical Documentation Archive
 
 This directory holds frozen historical snapshots and retired documentation moved
-out of the active `docs/` surface on **2026-12-11**. Nothing here is active
+out of the active `docs/` surface. Nothing here is active
 experiment authority or a work queue; retain it for paper provenance and
 historical audit only.
 
@@ -16,7 +16,7 @@ historical audit only.
 | [`20261203_legacy/EXPERIMENTS_README.md`](20261203_legacy/EXPERIMENTS_README.md) | Complete pre-cleanup experiment entrypoint/config/test catalog (1,970 lines). |
 | [`20261203_legacy/RESULTS_INDEX.md`](20261203_legacy/RESULTS_INDEX.md) | Complete pre-cleanup retained-result index (2,555 lines). |
 | [`analysis/`](analysis/) | Dated Aug–Sep 2026 SSM, LC-SPVQ, T3, and Token Atlas analysis reports. |
-| [`architecture_changelog/`](architecture_changelog/) | Dated May–Jul 2026 architecture and contract migration logs. |
+| [`architecture_changelog/`](architecture_changelog/) | Architecture migrations and [archived observation codecs, E2 dataflow and abandoned candidates](architecture_changelog/2026-12-17_tokenizer_interfaces.md). |
 | [`project_changelog/`](project_changelog/) | Dated May–Jul 2026 repository and storage layout changelogs. |
 | [`notes/`](notes/) | Early Mar–Jun 2026 exploratory reading and ideation notes. |
 

@@ -23,7 +23,7 @@ migration logs and superseded cache histories are archived in
 ## 2. fNIRS 协议与缓存版本
 
 <a id="active-default-cache-baseline"></a>
-### Active default cache baseline (measurement v6 / downstream v2)
+### 历史读者默认值与回放基线（测量 v6 / 下游 v2）
 
 本节描述通用读取器默认使用的历史缓存。复现原实验时沿用这些版本。
 采用[新版 fNIRS 协议](#fnirs-um)的实验应显式指定[测量 v7 或下游 v3](#fnirs-cache-migration)。
